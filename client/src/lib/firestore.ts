@@ -125,31 +125,63 @@ export const createJobPosting = async (jobData: Omit<JobPosting, "id" | "created
 };
 
 export const getJobPostings = async (): Promise<JobPosting[]> => {
-  const q = query(
-    collection(db, "jobPostings"), 
-    where("isActive", "==", true),
-    orderBy("createdAt", "desc")
-  );
-  const querySnapshot = await getDocs(q);
-  
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  })) as JobPosting[];
+  try {
+    console.log("Fetching job postings...");
+    // Remove orderBy to avoid index requirement for now
+    const q = query(
+      collection(db, "jobPostings"), 
+      where("isActive", "==", true)
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const jobs = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as JobPosting[];
+    
+    // Sort client-side instead
+    jobs.sort((a, b) => {
+      const aTime = a.createdAt?.toDate?.() || new Date(0);
+      const bTime = b.createdAt?.toDate?.() || new Date(0);
+      return bTime.getTime() - aTime.getTime();
+    });
+    
+    console.log("Job postings fetched successfully:", jobs.length);
+    return jobs;
+  } catch (error) {
+    console.error("Error fetching job postings:", error);
+    throw error;
+  }
 };
 
 export const getJobPostingsByReferrer = async (referrerId: string): Promise<JobPosting[]> => {
-  const q = query(
-    collection(db, "jobPostings"), 
-    where("referrerId", "==", referrerId),
-    orderBy("createdAt", "desc")
-  );
-  const querySnapshot = await getDocs(q);
-  
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  })) as JobPosting[];
+  try {
+    console.log("Fetching job postings for referrer:", referrerId);
+    // Remove orderBy to avoid index requirement
+    const q = query(
+      collection(db, "jobPostings"), 
+      where("referrerId", "==", referrerId)
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const jobs = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as JobPosting[];
+    
+    // Sort client-side instead
+    jobs.sort((a, b) => {
+      const aTime = a.createdAt?.toDate?.() || new Date(0);
+      const bTime = b.createdAt?.toDate?.() || new Date(0);
+      return bTime.getTime() - aTime.getTime();
+    });
+    
+    console.log("Job postings fetched for referrer:", jobs.length);
+    return jobs;
+  } catch (error) {
+    console.error("Error fetching job postings by referrer:", error);
+    throw error;
+  }
 };
 
 export const updateJobPosting = async (jobId: string, updates: Partial<JobPosting>) => {
@@ -177,31 +209,63 @@ export const createReferralRequest = async (requestData: Omit<ReferralRequest, "
 };
 
 export const getReferralRequestsBySeeker = async (seekerId: string): Promise<ReferralRequest[]> => {
-  const q = query(
-    collection(db, "referralRequests"), 
-    where("seekerId", "==", seekerId),
-    orderBy("createdAt", "desc")
-  );
-  const querySnapshot = await getDocs(q);
-  
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  })) as ReferralRequest[];
+  try {
+    console.log("Fetching referral requests for seeker:", seekerId);
+    // Remove orderBy to avoid index requirement
+    const q = query(
+      collection(db, "referralRequests"), 
+      where("seekerId", "==", seekerId)
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const requests = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as ReferralRequest[];
+    
+    // Sort client-side instead
+    requests.sort((a, b) => {
+      const aTime = a.createdAt?.toDate?.() || new Date(0);
+      const bTime = b.createdAt?.toDate?.() || new Date(0);
+      return bTime.getTime() - aTime.getTime();
+    });
+    
+    console.log("Referral requests fetched for seeker:", requests.length);
+    return requests;
+  } catch (error) {
+    console.error("Error fetching referral requests by seeker:", error);
+    throw error;
+  }
 };
 
 export const getReferralRequestsByReferrer = async (referrerId: string): Promise<ReferralRequest[]> => {
-  const q = query(
-    collection(db, "referralRequests"), 
-    where("referrerId", "==", referrerId),
-    orderBy("createdAt", "desc")
-  );
-  const querySnapshot = await getDocs(q);
-  
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  })) as ReferralRequest[];
+  try {
+    console.log("Fetching referral requests for referrer:", referrerId);
+    // Remove orderBy to avoid index requirement
+    const q = query(
+      collection(db, "referralRequests"), 
+      where("referrerId", "==", referrerId)
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const requests = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as ReferralRequest[];
+    
+    // Sort client-side instead
+    requests.sort((a, b) => {
+      const aTime = a.createdAt?.toDate?.() || new Date(0);
+      const bTime = b.createdAt?.toDate?.() || new Date(0);
+      return bTime.getTime() - aTime.getTime();
+    });
+    
+    console.log("Referral requests fetched for referrer:", requests.length);
+    return requests;
+  } catch (error) {
+    console.error("Error fetching referral requests by referrer:", error);
+    throw error;
+  }
 };
 
 export const updateReferralRequestStatus = async (requestId: string, status: ReferralRequest["status"]) => {
@@ -214,33 +278,63 @@ export const updateReferralRequestStatus = async (requestId: string, status: Ref
 
 // Real-time listeners
 export const subscribeToJobPostings = (callback: (jobs: JobPosting[]) => void) => {
-  const q = query(
-    collection(db, "jobPostings"), 
-    where("isActive", "==", true),
-    orderBy("createdAt", "desc")
-  );
-  
-  return onSnapshot(q, (querySnapshot) => {
-    const jobs = querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    })) as JobPosting[];
-    callback(jobs);
-  });
+  try {
+    console.log("Setting up job postings subscription...");
+    // Remove orderBy to avoid index requirement
+    const q = query(
+      collection(db, "jobPostings"), 
+      where("isActive", "==", true)
+    );
+    
+    return onSnapshot(q, (querySnapshot) => {
+      const jobs = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as JobPosting[];
+      
+      // Sort client-side instead
+      jobs.sort((a, b) => {
+        const aTime = a.createdAt?.toDate?.() || new Date(0);
+        const bTime = b.createdAt?.toDate?.() || new Date(0);
+        return bTime.getTime() - aTime.getTime();
+      });
+      
+      console.log("Job postings subscription update:", jobs.length);
+      callback(jobs);
+    });
+  } catch (error) {
+    console.error("Error setting up job postings subscription:", error);
+    throw error;
+  }
 };
 
 export const subscribeToReferralRequests = (referrerId: string, callback: (requests: ReferralRequest[]) => void) => {
-  const q = query(
-    collection(db, "referralRequests"), 
-    where("referrerId", "==", referrerId),
-    orderBy("createdAt", "desc")
-  );
-  
-  return onSnapshot(q, (querySnapshot) => {
-    const requests = querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    })) as ReferralRequest[];
-    callback(requests);
-  });
+  try {
+    console.log("Setting up referral requests subscription for:", referrerId);
+    // Remove orderBy to avoid index requirement
+    const q = query(
+      collection(db, "referralRequests"), 
+      where("referrerId", "==", referrerId)
+    );
+    
+    return onSnapshot(q, (querySnapshot) => {
+      const requests = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as ReferralRequest[];
+      
+      // Sort client-side instead
+      requests.sort((a, b) => {
+        const aTime = a.createdAt?.toDate?.() || new Date(0);
+        const bTime = b.createdAt?.toDate?.() || new Date(0);
+        return bTime.getTime() - aTime.getTime();
+      });
+      
+      console.log("Referral requests subscription update:", requests.length);
+      callback(requests);
+    });
+  } catch (error) {
+    console.error("Error setting up referral requests subscription:", error);
+    throw error;
+  }
 };
