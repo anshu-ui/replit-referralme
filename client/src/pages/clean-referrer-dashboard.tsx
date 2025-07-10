@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { createJobPosting, updateReferralRequestStatus } from "@/lib/firestore";
-import { db } from "@/lib/firebase";
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +26,6 @@ import {
   ExternalLink, Send, LogOut, Briefcase, Search
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
-import ReferralSuccessTracker from "@/components/referral-success-tracker";
 
 // Form schema for creating job postings
 const jobPostingSchema = z.object({
@@ -477,33 +474,88 @@ export default function CleanReferrerDashboard() {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <ReferralSuccessTracker 
-              requests={requests || []} 
-              onStatusUpdate={async (requestId, status, notes) => {
-                // Handle manual status update
-                try {
-                  // Update the request status in Firestore
-                  const requestRef = doc(db, "referralRequests", requestId);
-                  await updateDoc(requestRef, {
-                    status: status,
-                    interviewNotes: notes || "",
-                    updatedAt: serverTimestamp()
-                  });
-                  
-                  console.log("Status updated successfully:", { requestId, status, notes });
-                } catch (error) {
-                  console.error("Error updating status:", error);
-                  throw error;
-                }
-              }}
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle>Performance Analytics</CardTitle>
+                <CardDescription>Track your referral activity and success metrics</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {realStats.totalPosts === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <BarChart3 className="h-12 w-12 text-gray-400 mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No data available</h3>
+                    <p className="text-gray-500 text-center mb-6">
+                      Start posting jobs and receiving applications to see your performance analytics.
+                    </p>
+                    <Button onClick={() => setActiveTab("jobs")}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Create Job Post
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Application Metrics</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="flex justify-between">
+                            <span>Total Applications:</span>
+                            <span className="font-medium">{realStats.totalRequests}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Pending Review:</span>
+                            <span className="font-medium">{realStats.pendingRequests}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Accepted:</span>
+                            <span className="font-medium text-green-600">{realStats.acceptedRequests}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Success Rate:</span>
+                            <span className="font-medium">
+                              {realStats.totalRequests > 0 ? Math.round((realStats.acceptedRequests / realStats.totalRequests) * 100) : 0}%
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Job Post Metrics</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="flex justify-between">
+                            <span>Total Posts:</span>
+                            <span className="font-medium">{realStats.totalPosts}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Active Posts:</span>
+                            <span className="font-medium text-green-600">{realStats.activePosts}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Avg. Applications per Post:</span>
+                            <span className="font-medium">
+                              {realStats.totalPosts > 0 ? Math.round(realStats.totalRequests / realStats.totalPosts) : 0}
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
 
       {/* Create Job Dialog */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Post a New Job Opportunity</DialogTitle>
             <DialogDescription>
