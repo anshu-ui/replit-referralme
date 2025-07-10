@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { createJobPosting, type JobPosting, type FirestoreUser } from "@/lib/firestore";
+import FileUpload from "@/components/file-upload";
 
 interface JobPostingModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
     salary: "",
     type: "full-time" as "full-time" | "part-time" | "contract" | "internship",
     experience: "entry" as "entry" | "mid" | "senior" | "lead",
+    jobDescriptionUrl: "",
   });
 
   const handleInputChange = (field: string, value: string) => {
@@ -79,6 +81,7 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
         salary: "",
         type: "full-time",
         experience: "entry",
+        jobDescriptionUrl: "",
       });
       
       onClose();
@@ -195,6 +198,25 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
               onChange={(e) => handleInputChange("requirements", e.target.value)}
               placeholder="List the required skills, experience, education, and qualifications..."
               rows={4}
+            />
+          </div>
+
+          {/* Job Description File Upload */}
+          <div>
+            <Label>Job Description Document (Optional)</Label>
+            <FileUpload
+              onFileUploaded={(fileUrl, fileName) => {
+                handleInputChange("jobDescriptionUrl", fileUrl);
+                toast({
+                  title: "File Uploaded",
+                  description: `${fileName} has been uploaded successfully.`,
+                });
+              }}
+              acceptedTypes=".pdf,.doc,.docx,.txt"
+              maxSizeMB={5}
+              label="Upload Job Description"
+              description="Upload a detailed job description document (PDF, DOC, DOCX, or TXT, max 5MB)"
+              currentFile={jobData.jobDescriptionUrl}
             />
           </div>
 

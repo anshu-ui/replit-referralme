@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, Upload, X, Plus } from "lucide-react";
 import { updateUser, type FirestoreUser } from "@/lib/firestore";
+import FileUpload from "@/components/file-upload";
 
 interface ProfileEditModalProps {
   isOpen: boolean;
@@ -57,19 +58,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
     }));
   };
 
-  const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      // In a real app, you'd upload to Firebase Storage or another service
-      // For now, we'll use a placeholder approach
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        setProfileData(prev => ({ ...prev, photoURL: dataUrl }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+
 
   const handleSave = async () => {
     setIsLoading(true);
@@ -108,28 +97,31 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
         
         <div className="space-y-6">
           {/* Profile Picture */}
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage src={profileData.photoURL} />
-              <AvatarFallback className="text-lg">
-                {profileData.displayName?.charAt(0)?.toUpperCase() || "U"}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <Label htmlFor="profile-picture" className="cursor-pointer">
-                <div className="flex items-center space-x-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
-                  <Camera className="h-4 w-4" />
-                  <span>Change Photo</span>
-                </div>
-              </Label>
-              <input
-                id="profile-picture"
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleProfilePictureUpload}
-              />
-              <p className="text-xs text-gray-500 mt-1">JPG, PNG, or GIF (max 5MB)</p>
+          <div className="space-y-4">
+            <div className="flex items-center space-x-4">
+              <Avatar className="w-16 h-16">
+                <AvatarImage src={profileData.photoURL} alt={profileData.displayName} />
+                <AvatarFallback className="text-lg">
+                  {profileData.displayName?.charAt(0)?.toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <Label>Profile Picture</Label>
+                <FileUpload
+                  onFileUploaded={(fileUrl, fileName) => {
+                    handleInputChange("photoURL", fileUrl);
+                    toast({
+                      title: "Profile Picture Updated",
+                      description: `${fileName} has been uploaded successfully.`,
+                    });
+                  }}
+                  acceptedTypes="image/*"
+                  maxSizeMB={2}
+                  label="Upload Profile Picture"
+                  description="Upload a profile picture (JPG, PNG, max 2MB)"
+                  currentFile={profileData.photoURL}
+                />
+              </div>
             </div>
           </div>
 

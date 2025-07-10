@@ -4,6 +4,9 @@ import { storage } from "./storage";
 import { verifyFirebaseToken } from "./simpleFirebaseAuth";
 import { insertJobPostingSchema, insertReferralRequestSchema } from "@shared/schema";
 import { z } from "zod";
+import { upload, getFileUrl } from "./upload";
+import path from "path";
+import fs from "fs";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -262,6 +265,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching referrer stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // File upload routes
+  app.post('/api/upload', verifyFirebaseToken, upload.single('file'), async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const fileUrl = getFileUrl(req.file.filename);
+      res.json({
+        url: fileUrl,
+        filename: req.file.filename,
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error("File upload error:", error);
+      res.status(500).json({ message: "Failed to upload file" });
+    }
+  });
+
+  // Serve uploaded files
+  app.get('/api/files/:filename', (req: Request, res: Response) => {
+    try {
+      const filename = req.params.filename;
+      const filePath = path.join('uploads', filename);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      res.sendFile(path.resolve(filePath));
+    } catch (error) {
+      console.error("File serving error:", error);
+      res.status(500).json({ message: "Failed to serve file" });
     }
   });
 

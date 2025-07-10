@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, FileText } from "lucide-react";
 import { createReferralRequest, type ReferralRequest, type JobPosting, type FirestoreUser } from "@/lib/firestore";
+import FileUpload from "@/components/file-upload";
 
 interface ReferralRequestFormModalProps {
   isOpen: boolean;
@@ -39,23 +40,7 @@ export default function ReferralRequestFormModal({
     setRequestData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleResumeUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      // In a real app, you'd upload to Firebase Storage
-      // For now, we'll read the file content as text for demonstration
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const content = e.target?.result as string;
-        setRequestData(prev => ({ 
-          ...prev, 
-          resumeText: content,
-          resumeUrl: file.name // Store filename as URL placeholder
-        }));
-      };
-      reader.readAsText(file);
-    }
-  };
+
 
   const handleSubmit = async () => {
     if (!requestData.seekerName || !requestData.seekerEmail || !requestData.seekerPhone) {
@@ -163,41 +148,31 @@ export default function ReferralRequestFormModal({
 
           {/* Resume Upload */}
           <div>
-            <Label htmlFor="resume">Resume *</Label>
-            <div className="space-y-3">
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-                <div className="text-sm text-gray-600">
-                  <Label htmlFor="resume-upload" className="cursor-pointer text-blue-600 hover:text-blue-500">
-                    Click to upload your resume
-                  </Label>
-                  <input
-                    id="resume-upload"
-                    type="file"
-                    accept=".pdf,.doc,.docx,.txt"
-                    className="hidden"
-                    onChange={handleResumeUpload}
-                  />
-                  <p className="mt-1">PDF, DOC, or TXT (max 5MB)</p>
-                </div>
-                {requestData.resumeUrl && (
-                  <div className="mt-3 flex items-center justify-center gap-2 text-green-600">
-                    <FileText className="h-4 w-4" />
-                    <span className="text-sm">{requestData.resumeUrl}</span>
-                  </div>
-                )}
-              </div>
-              
-              <div>
-                <Label htmlFor="resumeText">Or paste your resume text</Label>
-                <Textarea
-                  id="resumeText"
-                  value={requestData.resumeText}
-                  onChange={(e) => handleInputChange("resumeText", e.target.value)}
-                  placeholder="Paste your resume content here..."
-                  rows={4}
-                />
-              </div>
+            <Label>Resume *</Label>
+            <FileUpload
+              onFileUploaded={(fileUrl, fileName) => {
+                handleInputChange("resumeUrl", fileUrl);
+                toast({
+                  title: "Resume Uploaded",
+                  description: `${fileName} has been uploaded successfully.`,
+                });
+              }}
+              acceptedTypes=".pdf,.doc,.docx,.txt"
+              maxSizeMB={5}
+              label="Upload Resume"
+              description="Upload your resume (PDF, DOC, DOCX, or TXT, max 5MB)"
+              currentFile={requestData.resumeUrl}
+            />
+            
+            <div className="mt-3">
+              <Label htmlFor="resumeText">Or paste your resume text</Label>
+              <Textarea
+                id="resumeText"
+                value={requestData.resumeText}
+                onChange={(e) => handleInputChange("resumeText", e.target.value)}
+                placeholder="Paste your resume content here..."
+                rows={4}
+              />
             </div>
           </div>
 
