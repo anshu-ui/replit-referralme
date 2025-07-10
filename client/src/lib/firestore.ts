@@ -270,13 +270,20 @@ export const getJobPosting = async (jobId: string): Promise<JobPosting | null> =
 
 // Referral request operations
 export const createReferralRequest = async (requestData: Omit<ReferralRequest, "id" | "createdAt" | "updatedAt">) => {
-  const requestDoc = {
-    ...requestData,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-  const docRef = await addDoc(collection(db, "referralRequests"), requestDoc);
-  return docRef.id;
+  try {
+    console.log("Creating referral request with data:", requestData);
+    const requestDoc = {
+      ...requestData,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    const docRef = await addDoc(collection(db, "referralRequests"), requestDoc);
+    console.log("Referral request created successfully with ID:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error("Error creating referral request:", error);
+    throw error;
+  }
 };
 
 export const getReferralRequestsBySeeker = async (seekerId: string): Promise<ReferralRequest[]> => {
@@ -406,6 +413,36 @@ export const subscribeToReferralRequests = (referrerId: string, callback: (reque
     });
   } catch (error) {
     console.error("Error setting up referral requests subscription:", error);
+    throw error;
+  }
+};
+
+export const subscribeToSeekerRequests = (seekerId: string, callback: (requests: ReferralRequest[]) => void) => {
+  try {
+    console.log("Setting up seeker requests subscription for:", seekerId);
+    const q = query(
+      collection(db, "referralRequests"), 
+      where("seekerId", "==", seekerId)
+    );
+    
+    return onSnapshot(q, (querySnapshot) => {
+      const requests = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as ReferralRequest[];
+      
+      // Sort client-side instead
+      requests.sort((a, b) => {
+        const aTime = a.createdAt?.toDate?.() || new Date(0);
+        const bTime = b.createdAt?.toDate?.() || new Date(0);
+        return bTime.getTime() - aTime.getTime();
+      });
+      
+      console.log("Seeker requests subscription update:", requests.length);
+      callback(requests);
+    });
+  } catch (error) {
+    console.error("Error setting up seeker requests subscription:", error);
     throw error;
   }
 };

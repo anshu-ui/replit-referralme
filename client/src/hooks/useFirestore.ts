@@ -15,6 +15,7 @@ import {
   updateReferralRequestStatus,
   subscribeToJobPostings,
   subscribeToReferralRequests,
+  subscribeToSeekerRequests,
   type FirestoreUser,
   type JobPosting,
   type ReferralRequest,
@@ -132,23 +133,20 @@ export function useReferralRequests(userType: "seeker" | "referrer") {
     let unsubscribe: (() => void) | undefined;
 
     if (userType === "referrer") {
+      console.log("Setting up referrer subscription for user:", user.uid);
       unsubscribe = subscribeToReferralRequests(user.uid, (requestData) => {
+        console.log("Referrer received requests update:", requestData.length, requestData);
         setRequests(requestData);
         setLoading(false);
       });
     } else {
-      // For seekers, we'll fetch their requests
-      const fetchRequests = async () => {
-        try {
-          const requestData = await getReferralRequestsBySeeker(user.uid);
-          setRequests(requestData);
-        } catch (error) {
-          console.error("Error fetching requests:", error);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchRequests();
+      // For seekers, also use subscription for real-time updates
+      console.log("Setting up seeker subscription for user:", user.uid);
+      unsubscribe = subscribeToSeekerRequests(user.uid, (requestData) => {
+        console.log("Seeker received requests update:", requestData.length, requestData);
+        setRequests(requestData);
+        setLoading(false);
+      });
     }
 
     return unsubscribe;
