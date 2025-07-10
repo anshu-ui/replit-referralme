@@ -1,227 +1,300 @@
 # ReferralMe - Professional Networking Platform
 
-A dual-dashboard referral platform that connects job seekers with industry professionals through a comprehensive referral system.
+A cutting-edge referral platform that connects job seekers with industry professionals through intelligent matching and collaborative tools.
 
-## Features
+## 🚀 Features
 
-### For Referrers
-- **Job Posting Management**: Create, edit, and manage job opportunities
-- **Request Management**: Review and respond to referral requests
-- **Statistics Dashboard**: Track performance metrics and successful referrals
-- **Smart Notifications**: Real-time updates on new requests
+- **Dual Dashboard System**: Separate interfaces for job seekers and referrers
+- **Firebase Authentication**: Secure Google OAuth integration
+- **Real-time Data**: Firestore for instant updates and synchronization
+- **Job Posting & Management**: Complete job lifecycle management
+- **Referral Request System**: Streamlined request and approval workflow
+- **File Upload Support**: Resume and document management
+- **Responsive Design**: Mobile-first, modern UI with Tailwind CSS
+- **Professional Branding**: Custom logo and cohesive design system
 
-### For Job Seekers
-- **Job Discovery**: Browse available opportunities with advanced filtering
-- **Smart Search**: Filter by company, location, salary range, and keywords
-- **Request Management**: Submit detailed referral requests with portfolio links
-- **Status Tracking**: Monitor request progress from pending to completion
-
-### Core Platform Features
-- **Firebase Authentication**: Secure Google Sign-In integration
-- **Role-Based Access**: Separate dashboards for seekers and referrers
-- **Real-Time Updates**: Live status changes and notifications
-- **Responsive Design**: Works seamlessly on desktop and mobile
-- **Professional UI**: Clean, modern interface built with shadcn/ui
-
-## Tech Stack
+## 🛠 Tech Stack
 
 ### Frontend
 - **React 18** with TypeScript
-- **Vite** for fast development and builds
+- **Vite** for fast development and building
+- **Wouter** for lightweight routing
 - **TailwindCSS** + **shadcn/ui** for styling
-- **TanStack Query** for server state management
+- **TanStack Query** for state management
 - **React Hook Form** + **Zod** for form validation
-- **Wouter** for client-side routing
 
 ### Backend
-- **Node.js** + **Express.js** with TypeScript
-- **PostgreSQL** database with **Drizzle ORM**
-- **Firebase Authentication** for secure user management
-- **RESTful API** design with comprehensive endpoints
+- **Express.js** with TypeScript
+- **Firebase Authentication** for user management
+- **Firestore** for real-time database
+- **Multer** for file uploads
+- **PostgreSQL** with **Drizzle ORM** (optional)
 
-### Database
-- **PostgreSQL** with Neon serverless hosting
-- **Drizzle ORM** for type-safe database operations
-- **Automated migrations** via `drizzle-kit`
+### Infrastructure
+- **Firebase** (Auth + Firestore)
+- **Replit** for hosting and development
+- **Neon Database** (PostgreSQL) - optional backend
 
-## Quick Start
+## 📋 Prerequisites
+
+Before running this project locally, ensure you have:
+
+- **Node.js** (v18 or higher)
+- **npm** or **yarn**
+- **Firebase Account** (for authentication and database)
+- **Git**
+
+## 🚀 Local Setup Instructions
 
 ### 1. Clone the Repository
+
 ```bash
-git clone https://github.com/yourusername/referralme.git
-cd referralme
+git clone https://github.com/anshu-ui/replit-referralme.git
+cd replit-referralme
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
-### 3. Environment Setup
+### 3. Firebase Configuration
+
+#### Step 1: Create a Firebase Project
+1. Go to the [Firebase Console](https://console.firebase.google.com/)
+2. Click "Create a project" or "Add project"
+3. Follow the setup wizard
+
+#### Step 2: Enable Authentication
+1. In your Firebase project, go to **Authentication**
+2. Click on the **Sign-in method** tab
+3. Enable **Google** sign-in provider
+4. Add your domain to authorized domains:
+   - For development: `localhost`, `127.0.0.1`, `localhost:5000`
+   - For production: your deployed domain
+
+#### Step 3: Set up Firestore
+1. Go to **Firestore Database**
+2. Click **Create database**
+3. Choose **Start in test mode** (you can configure security rules later)
+4. Select a location for your database
+
+#### Step 4: Get Firebase Configuration
+1. Go to **Project Settings** (gear icon)
+2. Scroll down to **Your apps** section
+3. Click **Web app** icon (`</>`)
+4. Register your app with a nickname
+5. Copy the Firebase configuration object
+
+### 4. Environment Variables
 
 Create a `.env` file in the root directory:
 
 ```env
-# Database
-DATABASE_URL=your_postgresql_connection_string
-
 # Firebase Configuration
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
-VITE_FIREBASE_APP_ID=your_firebase_app_id
+VITE_FIREBASE_API_KEY=your_api_key_here
+VITE_FIREBASE_PROJECT_ID=your_project_id_here
+VITE_FIREBASE_APP_ID=your_app_id_here
+
+# Optional: Database Configuration (if using PostgreSQL)
+DATABASE_URL=your_postgresql_url_here
+PGDATABASE=your_db_name
+PGHOST=your_db_host
+PGPASSWORD=your_db_password
+PGPORT=5432
+PGUSER=your_db_user
 ```
 
-### 4. Firebase Setup
+**Important**: Replace the placeholder values with your actual Firebase configuration values.
 
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Create a new project or select existing one
-3. Add a web app to your project
-4. Enable **Authentication** → **Google Sign-in**
-5. Copy the configuration values to your `.env` file
+### 5. Firebase Security Rules (Optional)
 
-### 5. Database Setup
+If you want to add security to your Firestore database, update the rules in Firebase Console:
 
-```bash
-# Push database schema
-npm run db:push
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Job postings are readable by all authenticated users
+    match /jobPostings/{document} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == resource.data.referrerId;
+    }
+    
+    // Referral requests
+    match /referralRequests/{document} {
+      allow read, write: if request.auth != null && 
+        (request.auth.uid == resource.data.seekerId || 
+         request.auth.uid == resource.data.referrerId);
+    }
+  }
+}
 ```
 
 ### 6. Run the Application
 
+#### Development Mode
 ```bash
-# Start development server
 npm run dev
 ```
 
-The application will be available at `http://localhost:5000`
+This will start both the frontend (Vite) and backend (Express) servers:
+- **Frontend**: http://localhost:5173
+- **Backend**: http://localhost:5000
+- **Full App**: http://localhost:5000 (Express serves the frontend)
 
-## Project Structure
+#### Production Build
+```bash
+npm run build
+npm start
+```
+
+## 📁 Project Structure
 
 ```
+replit-referralme/
 ├── client/                 # Frontend React application
 │   ├── src/
 │   │   ├── components/     # Reusable UI components
 │   │   ├── hooks/         # Custom React hooks
-│   │   ├── lib/           # Utility functions and configs
+│   │   ├── lib/           # Utility functions and configurations
 │   │   ├── pages/         # Page components
 │   │   └── App.tsx        # Main app component
+│   └── index.html         # HTML template
 ├── server/                # Backend Express application
-│   ├── routes.ts          # API route definitions
-│   ├── storage.ts         # Database operations
-│   ├── db.ts              # Database connection
-│   └── index.ts           # Server entry point
-├── shared/                # Shared types and schemas
-│   └── schema.ts          # Database schema and types
-└── package.json           # Dependencies and scripts
+│   ├── routes.ts         # API routes
+│   ├── db.ts            # Database configuration
+│   └── index.ts         # Server entry point
+├── shared/               # Shared types and schemas
+│   └── schema.ts        # Database schemas and types
+├── uploads/             # File upload directory
+└── package.json         # Dependencies and scripts
 ```
 
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/sync` - Sync Firebase user with database
-- `GET /api/auth/user` - Get current user profile
-- `PATCH /api/auth/role` - Update user role
-
-### Job Postings
-- `GET /api/job-postings` - List all job postings (with filters)
-- `POST /api/job-postings` - Create new job posting
-- `GET /api/job-postings/my` - Get user's job postings
-- `PUT /api/job-postings/:id` - Update job posting
-- `DELETE /api/job-postings/:id` - Delete job posting
-
-### Referral Requests
-- `POST /api/referral-requests` - Submit referral request
-- `GET /api/referral-requests/my` - Get user's requests
-- `GET /api/referral-requests/received` - Get received requests
-- `PATCH /api/referral-requests/:id/status` - Update request status
-
-### Statistics
-- `GET /api/stats/referrer` - Get referrer statistics
-
-## Database Schema
-
-### Users Table
-- `id` (varchar) - Firebase UID
-- `email` (varchar) - User email
-- `firstName` (varchar) - First name
-- `lastName` (varchar) - Last name
-- `profileImageUrl` (varchar) - Profile image URL
-- `role` (enum) - 'seeker' or 'referrer'
-
-### Job Postings Table
-- `id` (serial) - Primary key
-- `title` (varchar) - Job title
-- `company` (varchar) - Company name
-- `location` (varchar) - Job location
-- `salary` (varchar) - Salary range
-- `description` (text) - Job description
-- `requirements` (text) - Job requirements
-- `referrerId` (varchar) - Reference to users table
-- `isActive` (boolean) - Whether posting is active
-
-### Referral Requests Table
-- `id` (serial) - Primary key
-- `jobPostingId` (integer) - Reference to job postings
-- `seekerId` (varchar) - Reference to users table
-- `referrerId` (varchar) - Reference to users table
-- `experienceLevel` (enum) - 'entry', 'mid', 'senior', 'lead'
-- `motivation` (text) - Why seeking referral
-- `profileUrl` (varchar) - Portfolio/LinkedIn URL
-- `notes` (text) - Additional notes
-- `status` (enum) - 'pending', 'accepted', 'rejected', 'completed'
-
-## Development
-
-### Available Scripts
+## 🔧 Available Scripts
 
 ```bash
-npm run dev          # Start development server
+# Development
+npm run dev          # Start development servers (frontend + backend)
+
+# Building
 npm run build        # Build for production
-npm run db:push      # Push database schema changes
-npm run db:studio    # Open Drizzle Studio (database GUI)
+npm run build:frontend  # Build only frontend
+npm run build:backend   # Build only backend
+
+# Database (if using PostgreSQL)
+npm run db:push      # Push schema changes to database
+npm run db:studio    # Open database studio
+
+# Linting & Formatting
+npm run lint         # Run ESLint
+npm run type-check   # Run TypeScript type checking
 ```
 
-### Code Style
+## 🚀 Deployment
 
-- **TypeScript** for type safety
-- **ESLint** + **Prettier** for code formatting
-- **Conventional Commits** for commit messages
+### Deploy to Replit
+1. Import this repository to Replit
+2. Set up environment variables in Replit Secrets
+3. Click "Run" - Replit will automatically handle the deployment
 
-## Deployment
+### Deploy to Other Platforms
 
-### Environment Variables for Production
-
-```env
-NODE_ENV=production
-DATABASE_URL=your_production_database_url
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
-VITE_FIREBASE_APP_ID=your_firebase_app_id
-```
-
-### Build Commands
-
+#### Vercel/Netlify (Frontend Only)
 ```bash
-npm run build        # Build frontend and backend
-npm start            # Start production server
+npm run build:frontend
+# Deploy the `dist` folder
 ```
 
-## Contributing
+#### Railway/Render (Full Stack)
+```bash
+npm run build
+npm start
+```
+
+## 🔐 Authentication Flow
+
+1. **User clicks "Sign in with Google"**
+2. **Firebase handles OAuth flow**
+3. **User is redirected back to the app**
+4. **App syncs user data with Firestore**
+5. **User selects role (Seeker/Referrer)**
+6. **Dashboard loads based on role**
+
+## 📱 Key Features Walkthrough
+
+### For Referrers
+- Post job opportunities
+- Manage incoming referral requests
+- Accept/reject applications
+- Track referral statistics
+- Update profile information
+
+### For Job Seekers
+- Browse available job postings
+- Submit referral requests
+- Upload resumes and documents
+- Track application status
+- Search and filter opportunities
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+#### Firebase Authentication Errors
+- **Error**: "Firebase configuration not found"
+- **Solution**: Ensure all Firebase environment variables are set correctly
+
+#### Development Server Issues
+- **Error**: "Port already in use"
+- **Solution**: Kill the process using the port or change the port in configuration
+
+#### Build Errors
+- **Error**: TypeScript compilation errors
+- **Solution**: Run `npm run type-check` to identify and fix type issues
+
+#### Database Connection Issues
+- **Error**: "Cannot connect to database"
+- **Solution**: Verify your DATABASE_URL and ensure the database is running
+
+### Getting Help
+
+1. Check the [Issues](https://github.com/anshu-ui/replit-referralme/issues) page
+2. Review Firebase Console for authentication errors
+3. Check browser console for frontend errors
+4. Verify environment variables are set correctly
+
+## 🤝 Contributing
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit your changes: `git commit -m 'Add amazing feature'`
+4. Push to the branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request
 
-## License
+## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Support
+## 👥 Authors
 
-For support, email support@referralme.com or open an issue on GitHub.
+- **Anshu** - *Initial work* - [@anshu-ui](https://github.com/anshu-ui)
+
+## 🙏 Acknowledgments
+
+- **Firebase** for authentication and database services
+- **Replit** for hosting and development environment
+- **shadcn/ui** for beautiful UI components
+- **Tailwind CSS** for styling system
 
 ---
 
-Built with ❤️ using React, Node.js, and PostgreSQL
+**Built with ❤️ in India**
+
+For more information or support, please visit our [GitHub repository](https://github.com/anshu-ui/replit-referralme).
