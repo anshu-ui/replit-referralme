@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { createJobPosting, updateReferralRequestStatus } from "@/lib/firestore";
+import { db } from "@/lib/firebase";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +28,7 @@ import {
   ExternalLink, Send, LogOut, Briefcase, Search
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
-import InterviewConversionTracker from "@/components/interview-conversion-tracker";
+import ReferralSuccessTracker from "@/components/referral-success-tracker";
 
 // Form schema for creating job postings
 const jobPostingSchema = z.object({
@@ -475,11 +477,24 @@ export default function CleanReferrerDashboard() {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <InterviewConversionTracker 
+            <ReferralSuccessTracker 
               requests={requests || []} 
-              onStatusUpdate={(requestId, status, notes) => {
-                // Handle status update callback
-                console.log("Status updated:", { requestId, status, notes });
+              onStatusUpdate={async (requestId, status, notes) => {
+                // Handle manual status update
+                try {
+                  // Update the request status in Firestore
+                  const requestRef = doc(db, "referralRequests", requestId);
+                  await updateDoc(requestRef, {
+                    status: status,
+                    interviewNotes: notes || "",
+                    updatedAt: serverTimestamp()
+                  });
+                  
+                  console.log("Status updated successfully:", { requestId, status, notes });
+                } catch (error) {
+                  console.error("Error updating status:", error);
+                  throw error;
+                }
               }}
             />
           </TabsContent>
@@ -488,7 +503,7 @@ export default function CleanReferrerDashboard() {
 
       {/* Create Job Dialog */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Post a New Job Opportunity</DialogTitle>
             <DialogDescription>
