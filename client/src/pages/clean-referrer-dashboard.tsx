@@ -555,87 +555,91 @@ export default function CleanReferrerDashboard() {
 
       {/* Create Job Dialog */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Post a New Job Opportunity</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-xl">Post a New Job Opportunity</DialogTitle>
+            <DialogDescription className="text-base">
               Create a job posting to connect with potential candidates
             </DialogDescription>
           </DialogHeader>
           
-          <form onSubmit={form.handleSubmit(handleCreateJob)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(handleCreateJob)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <Label htmlFor="title">Job Title *</Label>
+                <Label htmlFor="title" className="text-base font-medium">Job Title *</Label>
                 <Input
                   id="title"
                   {...form.register("title")}
                   placeholder="e.g., Senior Software Engineer"
+                  className="h-12 text-base"
                 />
                 {form.formState.errors.title && (
-                  <p className="text-sm text-red-600">{form.formState.errors.title.message}</p>
+                  <p className="text-sm text-red-600 mt-1">{form.formState.errors.title.message}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="company">Company *</Label>
+                <Label htmlFor="company" className="text-base font-medium">Company *</Label>
                 <Input
                   id="company"
                   {...form.register("company")}
                   placeholder="e.g., TechCorp Inc"
+                  className="h-12 text-base"
                 />
                 {form.formState.errors.company && (
-                  <p className="text-sm text-red-600">{form.formState.errors.company.message}</p>
+                  <p className="text-sm text-red-600 mt-1">{form.formState.errors.company.message}</p>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <Label htmlFor="location">Location *</Label>
+                <Label htmlFor="location" className="text-base font-medium">Location *</Label>
                 <Input
                   id="location"
                   {...form.register("location")}
                   placeholder="e.g., San Francisco, CA (Remote)"
+                  className="h-12 text-base"
                 />
                 {form.formState.errors.location && (
-                  <p className="text-sm text-red-600">{form.formState.errors.location.message}</p>
+                  <p className="text-sm text-red-600 mt-1">{form.formState.errors.location.message}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="salary">Salary Range</Label>
+                <Label htmlFor="salary" className="text-base font-medium">Salary Range</Label>
                 <Input
                   id="salary"
                   {...form.register("salary")}
                   placeholder="e.g., $120k - $160k"
+                  className="h-12 text-base"
                 />
               </div>
             </div>
 
             <div>
-              <Label htmlFor="description">Job Description *</Label>
+              <Label htmlFor="description" className="text-base font-medium">Job Description *</Label>
               <Textarea
                 id="description"
                 {...form.register("description")}
                 placeholder="Describe the role, responsibilities, and what makes this opportunity exciting..."
-                className="min-h-[100px]"
+                className="min-h-[150px] text-base"
               />
               {form.formState.errors.description && (
-                <p className="text-sm text-red-600">{form.formState.errors.description.message}</p>
+                <p className="text-sm text-red-600 mt-1">{form.formState.errors.description.message}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="requirements">Requirements *</Label>
+              <Label htmlFor="requirements" className="text-base font-medium">Requirements *</Label>
               <Textarea
                 id="requirements"
                 {...form.register("requirements")}
                 placeholder="List the skills, experience, and qualifications needed for this role..."
-                className="min-h-[100px]"
+                className="min-h-[150px] text-base"
               />
               {form.formState.errors.requirements && (
-                <p className="text-sm text-red-600">{form.formState.errors.requirements.message}</p>
+                <p className="text-sm text-red-600 mt-1">{form.formState.errors.requirements.message}</p>
               )}
             </div>
 
