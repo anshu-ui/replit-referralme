@@ -127,10 +127,10 @@ export async function setupAuth(app: Express) {
   });
 }
 
-export const isAuthenticated: RequestHandler = async (req, res, next) => {
+export const verifyFirebaseToken: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.verifyFirebaseToken() || !user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
