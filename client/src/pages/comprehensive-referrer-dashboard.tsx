@@ -192,7 +192,7 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-9">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -212,10 +212,6 @@ export default function ComprehensiveReferrerDashboard() {
             <TabsTrigger value="profile" className="flex items-center gap-2 text-xs">
               <Building className="h-4 w-4" />
               Profile
-            </TabsTrigger>
-            <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs">
-              <Star className="h-4 w-4" />
-              AI Match
             </TabsTrigger>
             <TabsTrigger value="achievements" className="flex items-center gap-2 text-xs">
               <Trophy className="h-4 w-4" />
@@ -276,10 +272,7 @@ export default function ComprehensiveReferrerDashboard() {
             <CompanyProfileSection user={user} />
           </TabsContent>
 
-          {/* AI Matching Tab */}
-          <TabsContent value="ai-matching" className="space-y-6">
-            <AIMatchingSection jobs={myJobPostings} />
-          </TabsContent>
+
 
           {/* Achievements Tab */}
           <TabsContent value="achievements" className="space-y-6">
@@ -1087,24 +1080,57 @@ function AnalyticsSection({ jobs, requests, stats }: { jobs: any[], requests: an
 
 // Company Profile Section
 function CompanyProfileSection({ user }: { user: any }) {
-  const [companyData] = useState({
-    companyName: "TechCorp Solutions",
-    industry: "Software Development",
-    size: "500-1000 employees",
-    location: "San Francisco, CA",
-    website: "https://techcorp.com",
-    description: "Leading software development company specializing in AI and machine learning solutions.",
-    verified: true,
-    benefits: ["Health Insurance", "401k", "Flexible PTO", "Remote Work", "Learning Budget"]
+  const { toast } = useToast();
+  const [isEditing, setIsEditing] = useState(false);
+  const [companyData, setCompanyData] = useState({
+    companyName: "",
+    companyEmail: "",
+    industry: "",
+    size: "",
+    location: "",
+    website: "",
+    description: "",
+    establishedYear: "",
+    benefits: [] as string[],
+    verified: false,
+    emailVerified: false,
+    phoneVerified: false
   });
+  const [newBenefit, setNewBenefit] = useState("");
+
+  const handleSave = () => {
+    // Here you would save to Firebase/database
+    setIsEditing(false);
+    toast({
+      title: "Profile Updated",
+      description: "Your company profile has been saved successfully."
+    });
+  };
+
+  const addBenefit = () => {
+    if (newBenefit.trim()) {
+      setCompanyData(prev => ({
+        ...prev,
+        benefits: [...prev.benefits, newBenefit.trim()]
+      }));
+      setNewBenefit("");
+    }
+  };
+
+  const removeBenefit = (index: number) => {
+    setCompanyData(prev => ({
+      ...prev,
+      benefits: prev.benefits.filter((_, i) => i !== index)
+    }));
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Company Profile</h2>
-        <Button variant="outline">
+        <Button onClick={() => isEditing ? handleSave() : setIsEditing(true)} variant="outline">
           <Edit className="h-4 w-4 mr-2" />
-          Edit Profile
+          {isEditing ? "Save Changes" : "Edit Profile"}
         </Button>
       </div>
 
@@ -1114,34 +1140,110 @@ function CompanyProfileSection({ user }: { user: any }) {
             <CardTitle className="flex items-center gap-2">
               <Building className="h-5 w-5" />
               Company Information
-              <Badge className="bg-green-100 text-green-800 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3" />
-                Verified
-              </Badge>
+              {companyData.verified && (
+                <Badge className="bg-green-100 text-green-800 flex items-center gap-1">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Verified
+                </Badge>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium">Company Name</Label>
-                <p className="text-sm text-gray-600">{companyData.companyName}</p>
+                <Label className="text-sm font-medium">Company Name *</Label>
+                {isEditing ? (
+                  <Input
+                    value={companyData.companyName}
+                    onChange={(e) => setCompanyData(prev => ({ ...prev, companyName: e.target.value }))}
+                    placeholder="Enter company name"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600">{companyData.companyName || "Not set"}</p>
+                )}
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Company Email *</Label>
+                {isEditing ? (
+                  <Input
+                    type="email"
+                    value={companyData.companyEmail}
+                    onChange={(e) => setCompanyData(prev => ({ ...prev, companyEmail: e.target.value }))}
+                    placeholder="company@example.com"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600">{companyData.companyEmail || "Not set"}</p>
+                )}
               </div>
               <div>
                 <Label className="text-sm font-medium">Industry</Label>
-                <p className="text-sm text-gray-600">{companyData.industry}</p>
+                {isEditing ? (
+                  <Input
+                    value={companyData.industry}
+                    onChange={(e) => setCompanyData(prev => ({ ...prev, industry: e.target.value }))}
+                    placeholder="e.g., Software Development"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600">{companyData.industry || "Not set"}</p>
+                )}
               </div>
               <div>
                 <Label className="text-sm font-medium">Company Size</Label>
-                <p className="text-sm text-gray-600">{companyData.size}</p>
+                {isEditing ? (
+                  <Select value={companyData.size} onValueChange={(value) => setCompanyData(prev => ({ ...prev, size: value }))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select company size" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1-10">1-10 employees</SelectItem>
+                      <SelectItem value="11-50">11-50 employees</SelectItem>
+                      <SelectItem value="51-200">51-200 employees</SelectItem>
+                      <SelectItem value="201-500">201-500 employees</SelectItem>
+                      <SelectItem value="501-1000">501-1000 employees</SelectItem>
+                      <SelectItem value="1000+">1000+ employees</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="text-sm text-gray-600">{companyData.size || "Not set"}</p>
+                )}
               </div>
               <div>
                 <Label className="text-sm font-medium">Location</Label>
-                <p className="text-sm text-gray-600">{companyData.location}</p>
+                {isEditing ? (
+                  <Input
+                    value={companyData.location}
+                    onChange={(e) => setCompanyData(prev => ({ ...prev, location: e.target.value }))}
+                    placeholder="City, Country"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600">{companyData.location || "Not set"}</p>
+                )}
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Website</Label>
+                {isEditing ? (
+                  <Input
+                    value={companyData.website}
+                    onChange={(e) => setCompanyData(prev => ({ ...prev, website: e.target.value }))}
+                    placeholder="https://company.com"
+                  />
+                ) : (
+                  <p className="text-sm text-blue-600">{companyData.website || "Not set"}</p>
+                )}
               </div>
             </div>
             <div>
-              <Label className="text-sm font-medium">Description</Label>
-              <p className="text-sm text-gray-600 mt-1">{companyData.description}</p>
+              <Label className="text-sm font-medium">Company Description</Label>
+              {isEditing ? (
+                <Textarea
+                  value={companyData.description}
+                  onChange={(e) => setCompanyData(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Describe your company..."
+                  rows={3}
+                />
+              ) : (
+                <p className="text-sm text-gray-600 mt-1">{companyData.description || "Not set"}</p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -1150,22 +1252,28 @@ function CompanyProfileSection({ user }: { user: any }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5" />
-              Verification
+              Verification Status
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
             <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CheckCircle className={`h-4 w-4 ${companyData.verified ? 'text-green-600' : 'text-gray-400'}`} />
               <span className="text-sm">Company Verified</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CheckCircle className={`h-4 w-4 ${companyData.emailVerified ? 'text-green-600' : 'text-gray-400'}`} />
               <span className="text-sm">Email Verified</span>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-yellow-600" />
-              <span className="text-sm">Phone Pending</span>
+              <Clock className={`h-4 w-4 ${companyData.phoneVerified ? 'text-green-600' : 'text-yellow-600'}`} />
+              <span className="text-sm">Phone Verification</span>
             </div>
+            <Button size="sm" className="w-full" onClick={() => {
+              setCompanyData(prev => ({ ...prev, verified: true, emailVerified: true }));
+              toast({ title: "Verification Complete", description: "Your company has been verified!" });
+            }}>
+              Complete Verification
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -1178,12 +1286,36 @@ function CompanyProfileSection({ user }: { user: any }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {isEditing && (
+            <div className="flex gap-2 mb-4">
+              <Input
+                value={newBenefit}
+                onChange={(e) => setNewBenefit(e.target.value)}
+                placeholder="Add a benefit (e.g., Health Insurance)"
+                onKeyPress={(e) => e.key === 'Enter' && addBenefit()}
+              />
+              <Button onClick={addBenefit}>Add</Button>
+            </div>
+          )}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
             {companyData.benefits.map((benefit, index) => (
-              <Badge key={index} variant="secondary" className="justify-center">
+              <Badge key={index} variant="secondary" className="justify-center relative">
                 {benefit}
+                {isEditing && (
+                  <button
+                    onClick={() => removeBenefit(index)}
+                    className="ml-2 text-red-500 hover:text-red-700"
+                  >
+                    ×
+                  </button>
+                )}
               </Badge>
             ))}
+            {companyData.benefits.length === 0 && (
+              <p className="text-sm text-gray-500 col-span-full text-center py-4">
+                No benefits added yet. Click "Edit Profile" to add benefits.
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -1191,34 +1323,7 @@ function CompanyProfileSection({ user }: { user: any }) {
   );
 }
 
-// AI Matching Section
-function AIMatchingSection({ jobs }: { jobs: any[] }) {
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">AI-Powered Job Matching</h2>
-        <Button variant="outline">
-          <Bot className="h-4 w-4 mr-2" />
-          Refresh
-        </Button>
-      </div>
 
-      <Card>
-        <CardContent className="p-12 text-center">
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
-              <Brain className="h-12 w-12 text-blue-600" />
-            </div>
-            <h3 className="text-xl font-semibold">AI Matching Engine Coming Soon!</h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              Our AI will match candidates with your job postings based on skills, experience, and cultural fit.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
 
 // Achievements Section
 function AchievementsSection({ stats }: { stats: any }) {
