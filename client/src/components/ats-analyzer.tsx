@@ -25,6 +25,7 @@ interface ATSAnalysisResult {
   suggestions: string[];
   strongPoints: string[];
   missingKeywords: string[];
+  matchedKeywords: string[];
   recommendations: string[];
 }
 
@@ -154,6 +155,16 @@ Certifications:
         ...(!skills.includes('testing') ? ["Unit testing", "Jest"] : []),
         ...(!skills.includes('agile') ? ["Agile methodology"] : [])
       ].slice(0, 5),
+      matchedKeywords: [
+        ...(hasReact ? ["React.js"] : []),
+        ...(hasTypeScript ? ["TypeScript"] : []),
+        ...(hasNode ? ["Node.js"] : []),
+        ...(hasPython ? ["Python"] : []),
+        ...(hasAWS ? ["AWS"] : []),
+        ...(skills.includes('javascript') ? ["JavaScript"] : []),
+        ...(skills.includes('css') ? ["CSS"] : []),
+        ...(skills.includes('html') ? ["HTML"] : [])
+      ].slice(0, 8),
       suggestions: [
         "Add more quantifiable achievements and metrics",
         "Include industry-specific keywords relevant to target roles",

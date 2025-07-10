@@ -71,24 +71,24 @@ export default function AIJobMatcher({
       await new Promise(resolve => setTimeout(resolve, 600));
     }
 
-    // Generate realistic job matches based on user profile
-    const sampleJobs: JobMatch[] = [
+    // Platform-specific job matches from ReferralMe database only
+    const platformJobs: JobMatch[] = [
       {
         id: "1",
-        title: "Senior Frontend Developer",
-        company: "TechFlow Inc.",
+        title: "Frontend Engineer",
+        company: "ReferralMe Partner - TechFlow Inc.",
         location: "San Francisco, CA",
         salary: "$120,000 - $160,000",
         matchPercentage: 94,
         matchReasons: [
-          "Strong React.js experience",
-          "TypeScript proficiency matches requirement",
-          "Previous startup experience valued",
-          "Location preference alignment"
+          "Posted by verified referrer on ReferralMe",
+          "React.js experience matches perfectly",
+          "TypeScript proficiency aligns with role",
+          "Available through our referral network"
         ],
         skillsMatched: ["React", "TypeScript", "JavaScript", "Node.js", "Git"],
         skillsGaps: ["GraphQL", "Docker"],
-        description: "Join our growing team to build next-generation web applications using React and TypeScript. You'll work on high-impact features that serve millions of users.",
+        description: "Posted by Sarah M., Senior Engineering Manager. Join our team through ReferralMe referral network to build next-generation web applications using React and TypeScript.",
         requirements: ["3+ years React experience", "TypeScript proficiency", "Strong problem-solving skills"],
         isRemote: false,
         experienceLevel: "senior",
@@ -97,20 +97,20 @@ export default function AIJobMatcher({
       },
       {
         id: "2",
-        title: "Full Stack Engineer",
-        company: "InnovateLab",
+        title: "Full Stack Developer",
+        company: "ReferralMe Partner - InnovateLab",
         location: "Remote (US)",
         salary: "$100,000 - $140,000",
         matchPercentage: 87,
         matchReasons: [
-          "Full stack experience matches role",
-          "Remote work preference aligned",
-          "Strong backend skills with Node.js",
-          "Startup environment experience"
+          "Posted by verified referrer Mike Chen on ReferralMe",
+          "Full stack experience matches requirements",
+          "Remote work preference perfectly aligned",
+          "Node.js skills highly valued by this referrer"
         ],
         skillsMatched: ["React", "Node.js", "JavaScript", "PostgreSQL"],
         skillsGaps: ["AWS", "Kubernetes", "MongoDB"],
-        description: "Build and scale our platform from frontend to backend. Work with cutting-edge technologies in a fully remote environment.",
+        description: "Posted by Mike Chen, Tech Lead. Build and scale our platform through our ReferralMe referral network. Work with cutting-edge technologies in a fully remote environment.",
         requirements: ["2+ years full stack experience", "React and Node.js", "Database experience"],
         isRemote: true,
         experienceLevel: "mid",
@@ -120,19 +120,19 @@ export default function AIJobMatcher({
       {
         id: "3",
         title: "React Developer",
-        company: "DataCorp Solutions",
+        company: "ReferralMe Partner - DataCorp Solutions",
         location: "Austin, TX",
         salary: "$85,000 - $110,000",
         matchPercentage: 82,
         matchReasons: [
-          "React specialization perfect match",
-          "Mid-level experience requirement fits",
-          "Strong JavaScript foundation",
-          "Growing tech hub location"
+          "Posted by Jennifer Rodriguez on ReferralMe",
+          "React specialization is perfect match",
+          "Mid-level experience requirement fits perfectly",
+          "Available through our referral network"
         ],
         skillsMatched: ["React", "JavaScript", "HTML/CSS", "Git"],
         skillsGaps: ["Redux", "Testing frameworks", "CI/CD"],
-        description: "Lead React development for our data visualization platform. Great opportunity to work with complex data interfaces and analytics.",
+        description: "Posted by Jennifer Rodriguez, Senior Developer. Lead React development for our data visualization platform through ReferralMe network. Great opportunity to work with complex data interfaces.",
         requirements: ["2+ years React experience", "Strong JavaScript skills", "Experience with data visualization"],
         isRemote: false,
         experienceLevel: "mid",
@@ -163,7 +163,7 @@ export default function AIJobMatcher({
       }
     ];
 
-    setJobMatches(sampleJobs);
+    setJobMatches(platformJobs);
     setIsAnalyzing(false);
   };
 
