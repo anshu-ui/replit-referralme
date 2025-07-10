@@ -9,7 +9,7 @@ import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import EnhancedReferrerDashboard from "@/pages/enhanced-referrer-dashboard";
-import EnhancedSeekerDashboard from "@/pages/enhanced-seeker-dashboard";
+import SeekerDashboard from "@/pages/seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
@@ -70,15 +70,15 @@ function Router() {
   // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
-      <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
+      <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : SeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : SeekerDashboard} />
       <Route path="/enhanced-referrer-dashboard" component={EnhancedReferrerDashboard} />
       <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
-      <Route path="/seeker-dashboard" component={EnhancedSeekerDashboard} />
+      <Route path="/seeker-dashboard" component={SeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
-      <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
+      <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : SeekerDashboard} />
     </Switch>
   );
 }
