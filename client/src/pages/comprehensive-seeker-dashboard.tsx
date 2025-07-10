@@ -322,7 +322,7 @@ export default function ComprehensiveSeekerDashboard() {
           <TabsContent value="overview" className="space-y-6">
             <OverviewSection stats={mockStats} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <RecentActivity applications={mockApplications} />
+              <RecentActivity applications={mockApplications} getStatusBadge={getStatusBadge} />
               <QuickActions 
                 onEditProfile={() => setIsProfileEditOpen(true)}
                 onATSAnalyzer={() => setIsATSAnalyzerOpen(true)}
@@ -339,12 +339,13 @@ export default function ComprehensiveSeekerDashboard() {
               filters={filters}
               setFilters={setFilters}
               onApply={handleApplyToJob}
+              getMatchScoreBadge={getMatchScoreBadge}
             />
           </TabsContent>
 
           {/* My Applications Tab */}
           <TabsContent value="applications" className="space-y-6">
-            <ApplicationsSection applications={mockApplications} />
+            <ApplicationsSection applications={mockApplications} getStatusBadge={getStatusBadge} />
           </TabsContent>
 
           {/* Community Tab */}
@@ -458,7 +459,7 @@ function StatCard({ title, value, icon, color, bgColor, trend }: any) {
   );
 }
 
-function RecentActivity({ applications }: any) {
+function RecentActivity({ applications, getStatusBadge }: any) {
   return (
     <Card>
       <CardHeader>
@@ -518,7 +519,7 @@ function QuickActions({ onEditProfile, onATSAnalyzer }: any) {
   );
 }
 
-function JobSearchSection({ jobs, searchQuery, setSearchQuery, filters, setFilters, onApply }: any) {
+function JobSearchSection({ jobs, searchQuery, setSearchQuery, filters, setFilters, onApply, getMatchScoreBadge }: any) {
   return (
     <div className="space-y-6">
       {/* Search & Filters */}
@@ -587,7 +588,7 @@ function JobSearchSection({ jobs, searchQuery, setSearchQuery, filters, setFilte
 
         <div className="grid gap-4">
           {jobs.map((job: any) => (
-            <JobCard key={job.id} job={job} onApply={() => onApply(job)} />
+            <JobCard key={job.id} job={job} onApply={() => onApply(job)} getMatchScoreBadge={getMatchScoreBadge} />
           ))}
         </div>
       </div>
@@ -595,7 +596,7 @@ function JobSearchSection({ jobs, searchQuery, setSearchQuery, filters, setFilte
   );
 }
 
-function JobCard({ job, onApply }: any) {
+function JobCard({ job, onApply, getMatchScoreBadge }: any) {
   return (
     <Card className={`hover:shadow-lg transition-shadow ${job.featured ? 'ring-2 ring-blue-500' : ''}`}>
       <CardContent className="p-6">
@@ -663,7 +664,7 @@ function JobCard({ job, onApply }: any) {
   );
 }
 
-function ApplicationsSection({ applications }: any) {
+function ApplicationsSection({ applications, getStatusBadge }: any) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
