@@ -160,6 +160,64 @@ export const profileViews = pgTable("profile_views", {
   viewedAt: timestamp("viewed_at").defaultNow(),
 });
 
+// Referral success tracking and rewards system
+export const referralSuccesses = pgTable("referral_successes", {
+  id: serial("id").primaryKey(),
+  referralRequestId: integer("referral_request_id").notNull().references(() => referralRequests.id),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  seekerId: varchar("seeker_id").notNull().references(() => users.id),
+  jobPostingId: integer("job_posting_id").notNull().references(() => jobPostings.id),
+  hiredAt: timestamp("hired_at").notNull(),
+  rewardPoints: integer("reward_points").default(100),
+  bonusPoints: integer("bonus_points").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userRewards = pgTable("user_rewards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  totalPoints: integer("total_points").default(0),
+  availablePoints: integer("available_points").default(0),
+  totalReferrals: integer("total_referrals").default(0),
+  successfulReferrals: integer("successful_referrals").default(0),
+  streakCount: integer("streak_count").default(0),
+  longestStreak: integer("longest_streak").default(0),
+  level: integer("level").default(1),
+  badges: text("badges").array().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const achievements = pgTable("achievements", {
+  id: serial("id").primaryKey(),
+  name: varchar("name").notNull(),
+  description: text("description").notNull(),
+  icon: varchar("icon").notNull(),
+  category: varchar("category").notNull(), // referrals, points, streak, special
+  requirement: integer("requirement").notNull(),
+  points: integer("points").default(0),
+  rarity: varchar("rarity").notNull().default("common"), // common, rare, epic, legendary
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userAchievements = pgTable("user_achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  achievementId: integer("achievement_id").notNull().references(() => achievements.id),
+  unlockedAt: timestamp("unlocked_at").defaultNow(),
+});
+
+export const rewardRedemptions = pgTable("reward_redemptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  rewardType: varchar("reward_type").notNull(), // gift_card, cash, premium_features
+  pointsCost: integer("points_cost").notNull(),
+  rewardValue: varchar("reward_value").notNull(),
+  status: varchar("status").notNull().default("pending"), // pending, approved, completed, cancelled
+  redeemedAt: timestamp("redeemed_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   jobPostings: many(jobPostings),
