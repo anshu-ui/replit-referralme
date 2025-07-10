@@ -555,7 +555,7 @@ export default function CleanReferrerDashboard() {
 
       {/* Create Job Dialog - Full Screen Interactive Form */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-[100vw] w-[100vw] max-h-[100vh] h-[100vh] overflow-y-auto p-0 m-0 border-0 rounded-none bg-gradient-to-br from-blue-50 to-white">
+        <DialogContent className="!fixed !left-0 !top-0 !transform-none !translate-x-0 !translate-y-0 !max-w-none !w-screen !h-screen !overflow-y-auto !p-0 !m-0 !border-0 !rounded-none bg-gradient-to-br from-blue-50 to-white z-50">
           {/* Header Section */}
           <div className="sticky top-0 bg-white/90 backdrop-blur-sm border-b border-gray-200 p-6 z-10">
             <div className="flex items-center justify-between">
