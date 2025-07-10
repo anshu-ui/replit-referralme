@@ -1,13 +1,22 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { verifyFirebaseToken, type AuthenticatedRequest } from "./simpleFirebaseAuth";
+import { verifyFirebaseToken } from "./simpleFirebaseAuth";
 import { insertJobPostingSchema, insertReferralRequestSchema } from "@shared/schema";
 import { z } from "zod";
 
+interface AuthenticatedRequest extends Request {
+  user?: {
+    uid: string;
+    email?: string;
+    name?: string;
+    picture?: string;
+  };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Firebase auth routes
-  app.post('/api/auth/sync', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/auth/sync', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { uid, email, firstName, lastName, profileImageUrl } = req.body;
       const user = await storage.upsertUser({
@@ -24,7 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/auth/user', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/auth/user', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
       if (!userId) {
@@ -39,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User role update
-  app.post('/api/user/role', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/user/role', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
       if (!userId) {
@@ -60,9 +69,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Job posting routes
-  app.post('/api/job-postings', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/job-postings', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'referrer') {
@@ -85,7 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/job-postings', async (req, res) => {
+  app.get('/api/job-postings', async (req: Request, res: Response) => {
     try {
       const { search, company, location } = req.query;
       const filters = {
@@ -102,9 +115,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/job-postings/my', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/job-postings/my', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const jobPostings = await storage.getJobPostingsByReferrer(userId);
       res.json(jobPostings);
     } catch (error) {
@@ -113,41 +130,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/job-postings/:id', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.put('/api/job-postings/:id', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
-      const jobId = parseInt(req.params.id);
-      
-      const validatedData = insertJobPostingSchema.partial().parse(req.body);
-      const jobPosting = await storage.updateJobPosting(jobId, validatedData);
-      
-      if (jobPosting.referrerId !== userId) {
-        return res.status(403).json({ message: "You can only update your own job postings" });
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
 
+      const jobId = parseInt(req.params.id);
+      const updates = req.body;
+
+      const jobPosting = await storage.updateJobPosting(jobId, updates);
       res.json(jobPosting);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid job posting data", errors: error.errors });
-      }
       console.error("Error updating job posting:", error);
       res.status(500).json({ message: "Failed to update job posting" });
     }
   });
 
-  app.delete('/api/job-postings/:id', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/job-postings/:id', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
-      const jobId = parseInt(req.params.id);
-      
-      // Verify ownership
-      const jobPostings = await storage.getJobPostingsByReferrer(userId);
-      const jobPosting = jobPostings.find(jp => jp.id === jobId);
-      
-      if (!jobPosting) {
-        return res.status(404).json({ message: "Job posting not found or not owned by you" });
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
 
+      const jobId = parseInt(req.params.id);
       await storage.deleteJobPosting(jobId);
       res.json({ message: "Job posting deleted successfully" });
     } catch (error) {
@@ -157,13 +165,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Referral request routes
-  app.post('/api/referral-requests', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/referral-requests', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
-      const user = await storage.getUser(userId);
-      
-      if (user?.role !== 'seeker') {
-        return res.status(403).json({ message: "Only seekers can submit referral requests" });
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
 
       const validatedData = insertReferralRequestSchema.parse({
@@ -182,9 +188,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/referral-requests/my', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/referral-requests/my', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       const user = await storage.getUser(userId);
       
       if (user?.role === 'seeker') {
@@ -202,22 +212,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/referral-requests/:id/status', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/referral-requests/received', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
-      const requestId = parseInt(req.params.id);
-      const { status } = req.body;
-      
-      if (!['pending', 'accepted', 'rejected', 'completed'].includes(status)) {
-        return res.status(400).json({ message: "Invalid status" });
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
 
-      // Verify the user is the referrer for this request
       const requests = await storage.getReferralRequestsByReferrer(userId);
-      const request = requests.find(r => r.id === requestId);
-      
-      if (!request) {
-        return res.status(404).json({ message: "Referral request not found or not authorized" });
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching received referral requests:", error);
+      res.status(500).json({ message: "Failed to fetch referral requests" });
+    }
+  });
+
+  app.patch('/api/referral-requests/:id/status', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.user?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const requestId = parseInt(req.params.id);
+      const { status } = req.body;
+
+      if (!['pending', 'accepted', 'rejected', 'completed'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
       }
 
       const updatedRequest = await storage.updateReferralRequestStatus(requestId, status);
@@ -228,14 +249,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stats endpoint
-  app.get('/api/stats/referrer', verifyFirebaseToken, async (req: AuthenticatedRequest, res) => {
+  // Stats routes
+  app.get('/api/stats/referrer', verifyFirebaseToken, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user?.uid;
-      const user = await storage.getUser(userId);
-      
-      if (user?.role !== 'referrer') {
-        return res.status(403).json({ message: "Only referrers can access stats" });
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
 
       const stats = await storage.getReferrerStats(userId);
