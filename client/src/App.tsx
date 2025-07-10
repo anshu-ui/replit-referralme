@@ -10,6 +10,8 @@ import NotFound from "@/pages/not-found";
 import EnhancedReferrerDashboard from "@/pages/enhanced-referrer-dashboard";
 import EnhancedSeekerDashboard from "@/pages/enhanced-seeker-dashboard";
 import Demo from "@/pages/demo";
+import NewLanding from "@/pages/new-landing";
+import RoleSelection from "@/components/role-selection";
 
 function Router() {
   const { user, isLoading } = useFirebaseAuth();
@@ -27,9 +29,11 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={Demo} />
+      <Route path="/" component={NewLanding} />
+      <Route path="/demo" component={Demo} />
       <Route path="/firebase" component={FirebaseLanding} />
       <Route path="/home" component={Home} />
+      <Route path="/dashboard" component={user ? (user.displayName ? Home : RoleSelection) : NewLanding} />
       <Route path="/referrer" component={EnhancedReferrerDashboard} />
       <Route path="/seeker" component={EnhancedSeekerDashboard} />
       <Route component={NotFound} />
