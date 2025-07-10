@@ -36,7 +36,11 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
   };
 
   const handleSubmit = async () => {
+    console.log("Job posting form submitted with data:", jobData);
+    console.log("User data:", user);
+    
     if (!jobData.title || !jobData.company || !jobData.description) {
+      console.log("Validation failed - missing required fields");
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
@@ -55,7 +59,9 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
         isActive: true,
       };
 
+      console.log("About to create job posting:", jobPosting);
       const jobId = await createJobPosting(jobPosting);
+      console.log("Job posting created with ID:", jobId);
       
       const newJob: JobPosting = {
         id: jobId,
@@ -89,7 +95,7 @@ export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: 
       console.error("Error posting job:", error);
       toast({
         title: "Error",
-        description: "Failed to post job. Please try again.",
+        description: `Failed to post job: ${error.message}`,
         variant: "destructive",
       });
     } finally {

@@ -61,10 +61,15 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
 
 
   const handleSave = async () => {
+    console.log("Profile edit form submitted with data:", profileData);
+    console.log("User UID:", user.uid);
+    
     setIsLoading(true);
     try {
+      console.log("About to update user profile...");
       // Update user in Firestore
       await updateUser(user.uid, profileData);
+      console.log("User profile updated successfully");
       
       // Update the user object with new data
       const updatedUser = { ...user, ...profileData };
@@ -80,7 +85,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       console.error("Error updating profile:", error);
       toast({
         title: "Error",
-        description: "Failed to update profile. Please try again.",
+        description: `Failed to update profile: ${error.message}`,
         variant: "destructive",
       });
     } finally {

@@ -205,7 +205,10 @@ export default function EnhancedReferrerDashboard() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setIsJobPostingOpen(true)}
+                onClick={() => {
+                  console.log("Post Job button clicked!");
+                  setIsJobPostingOpen(true);
+                }}
                 className="flex items-center space-x-2"
               >
                 <Plus className="h-4 w-4" />
@@ -226,7 +229,10 @@ export default function EnhancedReferrerDashboard() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setIsProfileEditOpen(true)}
+                onClick={() => {
+                  console.log("Edit Profile button clicked!");
+                  setIsProfileEditOpen(true);
+                }}
                 className="flex items-center space-x-2"
               >
                 <User className="h-4 w-4" />
