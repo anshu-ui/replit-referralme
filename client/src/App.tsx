@@ -41,43 +41,34 @@ function Router() {
     }
   };
 
+  // If not authenticated, show landing page
+  if (!user) {
+    return (
+      <Switch>
+        <Route path="/" component={NewLanding} />
+        <Route path="/demo" component={Demo} />
+        <Route component={NewLanding} />
+      </Switch>
+    );
+  }
+
+  // If authenticated but no role selected, show role selection
+  if (!user.role) {
+    return (
+      <Switch>
+        <Route path="/" component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
+        <Route path="/role-selection" component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
+        <Route component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
+      </Switch>
+    );
+  }
+
+  // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      {/* Public routes - available when not authenticated */}
-      {!user && (
-        <>
-          <Route path="/" component={NewLanding} />
-          <Route path="/demo" component={Demo} />
-          <Route component={() => <NewLanding />} />
-        </>
-      )}
-      
-      {/* Protected routes - available when authenticated */}
-      {user && !user.role && (
-        <>
-          <Route path="/role-selection" component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
-          <Route component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
-        </>
-      )}
-      
-      {/* Dashboard routes - available when user has selected a role */}
-      {user && user.role === "referrer" && (
-        <>
-          <Route path="/" component={CleanReferrerDashboard} />
-          <Route path="/dashboard" component={CleanReferrerDashboard} />
-          <Route component={CleanReferrerDashboard} />
-        </>
-      )}
-      
-      {user && user.role === "seeker" && (
-        <>
-          <Route path="/" component={CleanSeekerDashboard} />
-          <Route path="/dashboard" component={CleanSeekerDashboard} />
-          <Route component={CleanSeekerDashboard} />
-        </>
-      )}
-      
-      <Route component={NotFound} />
+      <Route path="/" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
+      <Route component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );
 }
