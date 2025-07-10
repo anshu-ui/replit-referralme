@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import ApplicationFormModal from "@/components/application-form-modal";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -35,6 +36,7 @@ export default function CleanSeekerDashboard() {
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false);
   const [isATSAnalyzerOpen, setIsATSAnalyzerOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isApplicationModalOpen, setIsApplicationModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState({
     company: "all",
@@ -52,8 +54,8 @@ export default function CleanSeekerDashboard() {
   const realStats = {
     totalApplications: applications?.length || 0,
     pending: applications?.filter(app => app.status === "pending").length || 0,
-    interviews: applications?.filter(app => app.status === "under_review").length || 0,
-    accepted: applications?.filter(app => app.status === "accepted").length || 0,
+    interviews: applications?.filter(app => app.status === "interview_scheduled").length || 0,
+    accepted: applications?.filter(app => app.status === "accepted" || app.status === "sent_to_hr").length || 0,
     atsScore: atsAnalysisResult?.score || null,
     profileViews: 0, // Would need to track this in Firestore
     responseRate: applications?.length > 0 ? Math.round((applications.filter(app => app.status !== "pending").length / applications.length) * 100) : 0
@@ -62,10 +64,11 @@ export default function CleanSeekerDashboard() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending": return "bg-yellow-100 text-yellow-800";
-      case "under_review": return "bg-blue-100 text-blue-800";
       case "accepted": return "bg-green-100 text-green-800";
       case "rejected": return "bg-red-100 text-red-800";
-      case "completed": return "bg-purple-100 text-purple-800";
+      case "sent_to_hr": return "bg-blue-100 text-blue-800";
+      case "interview_scheduled": return "bg-purple-100 text-purple-800";
+      case "completed": return "bg-gray-100 text-gray-800";
       default: return "bg-gray-100 text-gray-800";
     }
   };
@@ -79,35 +82,21 @@ export default function CleanSeekerDashboard() {
     );
   };
 
-  const handleApplyToJob = async (jobData: any) => {
-    if (!user) return;
+  const handleApplyToJob = (job: any) => {
+    setSelectedJob(job);
+    setIsApplicationModalOpen(true);
+  };
 
-    try {
-      await createReferralRequest({
-        jobPostingId: jobData.id,
-        seekerId: user.uid,
-        seekerName: user.displayName || "Anonymous",
-        seekerEmail: user.email || "",
-        resumeText: "Resume text placeholder", // Would be extracted from uploaded file
-        status: "pending",
-        referrerId: jobData.referrerId
-      });
-
-      toast({
-        title: "Application Submitted",
-        description: `Your application for ${jobData.title} has been submitted successfully.`
-      });
-
-      setIsApplyDialogOpen(false);
-      setSelectedJob(null);
-    } catch (error) {
-      console.error("Error submitting application:", error);
-      toast({
-        title: "Error",
-        description: "Failed to submit application. Please try again.",
-        variant: "destructive"
-      });
-    }
+  const handleApplicationSubmitted = (application: any) => {
+    toast({
+      title: "Application Submitted!",
+      description: `Your application for ${application.jobTitle} has been submitted successfully.`
+    });
+    
+    // Refresh applications list
+    // The useReferralRequests hook should automatically update
+    setIsApplicationModalOpen(false);
+    setSelectedJob(null);
   };
 
   const handleATSAnalysis = async () => {
@@ -292,8 +281,8 @@ export default function CleanSeekerDashboard() {
                     {applications?.slice(0, 3).map((app) => (
                       <div key={app.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div>
-                          <h4 className="font-medium">{app.jobPosting?.title || "Job Title"}</h4>
-                          <p className="text-sm text-gray-500">{app.jobPosting?.company || "Company"}</p>
+                          <h4 className="font-medium">{app.jobTitle}</h4>
+                          <p className="text-sm text-gray-500">Referrer: {app.referrerName}</p>
                         </div>
                         {getStatusBadge(app.status || "pending")}
                       </div>
@@ -395,14 +384,20 @@ export default function CleanSeekerDashboard() {
                           </div>
                         </div>
                         <div className="ml-6">
-                          <Button 
-                            onClick={() => {
-                              setSelectedJob(job);
-                              setIsApplyDialogOpen(true);
-                            }}
-                          >
-                            Apply Now
-                          </Button>
+                          {/* Check if user has already applied */}
+                          {applications?.some(app => app.jobPostingId === job.id) ? (
+                            <Button disabled variant="outline">
+                              <CheckCircle className="h-4 w-4 mr-2" />
+                              Applied
+                            </Button>
+                          ) : (
+                            <Button 
+                              onClick={() => handleApplyToJob(job)}
+                            >
+                              <Send className="h-4 w-4 mr-2" />
+                              Apply Now
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </CardContent>
@@ -442,8 +437,8 @@ export default function CleanSeekerDashboard() {
                       <div key={app.id} className="border rounded-lg p-6">
                         <div className="flex justify-between items-start mb-4">
                           <div>
-                            <h3 className="text-lg font-medium">{app.jobPosting?.title || "Job Title"}</h3>
-                            <p className="text-gray-600">{app.jobPosting?.company || "Company"}</p>
+                            <h3 className="text-lg font-medium">{app.jobTitle}</h3>
+                            <p className="text-gray-600">Referrer: {app.referrerName}</p>
                           </div>
                           {getStatusBadge(app.status || "pending")}
                         </div>
@@ -453,14 +448,20 @@ export default function CleanSeekerDashboard() {
                             <p>{new Date(app.createdAt?.toDate()).toLocaleDateString()}</p>
                           </div>
                           <div>
-                            <span className="text-gray-500">Referrer:</span>
-                            <p>{app.jobPosting?.referrerName || "Unknown"}</p>
+                            <span className="text-gray-500">Contact:</span>
+                            <p>{app.referrerEmail}</p>
                           </div>
                           <div>
                             <span className="text-gray-500">Status:</span>
                             <p className="capitalize">{app.status?.replace("_", " ") || "Pending"}</p>
                           </div>
                         </div>
+                        {app.coverLetter && (
+                          <div className="mt-4">
+                            <span className="text-gray-500 text-sm">Cover Letter:</span>
+                            <p className="text-sm text-gray-700 mt-1 line-clamp-2">{app.coverLetter}</p>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -791,59 +792,18 @@ export default function CleanSeekerDashboard() {
         </Tabs>
       </div>
 
-      {/* Apply to Job Dialog */}
-      <Dialog open={isApplyDialogOpen} onOpenChange={setIsApplyDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Apply for {selectedJob?.title}</DialogTitle>
-            <DialogDescription>
-              Submit your application to {selectedJob?.company}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="cover-letter">Cover Letter</Label>
-              <Textarea
-                id="cover-letter"
-                placeholder="Write a personalized message to the referrer..."
-                className="min-h-[120px]"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="resume-upload-dialog">Resume</Label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                <div className="text-center">
-                  <Upload className="mx-auto h-8 w-8 text-gray-400" />
-                  <div className="mt-2">
-                    <label htmlFor="resume-upload-dialog" className="cursor-pointer">
-                      <span className="text-sm font-medium text-blue-600 hover:text-blue-500">
-                        Upload resume
-                      </span>
-                      <input
-                        id="resume-upload-dialog"
-                        type="file"
-                        className="sr-only"
-                        accept=".pdf,.doc,.docx"
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end space-x-2">
-              <Button variant="outline" onClick={() => setIsApplyDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={() => selectedJob && handleApplyToJob(selectedJob)}>
-                Submit Application
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Application Form Modal */}
+      {selectedJob && (
+        <ApplicationFormModal
+          isOpen={isApplicationModalOpen}
+          onClose={() => {
+            setIsApplicationModalOpen(false);
+            setSelectedJob(null);
+          }}
+          job={selectedJob}
+          onApplicationSubmitted={handleApplicationSubmitted}
+        />
+      )}
     </div>
   );
 }

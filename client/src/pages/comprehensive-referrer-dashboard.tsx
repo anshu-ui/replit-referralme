@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 import JobPostingForm from "@/components/job-posting-form";
+import ApplicationDetailsModal from "@/components/application-details-modal";
 
 export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
@@ -37,6 +38,8 @@ export default function ComprehensiveReferrerDashboard() {
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] = useState(false);
+  const [selectedApplication, setSelectedApplication] = useState<any>(null);
 
   // Real data from Firebase using the subscription-based hooks
   const { jobs: allJobPostings, loading: jobsLoading, createJob, updateJob, deleteJob } = useJobPostings();
@@ -59,11 +62,11 @@ export default function ComprehensiveReferrerDashboard() {
   const getStatusBadge = (status: string) => {
     const variants = {
       pending: { variant: "secondary" as const, icon: <Clock className="h-3 w-3 mr-1" />, color: "text-yellow-600" },
-      under_review: { variant: "outline" as const, icon: <Eye className="h-3 w-3 mr-1" />, color: "text-blue-600" },
       accepted: { variant: "default" as const, icon: <CheckCircle className="h-3 w-3 mr-1" />, color: "text-green-600" },
       rejected: { variant: "destructive" as const, icon: <XCircle className="h-3 w-3 mr-1" />, color: "text-red-600" },
-      completed: { variant: "outline" as const, icon: <Award className="h-3 w-3 mr-1" />, color: "text-purple-600" },
-      scheduled: { variant: "default" as const, icon: <Calendar className="h-3 w-3 mr-1" />, color: "text-green-600" }
+      sent_to_hr: { variant: "outline" as const, icon: <Send className="h-3 w-3 mr-1" />, color: "text-blue-600" },
+      interview_scheduled: { variant: "default" as const, icon: <Calendar className="h-3 w-3 mr-1" />, color: "text-purple-600" },
+      completed: { variant: "outline" as const, icon: <Award className="h-3 w-3 mr-1" />, color: "text-purple-600" }
     };
     
     const config = variants[status as keyof typeof variants] || variants.pending;
@@ -75,11 +78,18 @@ export default function ComprehensiveReferrerDashboard() {
     );
   };
 
-  const handleStatusUpdate = (requestId: number, newStatus: string) => {
+  const handleViewApplication = (application: any) => {
+    setSelectedApplication(application);
+    setIsApplicationDetailsOpen(true);
+  };
+
+  const handleApplicationStatusUpdate = (requestId: string, newStatus: string) => {
     toast({
       title: "Status Updated",
-      description: `Request ${requestId} marked as ${newStatus}`,
+      description: `Application status changed to ${newStatus.replace('_', ' ')}`,
     });
+    // Refresh the requests data - the hook should automatically update
+    setIsApplicationDetailsOpen(false);
   };
 
   const handleSignOut = async () => {
@@ -216,8 +226,8 @@ export default function ComprehensiveReferrerDashboard() {
           <TabsContent value="requests" className="space-y-6">
             <RequestsSection 
               requests={requests || []}
-              onStatusUpdate={handleStatusUpdate}
-              onViewRequest={setSelectedRequest}
+              onStatusUpdate={handleApplicationStatusUpdate}
+              onViewRequest={handleViewApplication}
             />
           </TabsContent>
 
@@ -329,6 +339,14 @@ export default function ComprehensiveReferrerDashboard() {
           </DialogContent>
         </Dialog>
       </main>
+
+      {/* Application Details Modal */}
+      <ApplicationDetailsModal
+        isOpen={isApplicationDetailsOpen}
+        onClose={() => setIsApplicationDetailsOpen(false)}
+        application={selectedApplication}
+        onStatusUpdate={handleApplicationStatusUpdate}
+      />
     </div>
   );
 }
@@ -592,13 +610,19 @@ function RequestsSection({ requests, onStatusUpdate, onViewRequest }: any) {
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{request.seekerName}</h3>
                     <p className="text-gray-600 dark:text-gray-400">{request.seekerEmail}</p>
-                    <p className="text-sm text-gray-500">Applied for a referral</p>
+                    <p className="text-sm text-gray-500">Applied for: {request.jobTitle}</p>
+                    <p className="text-xs text-gray-400">{request.seekerPhone}</p>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right space-y-2">
                   <Badge variant={request.status === "pending" ? "secondary" : "default"}>
-                    {request.status}
+                    {request.status.replace('_', ' ')}
                   </Badge>
+                  {request.resumeUrl && (
+                    <div className="text-xs text-gray-500">
+                      Resume attached
+                    </div>
+                  )}
                 </div>
               </div>
               

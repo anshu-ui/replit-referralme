@@ -59,16 +59,20 @@ export interface JobPosting {
 export interface ReferralRequest {
   id?: string;
   jobPostingId: string;
+  jobTitle: string;
   seekerId: string;
   seekerName: string;
   seekerEmail: string;
   seekerPhone: string;
   resumeText: string;
   resumeUrl?: string;
+  resumeFileName?: string;
   linkedinUrl?: string;
   coverLetter?: string;
-  status: "pending" | "accepted" | "rejected" | "completed";
+  status: "pending" | "accepted" | "rejected" | "sent_to_hr" | "interview_scheduled" | "completed";
   referrerId: string;
+  referrerName: string;
+  referrerEmail: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
