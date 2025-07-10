@@ -364,9 +364,11 @@ export default function EnhancedReferrerDashboard() {
           <TabsContent value="jobs" className="space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-bold">My Job Postings</h2>
-              <Button onClick={() => setIsJobPostingOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Post New Job
+              <Button asChild>
+                <Link href="/job-posting-form">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Post New Job
+                </Link>
               </Button>
             </div>
 
@@ -378,9 +380,11 @@ export default function EnhancedReferrerDashboard() {
                   <p className="text-gray-500 text-center mb-6">
                     Create your first job posting to start connecting with talented professionals.
                   </p>
-                  <Button onClick={() => setIsJobPostingOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Post Your First Job
+                  <Button asChild>
+                    <Link href="/job-posting-form">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Post Your First Job
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
