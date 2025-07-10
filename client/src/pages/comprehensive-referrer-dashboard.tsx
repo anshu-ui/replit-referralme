@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -252,8 +252,7 @@ export default function ComprehensiveReferrerDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RecentActivity />
               <QuickActions 
-                onCreateJob={() => setIsJobPostingOpen(true)} 
-                onMyJobs={() => setActiveTab("jobs")}
+                onCreateJob={() => setIsJobPostingOpen(true)}
               />
             </div>
           </TabsContent>
@@ -449,7 +448,7 @@ function RecentActivity() {
   );
 }
 
-function QuickActions({ onCreateJob, onMyJobs }: { onCreateJob: () => void, onMyJobs: () => void }) {
+function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
   return (
     <Card>
       <CardHeader>
@@ -459,10 +458,6 @@ function QuickActions({ onCreateJob, onMyJobs }: { onCreateJob: () => void, onMy
         <Button onClick={onCreateJob} className="w-full justify-start">
           <Plus className="h-4 w-4 mr-2" />
           Post New Job
-        </Button>
-        <Button onClick={onMyJobs} variant="outline" className="w-full justify-start">
-          <Briefcase className="h-4 w-4 mr-2" />
-          My Jobs
         </Button>
         <Link href="/profile-edit">
           <Button variant="outline" className="w-full justify-start">
@@ -781,6 +776,16 @@ function AnalyticsSection({ stats }: any) {
 }
 
 function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCreateJob: () => void }) {
+  const [, setLocation] = useLocation();
+
+  const handleJobClick = (jobId: number) => {
+    setLocation(`/job/${jobId}`);
+  };
+
+  const handleCreateJob = () => {
+    setLocation('/create-job');
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -788,7 +793,7 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
           <h2 className="text-2xl font-bold">My Job Postings</h2>
           <p className="text-muted-foreground">Manage your active job listings</p>
         </div>
-        <Button onClick={onCreateJob} className="flex items-center gap-2">
+        <Button onClick={handleCreateJob} className="flex items-center gap-2">
           <Plus className="h-4 w-4" />
           Post New Job
         </Button>
@@ -796,7 +801,7 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {jobPostings.map((job) => (
-          <Card key={job.id}>
+          <Card key={job.id} className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handleJobClick(job.id)}>
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div className="flex-1">
@@ -831,18 +836,9 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
                 </div>
               </div>
               
-              <div className="flex gap-2 mt-4">
-                <Button variant="outline" size="sm" className="flex-1">
-                  <Edit className="h-4 w-4 mr-1" />
-                  Edit
-                </Button>
-                <Button variant="outline" size="sm" className="flex-1">
-                  <Eye className="h-4 w-4 mr-1" />
-                  View
-                </Button>
-                <Button variant="outline" size="sm">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+              <div className="flex items-center justify-between mt-4">
+                <span className="text-sm text-muted-foreground">Click to view details</span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </CardContent>
           </Card>

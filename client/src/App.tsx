@@ -16,6 +16,8 @@ import RoleSelection from "@/pages/role-selection";
 import JobPostingForm from "@/pages/job-posting-form";
 import ProfileEditForm from "@/pages/profile-edit-form";
 import ProfileEdit from "@/pages/profile-edit";
+import CreateJobPosting from "@/pages/create-job-posting";
+import JobDetails from "@/pages/job-details";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -76,6 +78,8 @@ function Router() {
       <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
       <Route path="/seeker-dashboard" component={CleanSeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
+      <Route path="/create-job" component={CreateJobPosting} />
+      <Route path="/job/:id" component={({ params }) => <JobDetails jobId={params.id} />} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
       <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
