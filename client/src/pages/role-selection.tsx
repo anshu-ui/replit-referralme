@@ -3,8 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Briefcase, CheckCircle } from "lucide-react";
-import { updateUser } from "@/lib/firestore";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import logoImage from "@assets/logo1_1752126827834.png";
 
 interface RoleSelectionProps {
@@ -13,21 +11,9 @@ interface RoleSelectionProps {
 
 export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
   const [selectedRole, setSelectedRole] = useState<"seeker" | "referrer" | null>(null);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const { user } = useFirebaseAuth();
 
-  const handleRoleSelection = async (role: "seeker" | "referrer") => {
-    if (!user) return;
-    
-    setIsUpdating(true);
-    try {
-      await updateUser(user.uid, { role });
-      onRoleSelected(role);
-    } catch (error) {
-      console.error("Error updating user role:", error);
-    } finally {
-      setIsUpdating(false);
-    }
+  const handleRoleSelection = (role: "seeker" | "referrer") => {
+    onRoleSelected(role);
   };
 
   return (
@@ -165,7 +151,7 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
           <Button
             size="lg"
             onClick={() => selectedRole && handleRoleSelection(selectedRole)}
-            disabled={!selectedRole || isUpdating}
+            disabled={!selectedRole}
             className={`px-8 py-3 text-lg font-semibold ${
               selectedRole === "seeker" 
                 ? "bg-blue-600 hover:bg-blue-700" 
@@ -174,7 +160,7 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
                 : "bg-gray-400"
             }`}
           >
-            {isUpdating ? "Setting up your account..." : "Continue to Dashboard"}
+            Continue to Dashboard
           </Button>
           
           {selectedRole && (
