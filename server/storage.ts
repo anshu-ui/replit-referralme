@@ -81,7 +81,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getJobPostings(filters?: { search?: string; company?: string; location?: string }) {
-    let query = db
+    let whereConditions = [eq(jobPostings.isActive, true)];
+
+    if (filters?.search) {
+      whereConditions.push(
+        or(
+          ilike(jobPostings.title, `%${filters.search}%`),
+          ilike(jobPostings.company, `%${filters.search}%`),
+          ilike(jobPostings.description, `%${filters.search}%`)
+        )!
+      );
+    }
+
+    if (filters?.company && filters.company !== 'all') {
+      whereConditions.push(
+        ilike(jobPostings.company, `%${filters.company}%`)
+      );
+    }
+
+    if (filters?.location && filters.location !== 'all') {
+      whereConditions.push(
+        ilike(jobPostings.location, `%${filters.location}%`)
+      );
+    }
+
+    const results = await db
       .select({
         id: jobPostings.id,
         title: jobPostings.title,
@@ -98,41 +122,22 @@ export class DatabaseStorage implements IStorage {
       })
       .from(jobPostings)
       .leftJoin(users, eq(jobPostings.referrerId, users.id))
-      .where(eq(jobPostings.isActive, true))
+      .where(and(...whereConditions))
       .orderBy(desc(jobPostings.createdAt));
 
-    if (filters?.search) {
-      query = query.where(
-        and(
-          eq(jobPostings.isActive, true),
-          or(
-            ilike(jobPostings.title, `%${filters.search}%`),
-            ilike(jobPostings.company, `%${filters.search}%`),
-            ilike(jobPostings.description, `%${filters.search}%`)
-          )
-        )
-      );
-    }
-
-    if (filters?.company && filters.company !== 'All Companies') {
-      query = query.where(
-        and(
-          eq(jobPostings.isActive, true),
-          ilike(jobPostings.company, `%${filters.company}%`)
-        )
-      );
-    }
-
-    if (filters?.location && filters.location !== 'All Locations') {
-      query = query.where(
-        and(
-          eq(jobPostings.isActive, true),
-          ilike(jobPostings.location, `%${filters.location}%`)
-        )
-      );
-    }
-
-    return await query;
+    return results.map(result => ({
+      ...result,
+      referrer: result.referrer || {
+        id: result.referrerId,
+        email: null,
+        firstName: null,
+        lastName: null,
+        profileImageUrl: null,
+        role: null as "seeker" | "referrer" | null,
+        createdAt: null,
+        updatedAt: null,
+      }
+    }));
   }
 
   async getJobPostingsByReferrer(referrerId: string): Promise<JobPosting[]> {
@@ -169,7 +174,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getReferralRequestsBySeeker(seekerId: string) {
-    return await db
+    const results = await db
       .select({
         id: referralRequests.id,
         jobPostingId: referralRequests.jobPostingId,
@@ -182,30 +187,57 @@ export class DatabaseStorage implements IStorage {
         status: referralRequests.status,
         createdAt: referralRequests.createdAt,
         updatedAt: referralRequests.updatedAt,
-        jobPosting: {
-          id: jobPostings.id,
-          title: jobPostings.title,
-          company: jobPostings.company,
-          location: jobPostings.location,
-          salary: jobPostings.salary,
-          description: jobPostings.description,
-          requirements: jobPostings.requirements,
-          referrerId: jobPostings.referrerId,
-          isActive: jobPostings.isActive,
-          createdAt: jobPostings.createdAt,
-          updatedAt: jobPostings.updatedAt,
-          referrer: users,
-        },
+        jobPosting: jobPostings,
+        referrer: users,
       })
       .from(referralRequests)
       .leftJoin(jobPostings, eq(referralRequests.jobPostingId, jobPostings.id))
       .leftJoin(users, eq(jobPostings.referrerId, users.id))
       .where(eq(referralRequests.seekerId, seekerId))
       .orderBy(desc(referralRequests.createdAt));
+
+    return results.map(result => ({
+      id: result.id,
+      jobPostingId: result.jobPostingId,
+      seekerId: result.seekerId,
+      referrerId: result.referrerId,
+      experienceLevel: result.experienceLevel,
+      motivation: result.motivation,
+      profileUrl: result.profileUrl,
+      notes: result.notes,
+      status: result.status,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+      jobPosting: {
+        ...(result.jobPosting || {
+          id: 0,
+          title: '',
+          company: '',
+          location: '',
+          salary: null,
+          description: '',
+          requirements: null,
+          referrerId: result.referrerId,
+          isActive: null,
+          createdAt: null,
+          updatedAt: null,
+        }),
+        referrer: result.referrer || {
+          id: result.referrerId,
+          email: null,
+          firstName: null,
+          lastName: null,
+          profileImageUrl: null,
+          role: null as "seeker" | "referrer" | null,
+          createdAt: null,
+          updatedAt: null,
+        }
+      }
+    }));
   }
 
   async getReferralRequestsByReferrer(referrerId: string) {
-    return await db
+    const results = await db
       .select({
         id: referralRequests.id,
         jobPostingId: referralRequests.jobPostingId,
@@ -226,6 +258,43 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(referralRequests.seekerId, users.id))
       .where(eq(referralRequests.referrerId, referrerId))
       .orderBy(desc(referralRequests.createdAt));
+
+    return results.map(result => ({
+      id: result.id,
+      jobPostingId: result.jobPostingId,
+      seekerId: result.seekerId,
+      referrerId: result.referrerId,
+      experienceLevel: result.experienceLevel,
+      motivation: result.motivation,
+      profileUrl: result.profileUrl,
+      notes: result.notes,
+      status: result.status,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+      jobPosting: result.jobPosting || {
+        id: 0,
+        title: '',
+        company: '',
+        location: '',
+        salary: null,
+        description: '',
+        requirements: null,
+        referrerId: result.referrerId,
+        isActive: null,
+        createdAt: null,
+        updatedAt: null,
+      },
+      seeker: result.seeker || {
+        id: result.seekerId,
+        email: null,
+        firstName: null,
+        lastName: null,
+        profileImageUrl: null,
+        role: null as "seeker" | "referrer" | null,
+        createdAt: null,
+        updatedAt: null,
+      }
+    }));
   }
 
   async updateReferralRequestStatus(id: number, status: "pending" | "accepted" | "rejected" | "completed"): Promise<ReferralRequest> {

@@ -10,14 +10,18 @@ import ReferralRequestModal from "@/components/referral-request-modal";
 
 export default function SeekerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [companyFilter, setCompanyFilter] = useState("");
-  const [locationFilter, setLocationFilter] = useState("");
+  const [companyFilter, setCompanyFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [selectedReferral, setSelectedReferral] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Fetch available referrals
   const { data: referrals = [], isLoading: referralsLoading } = useQuery({
-    queryKey: ["/api/job-postings", { search: searchQuery, company: companyFilter, location: locationFilter }],
+    queryKey: ["/api/job-postings", { 
+      search: searchQuery || undefined, 
+      company: companyFilter === "all" ? undefined : companyFilter, 
+      location: locationFilter === "all" ? undefined : locationFilter 
+    }],
     retry: false,
   });
 
@@ -88,7 +92,7 @@ export default function SeekerDashboard() {
                     <SelectValue placeholder="All Companies" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Companies</SelectItem>
+                    <SelectItem value="all">All Companies</SelectItem>
                     <SelectItem value="Google">Google</SelectItem>
                     <SelectItem value="Meta">Meta</SelectItem>
                     <SelectItem value="Amazon">Amazon</SelectItem>
@@ -103,7 +107,7 @@ export default function SeekerDashboard() {
                     <SelectValue placeholder="All Locations" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Locations</SelectItem>
+                    <SelectItem value="all">All Locations</SelectItem>
                     <SelectItem value="San Francisco">San Francisco</SelectItem>
                     <SelectItem value="New York">New York</SelectItem>
                     <SelectItem value="Seattle">Seattle</SelectItem>
