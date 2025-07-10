@@ -20,9 +20,10 @@ import {
   FileText, Bell, Activity, BarChart3, Settings, User, Briefcase,
   Building, Globe, Linkedin, Github, Camera, Edit3, Send, Filter,
   ThumbsUp, ThumbsDown, AlertCircle, ChevronRight, ExternalLink,
-  Video, Phone, UserPlus, Search, Tag, BookOpen
+  Video, Phone, UserPlus, Search, Tag, BookOpen, Edit, Trash2
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
+import JobPostingForm from "@/components/job-posting-form";
 
 export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
@@ -30,6 +31,8 @@ export default function ComprehensiveReferrerDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
+  const [isMyJobsOpen, setIsMyJobsOpen] = useState(false);
 
   // Mock data for comprehensive dashboard
   const mockStats = {
@@ -216,10 +219,14 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
+            </TabsTrigger>
+            <TabsTrigger value="jobs" className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4" />
+              My Jobs
             </TabsTrigger>
             <TabsTrigger value="requests" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -244,8 +251,16 @@ export default function ComprehensiveReferrerDashboard() {
             <OverviewSection stats={mockStats} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RecentActivity />
-              <QuickActions />
+              <QuickActions 
+                onCreateJob={() => setIsJobPostingOpen(true)} 
+                onMyJobs={() => setActiveTab("jobs")}
+              />
             </div>
+          </TabsContent>
+
+          {/* My Jobs Tab */}
+          <TabsContent value="jobs" className="space-y-6">
+            <MyJobsSection jobPostings={mockJobPostings} onCreateJob={() => setIsJobPostingOpen(true)} />
           </TabsContent>
 
           {/* Requests Tab */}
@@ -321,6 +336,21 @@ export default function ComprehensiveReferrerDashboard() {
                 onStatusUpdate={handleStatusUpdate}
                 onClose={() => setSelectedRequest(null)}
               />
+            </DialogContent>
+          </Dialog>
+        )}
+
+        {/* Job Posting Dialog */}
+        {isJobPostingOpen && (
+          <Dialog open={isJobPostingOpen} onOpenChange={setIsJobPostingOpen}>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Post New Job</DialogTitle>
+                <DialogDescription>
+                  Create a new job posting to find qualified candidates
+                </DialogDescription>
+              </DialogHeader>
+              <JobPostingForm onClose={() => setIsJobPostingOpen(false)} />
             </DialogContent>
           </Dialog>
         )}
@@ -419,13 +449,21 @@ function RecentActivity() {
   );
 }
 
-function QuickActions() {
+function QuickActions({ onCreateJob, onMyJobs }: { onCreateJob: () => void, onMyJobs: () => void }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
+        <Button onClick={onCreateJob} className="w-full justify-start">
+          <Plus className="h-4 w-4 mr-2" />
+          Post New Job
+        </Button>
+        <Button onClick={onMyJobs} variant="outline" className="w-full justify-start">
+          <Briefcase className="h-4 w-4 mr-2" />
+          My Jobs
+        </Button>
         <Link href="/profile-edit">
           <Button variant="outline" className="w-full justify-start">
             <User className="h-4 w-4 mr-2" />
@@ -738,6 +776,92 @@ function AnalyticsSection({ stats }: any) {
           </div>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCreateJob: () => void }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold">My Job Postings</h2>
+          <p className="text-muted-foreground">Manage your active job listings</p>
+        </div>
+        <Button onClick={onCreateJob} className="flex items-center gap-2">
+          <Plus className="h-4 w-4" />
+          Post New Job
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {jobPostings.map((job) => (
+          <Card key={job.id}>
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <CardTitle className="text-lg">{job.title}</CardTitle>
+                  <CardDescription className="flex items-center gap-1 mt-1">
+                    <Building className="h-4 w-4" />
+                    {job.company}
+                  </CardDescription>
+                </div>
+                <Badge variant={job.urgency === 'high' ? 'destructive' : job.urgency === 'medium' ? 'default' : 'secondary'}>
+                  {job.urgency}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4" />
+                  {job.location}
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <DollarSign className="h-4 w-4" />
+                  {job.salary}
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Users className="h-4 w-4" />
+                  {job.applicants} applicants
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4" />
+                  Posted {job.postedDate}
+                </div>
+              </div>
+              
+              <div className="flex gap-2 mt-4">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Edit className="h-4 w-4 mr-1" />
+                  Edit
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Eye className="h-4 w-4 mr-1" />
+                  View
+                </Button>
+                <Button variant="outline" size="sm">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {jobPostings.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No job postings yet</h3>
+            <p className="text-muted-foreground mb-4">Start by creating your first job posting to connect with talented candidates.</p>
+            <Button onClick={onCreateJob}>
+              <Plus className="h-4 w-4 mr-2" />
+              Post Your First Job
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
