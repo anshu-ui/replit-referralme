@@ -1,398 +1,601 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Plus, MapPin, DollarSign, Calendar, Users, CheckCircle, XCircle, Clock, 
-  Eye, MessageCircle, TrendingUp, Award, Download, Star, Trophy, 
-  FileText, Bell, Activity, BarChart3 
+  Plus, 
+  Users, 
+  Briefcase, 
+  TrendingUp, 
+  Settings,
+  Bell,
+  Search,
+  Filter,
+  MoreHorizontal,
+  MapPin,
+  Calendar,
+  DollarSign,
+  Eye,
+  Edit,
+  CheckCircle,
+  XCircle,
+  Clock,
+  User,
+  LogOut,
+  Trash2,
+  Send,
+  FileText,
+  ExternalLink
 } from "lucide-react";
-import type { JobPosting } from "@shared/schema";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import logoImage from "@assets/logo1_1752126827834.png";
+import ProfileEditModal from "@/components/profile-edit-modal";
+import JobPostingModal from "@/components/job-posting-modal";
+import { 
+  getJobPostingsByReferrer, 
+  getReferralRequestsByReferrer, 
+  updateReferralRequestStatus,
+  deleteJobPosting,
+  type JobPosting, 
+  type ReferralRequest,
+  type FirestoreUser 
+} from "@/lib/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 export default function EnhancedReferrerDashboard() {
-  const { user } = useFirebaseAuth();
+  const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  
+  // Modal states
+  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
+  const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
+  
+  // Data states
+  const [jobPostings, setJobPostings] = useState<JobPosting[]>([]);
+  const [referralRequests, setReferralRequests] = useState<ReferralRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<FirestoreUser | null>(user);
 
-  // Fetch referrer stats
-  const { data: stats } = useQuery({
-    queryKey: ["/api/stats/referrer"],
-    enabled: !!user
-  });
+  // Tab state
+  const [activeTab, setActiveTab] = useState("overview");
 
-  // Fetch job postings
-  const { data: jobPostings = [] } = useQuery({
-    queryKey: ["/api/job-postings/my"],
-    enabled: !!user
-  });
-
-  // Fetch referral requests
-  const { data: referralRequests = [] } = useQuery({
-    queryKey: ["/api/referral-requests/received"],
-    enabled: !!user
-  });
-
-  // Update request status mutation
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: number; status: string }) => {
-      await apiRequest(`/api/referral-requests/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/referral-requests/received"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/stats/referrer"] });
-      toast({ title: "Status updated successfully!" });
+  // Load data on component mount and when user changes
+  useEffect(() => {
+    if (user) {
+      loadData();
     }
-  });
+  }, [user]);
 
-  const getStatusBadge = (status: string) => {
-    const variants = {
-      pending: "secondary",
-      accepted: "default",
-      rejected: "destructive",
-      completed: "outline"
-    } as const;
+  const loadData = async () => {
+    if (!user) return;
     
-    return <Badge variant={variants[status as keyof typeof variants] || "secondary"}>{status}</Badge>;
+    setIsLoading(true);
+    try {
+      const [jobs, requests] = await Promise.all([
+        getJobPostingsByReferrer(user.uid),
+        getReferralRequestsByReferrer(user.uid)
+      ]);
+      
+      setJobPostings(jobs);
+      setReferralRequests(requests);
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load dashboard data. Please refresh the page.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleStatusUpdate = (requestId: number, status: string) => {
-    updateStatusMutation.mutate({ id: requestId, status });
+  // Handle user profile update
+  const handleUserUpdated = (updatedUser: FirestoreUser) => {
+    setCurrentUser(updatedUser);
   };
+
+  // Handle new job posting
+  const handleJobPosted = (newJob: JobPosting) => {
+    setJobPostings(prev => [newJob, ...prev]);
+    toast({
+      title: "Job Posted Successfully",
+      description: "Your job posting is now live and visible to job seekers.",
+    });
+  };
+
+  // Handle request status update
+  const handleRequestStatusUpdate = async (requestId: string, status: "accepted" | "rejected") => {
+    try {
+      await updateReferralRequestStatus(requestId, status);
+      
+      // Update local state
+      setReferralRequests(prev => 
+        prev.map(req => 
+          req.id === requestId ? { ...req, status } : req
+        )
+      );
+      
+      toast({
+        title: "Status Updated",
+        description: `Referral request has been ${status}.`,
+      });
+    } catch (error) {
+      console.error("Error updating request status:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update request status.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handle job deletion
+  const handleDeleteJob = async (jobId: string) => {
+    try {
+      await deleteJobPosting(jobId);
+      setJobPostings(prev => prev.filter(job => job.id !== jobId));
+      
+      toast({
+        title: "Job Deleted",
+        description: "Job posting has been removed successfully.",
+      });
+    } catch (error) {
+      console.error("Error deleting job:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete job posting.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Calculate stats
+  const stats = {
+    activeJobs: jobPostings.filter(job => job.isActive).length,
+    totalJobs: jobPostings.length,
+    pendingRequests: referralRequests.filter(req => req.status === "pending").length,
+    acceptedRequests: referralRequests.filter(req => req.status === "accepted").length,
+    totalRequests: referralRequests.length,
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-yellow-100 text-yellow-800";
+      case "accepted": return "bg-green-100 text-green-800";
+      case "rejected": return "bg-red-100 text-red-800";
+      case "completed": return "bg-purple-100 text-purple-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getStatusBadge = (status: string) => (
+    <Badge className={`${getStatusColor(status)} capitalize`}>
+      {status}
+    </Badge>
+  );
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header with Logo */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <img src={logoUrl} alt="ReferralMe" className="h-10 w-10" />
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Referrer Dashboard</h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Welcome back, {user?.displayName || user?.email}
-                </p>
-              </div>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <img src={logoImage} alt="ReferralMe" className="h-8 w-8 mr-3" />
+              <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
             </div>
-            <div className="flex items-center space-x-3">
-              <Bell className="h-5 w-5 text-gray-400" />
-              <Avatar>
-                <AvatarImage src={user?.photoURL || ""} />
-                <AvatarFallback>{user?.displayName?.[0] || "U"}</AvatarFallback>
-              </Avatar>
+            
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsJobPostingOpen(true)}
+                className="flex items-center space-x-2"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Post Job</span>
+              </Button>
+              
+              <div className="relative">
+                <Button variant="ghost" size="sm">
+                  <Bell className="h-4 w-4" />
+                </Button>
+                {stats.pendingRequests > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                    {stats.pendingRequests}
+                  </span>
+                )}
+              </div>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsProfileEditOpen(true)}
+                className="flex items-center space-x-2"
+              >
+                <User className="h-4 w-4" />
+                <span>Edit Profile</span>
+              </Button>
+              
+              <div className="flex items-center space-x-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={currentUser?.photoURL || undefined} />
+                  <AvatarFallback>
+                    {currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0) || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium text-gray-700">
+                  {currentUser?.displayName || currentUser?.email || "User"}
+                </span>
+              </div>
+              
+              <Button variant="ghost" size="sm" onClick={logout}>
+                <LogOut className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Posts</CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats?.activePosts || 0}</div>
-              <p className="text-xs text-muted-foreground">Currently recruiting</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats?.pendingRequests || 0}</div>
-              <p className="text-xs text-muted-foreground">Awaiting your response</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Successful Referrals</CardTitle>
-              <Trophy className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats?.successfulReferrals || 0}</div>
-              <p className="text-xs text-muted-foreground">Total completed</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Earnings & Achievements</CardTitle>
-              <Award className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">$2,450</div>
-              <p className="text-xs text-muted-foreground">Total referral bonus</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Tabs defaultValue="requests" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="requests">📥 Live Referral Requests</TabsTrigger>
-            <TabsTrigger value="posts">✍️ My Job Posts</TabsTrigger>
-            <TabsTrigger value="analytics">📊 Analytics</TabsTrigger>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="jobs">My Jobs ({stats.totalJobs})</TabsTrigger>
+            <TabsTrigger value="requests">Requests ({stats.totalRequests})</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
-          {/* Live Referral Requests Tab */}
-          <TabsContent value="requests" className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-semibold">Live Referral Requests</h2>
-              <Badge variant="secondary">{referralRequests.length} total requests</Badge>
-            </div>
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Jobs</CardTitle>
+                  <Briefcase className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stats.activeJobs}</div>
+                  <p className="text-xs text-muted-foreground">
+                    {stats.activeJobs === 0 ? "Post your first job!" : "Currently live"}
+                  </p>
+                </CardContent>
+              </Card>
 
-            <div className="grid gap-4">
-              {referralRequests.map((request: any) => (
-                <Card key={request.id} className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start space-x-4">
-                      <Avatar className="h-12 w-12">
-                        <AvatarImage src={request.seeker?.profileImageUrl} />
-                        <AvatarFallback>
-                          {request.seeker?.firstName?.[0]}{request.seeker?.lastName?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <h3 className="font-semibold">
-                            {request.seeker?.firstName} {request.seeker?.lastName}
-                          </h3>
-                          {getStatusBadge(request.status)}
-                        </div>
-                        
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                          Applied for: <span className="font-medium">{request.jobPosting?.title}</span>
-                        </p>
-                        
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                          Experience: <Badge variant="outline">{request.experienceLevel}</Badge>
-                        </p>
-                        
-                        <p className="text-sm mb-4">"{request.motivation}"</p>
-                        
-                        <div className="flex items-center space-x-4 text-xs text-gray-500">
-                          <span>Applied: {new Date(request.createdAt).toLocaleDateString()}</span>
-                          {request.profileUrl && (
-                            <a href={request.profileUrl} target="_blank" rel="noopener noreferrer" 
-                               className="text-blue-600 hover:underline flex items-center space-x-1">
-                              <FileText className="h-3 w-3" />
-                              <span>View Portfolio</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stats.pendingRequests}</div>
+                  <p className="text-xs text-muted-foreground">Awaiting your review</p>
+                </CardContent>
+              </Card>
 
-                    <div className="flex flex-col space-y-2">
-                      {request.status === "pending" && (
-                        <>
-                          <Button 
-                            size="sm" 
-                            onClick={() => handleStatusUpdate(request.id, "accepted")}
-                            className="bg-green-600 hover:bg-green-700"
-                          >
-                            <CheckCircle className="h-4 w-4 mr-1" />
-                            Approve
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="destructive"
-                            onClick={() => handleStatusUpdate(request.id, "rejected")}
-                          >
-                            <XCircle className="h-4 w-4 mr-1" />
-                            Reject
-                          </Button>
-                        </>
-                      )}
-                      
-                      <Button size="sm" variant="outline">
-                        <Eye className="h-4 w-4 mr-1" />
-                        Resume Preview
-                      </Button>
-                      
-                      <Button size="sm" variant="outline">
-                        <MessageCircle className="h-4 w-4 mr-1" />
-                        Chat
-                      </Button>
-                      
-                      {request.status === "accepted" && (
-                        <Button 
-                          size="sm" 
-                          onClick={() => handleStatusUpdate(request.id, "completed")}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          Mark Complete
-                        </Button>
-                      )}
-                    </div>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Requests</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stats.totalRequests}</div>
+                  <p className="text-xs text-muted-foreground">All time</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {stats.totalRequests > 0 ? Math.round((stats.acceptedRequests / stats.totalRequests) * 100) : 0}%
                   </div>
-                </Card>
-              ))}
-
-              {referralRequests.length === 0 && (
-                <Card className="p-8 text-center">
-                  <Users className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium mb-2">No referral requests yet</h3>
-                  <p className="text-gray-500">Create job posts to start receiving applications!</p>
-                </Card>
-              )}
+                  <p className="text-xs text-muted-foreground">
+                    {stats.acceptedRequests} accepted
+                  </p>
+                </CardContent>
+              </Card>
             </div>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+                <CardDescription>Manage your referral activities</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-4">
+                <Button onClick={() => setIsJobPostingOpen(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Post New Job
+                </Button>
+                <Button variant="outline" onClick={() => setActiveTab("requests")}>
+                  <Users className="mr-2 h-4 w-4" />
+                  Review Requests
+                </Button>
+                <Button variant="outline" onClick={() => setIsProfileEditOpen(true)}>
+                  <User className="mr-2 h-4 w-4" />
+                  Edit Profile
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Recent Activity */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {referralRequests.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No requests yet</h3>
+                    <p className="text-gray-500">
+                      Post your first job to start receiving referral requests.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {referralRequests.slice(0, 5).map((request) => (
+                      <div key={request.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex-1">
+                          <h4 className="font-medium">{request.seekerName}</h4>
+                          <p className="text-sm text-gray-500">
+                            Applied for referral • {request.seekerEmail}
+                          </p>
+                        </div>
+                        {getStatusBadge(request.status)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          {/* My Job Posts Tab */}
-          <TabsContent value="posts" className="space-y-6">
+          {/* Jobs Tab */}
+          <TabsContent value="jobs" className="space-y-6">
             <div className="flex justify-between items-center">
-              <h2 className="text-xl font-semibold">My Job Posts</h2>
-              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create New Post
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle>Create Job Posting</DialogTitle>
-                    <DialogDescription>
-                      Post a new job opportunity for potential referrals
-                    </DialogDescription>
-                  </DialogHeader>
-                  {/* Add your existing job creation form here */}
-                </DialogContent>
-              </Dialog>
+              <h2 className="text-2xl font-bold">My Job Postings</h2>
+              <Button onClick={() => setIsJobPostingOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Post New Job
+              </Button>
             </div>
 
-            <div className="grid gap-4">
-              {jobPostings.map((job: any) => (
-                <Card key={job.id} className="p-6">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="text-lg font-semibold mb-2">{job.title}</h3>
-                      <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
-                        <span className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-1" />
-                          {job.company}
-                        </span>
-                        <span>{job.location}</span>
-                        <span className="flex items-center">
-                          <DollarSign className="h-4 w-4 mr-1" />
-                          {job.salary}
-                        </span>
+            {jobPostings.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <Briefcase className="h-12 w-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No job postings yet</h3>
+                  <p className="text-gray-500 text-center mb-6">
+                    Create your first job posting to start connecting with talented professionals.
+                  </p>
+                  <Button onClick={() => setIsJobPostingOpen(true)}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Post Your First Job
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6">
+                {jobPostings.map((job) => (
+                  <Card key={job.id}>
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-xl">{job.title}</CardTitle>
+                          <CardDescription className="flex items-center gap-4 mt-2">
+                            <span className="flex items-center gap-1">
+                              <Briefcase className="h-4 w-4" />
+                              {job.company}
+                            </span>
+                            {job.location && (
+                              <span className="flex items-center gap-1">
+                                <MapPin className="h-4 w-4" />
+                                {job.location}
+                              </span>
+                            )}
+                            {job.salary && (
+                              <span className="flex items-center gap-1">
+                                <DollarSign className="h-4 w-4" />
+                                {job.salary}
+                              </span>
+                            )}
+                          </CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={job.isActive ? "default" : "secondary"}>
+                            {job.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteJob(job.id!)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
-                      <p className="text-sm text-gray-600 line-clamp-2">{job.description}</p>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Badge variant={job.isActive ? "default" : "secondary"}>
-                        {job.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                      <Button size="sm" variant="outline">Edit</Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-gray-600 mb-4">{job.description}</p>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-gray-500">
+                          Posted {new Date(job.createdAt.seconds * 1000).toLocaleDateString()}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Applications
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Requests Tab */}
+          <TabsContent value="requests" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Referral Requests</h2>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  <Filter className="mr-2 h-4 w-4" />
+                  Filter
+                </Button>
+              </div>
             </div>
+
+            {referralRequests.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-12">
+                  <Users className="h-12 w-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No requests yet</h3>
+                  <p className="text-gray-500 text-center">
+                    When job seekers request referrals for your posted jobs, they'll appear here.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6">
+                {referralRequests.map((request) => (
+                  <Card key={request.id}>
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-lg">{request.seekerName}</CardTitle>
+                          <CardDescription className="flex items-center gap-4 mt-2">
+                            <span>{request.seekerEmail}</span>
+                            <span>{request.seekerPhone}</span>
+                          </CardDescription>
+                        </div>
+                        {getStatusBadge(request.status)}
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {request.coverLetter && (
+                          <div>
+                            <h4 className="font-medium mb-2">Cover Letter</h4>
+                            <p className="text-gray-600 text-sm">{request.coverLetter}</p>
+                          </div>
+                        )}
+                        
+                        <div className="flex items-center gap-4">
+                          {request.linkedinUrl && (
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={request.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                                <ExternalLink className="mr-2 h-4 w-4" />
+                                LinkedIn
+                              </a>
+                            </Button>
+                          )}
+                          {request.resumeText && (
+                            <Button variant="outline" size="sm">
+                              <FileText className="mr-2 h-4 w-4" />
+                              View Resume
+                            </Button>
+                          )}
+                        </div>
+
+                        {request.status === "pending" && (
+                          <div className="flex gap-2 pt-4 border-t">
+                            <Button
+                              onClick={() => handleRequestStatusUpdate(request.id!, "accepted")}
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              <CheckCircle className="mr-2 h-4 w-4" />
+                              Accept
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              onClick={() => handleRequestStatusUpdate(request.id!, "rejected")}
+                            >
+                              <XCircle className="mr-2 h-4 w-4" />
+                              Reject
+                            </Button>
+                          </div>
+                        )}
+                        
+                        <div className="text-sm text-gray-500">
+                          Applied {new Date(request.createdAt.seconds * 1000).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2" />
-                  Performance Metrics
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex justify-between">
-                    <span>Response Rate</span>
-                    <span className="font-semibold">85%</span>
+            <h2 className="text-2xl font-bold">Analytics</h2>
+            <div className="grid gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Coming Soon</CardTitle>
+                  <CardDescription>
+                    Detailed analytics and insights about your referral performance will be available here.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <TrendingUp className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-500">Analytics dashboard coming soon</p>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Success Rate</span>
-                    <span className="font-semibold">72%</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Average Response Time</span>
-                    <span className="font-semibold">2.4 hours</span>
-                  </div>
-                </div>
-              </Card>
-
-              <Card className="p-6">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2" />
-                  Earnings Breakdown
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex justify-between">
-                    <span>This Month</span>
-                    <span className="font-semibold text-green-600">$650</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Last Month</span>
-                    <span className="font-semibold">$800</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Average per Referral</span>
-                    <span className="font-semibold">$500</span>
-                  </div>
-                </div>
+                </CardContent>
               </Card>
             </div>
-
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">🏆 Achievements</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center space-x-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                  <Star className="h-8 w-8 text-yellow-500" />
-                  <div>
-                    <p className="font-semibold">Top Referrer</p>
-                    <p className="text-sm text-gray-600">5+ successful referrals</p>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <Trophy className="h-8 w-8 text-blue-500" />
-                  <div>
-                    <p className="font-semibold">Fast Responder</p>
-                    <p className="text-sm text-gray-600">Under 4h avg response</p>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <Award className="h-8 w-8 text-green-500" />
-                  <div>
-                    <p className="font-semibold">Quality Helper</p>
-                    <p className="text-sm text-gray-600">90%+ approval rate</p>
-                  </div>
-                </div>
-              </div>
-            </Card>
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Modals */}
+      {currentUser && (
+        <>
+          <ProfileEditModal
+            isOpen={isProfileEditOpen}
+            onClose={() => setIsProfileEditOpen(false)}
+            user={currentUser}
+            onUserUpdated={handleUserUpdated}
+          />
+          <JobPostingModal
+            isOpen={isJobPostingOpen}
+            onClose={() => setIsJobPostingOpen(false)}
+            user={currentUser}
+            onJobPosted={handleJobPosted}
+          />
+        </>
+      )}
     </div>
   );
 }

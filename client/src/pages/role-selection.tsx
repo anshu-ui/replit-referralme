@@ -14,6 +14,8 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
 
   const handleRoleSelection = (role: "seeker" | "referrer") => {
     onRoleSelected(role);
+    // Redirect to dashboard after role selection
+    window.location.href = "/dashboard";
   };
 
   return (

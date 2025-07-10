@@ -23,6 +23,14 @@ export interface FirestoreUser {
   displayName: string;
   photoURL?: string;
   role?: "seeker" | "referrer";
+  phoneNumber?: string;
+  experience?: string;
+  designation?: string;
+  company?: string;
+  location?: string;
+  linkedin?: string;
+  bio?: string;
+  skills?: string[];
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -49,7 +57,10 @@ export interface ReferralRequest {
   seekerId: string;
   seekerName: string;
   seekerEmail: string;
+  seekerPhone: string;
   resumeText: string;
+  resumeUrl?: string;
+  linkedinUrl?: string;
   coverLetter?: string;
   status: "pending" | "accepted" | "rejected" | "completed";
   referrerId: string;

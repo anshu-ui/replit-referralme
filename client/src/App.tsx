@@ -8,7 +8,7 @@ import { updateUser } from "@/lib/firestore";
 import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
-import CleanReferrerDashboard from "@/pages/clean-referrer-dashboard";
+import EnhancedReferrerDashboard from "@/pages/enhanced-referrer-dashboard";
 import CleanSeekerDashboard from "@/pages/clean-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
@@ -67,9 +67,9 @@ function Router() {
   // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      <Route path="/" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
-      <Route path="/dashboard" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
-      <Route component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
+      <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );
 }
