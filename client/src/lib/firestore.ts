@@ -60,16 +60,25 @@ export interface ReferralRequest {
   id?: string;
   jobPostingId: string;
   jobTitle: string;
+  company: string;
   seekerId: string;
   seekerName: string;
   seekerEmail: string;
   seekerPhone: string;
+  fullName: string;
+  phoneNumber: string;
+  experienceLevel: "entry" | "mid" | "senior" | "lead";
+  motivation: string;
   resumeText: string;
   resumeUrl?: string;
   resumeFileName?: string;
   linkedinUrl?: string;
   coverLetter?: string;
-  status: "pending" | "accepted" | "rejected" | "sent_to_hr" | "interview_scheduled" | "completed";
+  atsScore?: number;
+  notes?: string;
+  status: "pending" | "under_review" | "accepted" | "rejected" | "interview_scheduled" | "interview_completed" | "sent_to_hr" | "completed";
+  interviewDate?: string;
+  interviewNotes?: string;
   referrerId: string;
   referrerName: string;
   referrerEmail: string;
@@ -346,12 +355,19 @@ export const getReferralRequestsByReferrer = async (referrerId: string): Promise
   }
 };
 
-export const updateReferralRequestStatus = async (requestId: string, status: ReferralRequest["status"]) => {
-  const requestRef = doc(db, "referralRequests", requestId);
-  await updateDoc(requestRef, {
-    status,
-    updatedAt: serverTimestamp(),
-  });
+export const updateReferralRequestStatus = async (requestId: string, updates: any) => {
+  try {
+    console.log("Updating referral request status:", requestId, updates);
+    const requestRef = doc(db, "referralRequests", requestId);
+    await updateDoc(requestRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+    console.log("Referral request status updated successfully");
+  } catch (error) {
+    console.error("Error updating referral request status:", error);
+    throw error;
+  }
 };
 
 // Real-time listeners
