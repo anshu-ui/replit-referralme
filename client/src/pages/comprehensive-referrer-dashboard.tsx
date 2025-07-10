@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import JobPostingForm from "@/components/job-posting-form";
+
 import { 
   Plus, MapPin, DollarSign, Calendar, Users, CheckCircle, XCircle, Clock, 
   Eye, MessageCircle, TrendingUp, Award, Download, Star, Trophy, 
@@ -28,7 +28,6 @@ export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
-  const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
@@ -217,14 +216,10 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
-            </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4" />
-              My Jobs
             </TabsTrigger>
             <TabsTrigger value="requests" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -249,16 +244,8 @@ export default function ComprehensiveReferrerDashboard() {
             <OverviewSection stats={mockStats} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RecentActivity />
-              <QuickActions onCreateJob={() => setIsCreateJobOpen(true)} />
+              <QuickActions />
             </div>
-          </TabsContent>
-
-          {/* My Jobs Tab */}
-          <TabsContent value="jobs" className="space-y-6">
-            <MyJobsSection 
-              jobPostings={mockJobPostings} 
-              onCreateJob={() => setIsCreateJobOpen(true)} 
-            />
           </TabsContent>
 
           {/* Requests Tab */}
@@ -299,17 +286,7 @@ export default function ComprehensiveReferrerDashboard() {
           </TabsContent>
         </Tabs>
 
-        {/* Job Posting Form */}
-        <JobPostingForm 
-          isOpen={isCreateJobOpen} 
-          onClose={() => setIsCreateJobOpen(false)}
-          onJobPosted={(job) => {
-            toast({
-              title: "Job Posted!",
-              description: `${job.title} has been posted successfully.`,
-            });
-          }}
-        />
+
 
         {/* Profile Edit Dialog */}
         {isProfileEditOpen && (
@@ -442,17 +419,13 @@ function RecentActivity() {
   );
 }
 
-function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
+function QuickActions() {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button onClick={onCreateJob} className="w-full justify-start">
-          <Plus className="h-4 w-4 mr-2" />
-          Post New Job
-        </Button>
         <Link href="/profile-edit">
           <Button variant="outline" className="w-full justify-start">
             <User className="h-4 w-4 mr-2" />
@@ -476,65 +449,7 @@ function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
   );
 }
 
-function MyJobsSection({ jobPostings, onCreateJob }: any) {
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">My Job Postings</h2>
-        <Button onClick={onCreateJob}>
-          <Plus className="h-4 w-4 mr-2" />
-          Post New Job
-        </Button>
-      </div>
-      
-      <div className="grid gap-4">
-        {jobPostings.map((job: any) => (
-          <Card key={job.id} className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{job.title}</h3>
-                  <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
-                    <Building className="h-4 w-4" />
-                    {job.company}
-                    <span>•</span>
-                    <MapPin className="h-4 w-4" />
-                    {job.location}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <Badge variant={job.urgency === "high" ? "destructive" : "secondary"}>
-                    {job.urgency} priority
-                  </Badge>
-                  <p className="text-sm text-gray-500 mt-1">{job.applicants} applicants</p>
-                </div>
-              </div>
-              
-              <p className="text-gray-700 dark:text-gray-300 mb-4">{job.description}</p>
-              
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-green-600">{job.salary}</span>
-                  <span className="text-sm text-gray-500">Posted {job.postedDate}</span>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Edit3 className="h-4 w-4 mr-1" />
-                    Edit
-                  </Button>
-                  <Button size="sm">
-                    <Eye className="h-4 w-4 mr-1" />
-                    View Applications
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-}
+
 
 function RequestsSection({ requests, onStatusUpdate, onViewRequest }: any) {
   return (
