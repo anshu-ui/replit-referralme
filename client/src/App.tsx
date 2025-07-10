@@ -8,8 +8,8 @@ import { updateUser } from "@/lib/firestore";
 import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
-import ComprehensiveReferrerDashboard from "@/pages/comprehensive-referrer-dashboard";
-import ComprehensiveSeekerDashboard from "@/pages/comprehensive-seeker-dashboard";
+import EnhancedReferrerDashboard from "@/pages/enhanced-referrer-dashboard";
+import EnhancedSeekerDashboard from "@/pages/enhanced-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
@@ -70,15 +70,15 @@ function Router() {
   // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      <Route path="/" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
-      <Route path="/dashboard" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
-      <Route path="/comprehensive-referrer-dashboard" component={ComprehensiveReferrerDashboard} />
-      <Route path="/referrer-dashboard" component={ComprehensiveReferrerDashboard} />
-      <Route path="/seeker-dashboard" component={ComprehensiveSeekerDashboard} />
+      <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
+      <Route path="/enhanced-referrer-dashboard" component={EnhancedReferrerDashboard} />
+      <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
+      <Route path="/seeker-dashboard" component={EnhancedSeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
-      <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
+      <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
     </Switch>
   );
 }
