@@ -223,16 +223,45 @@ export const getJobPostingsByReferrer = async (referrerId: string): Promise<JobP
 };
 
 export const updateJobPosting = async (jobId: string, updates: Partial<JobPosting>) => {
-  const jobRef = doc(db, "jobPostings", jobId);
-  await updateDoc(jobRef, {
-    ...updates,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    console.log("Updating job posting:", jobId, updates);
+    const jobRef = doc(db, "jobPostings", jobId);
+    await updateDoc(jobRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+    console.log("Job posting updated successfully:", jobId);
+  } catch (error) {
+    console.error("Error updating job posting:", error);
+    throw error;
+  }
 };
 
 export const deleteJobPosting = async (jobId: string) => {
-  const jobRef = doc(db, "jobPostings", jobId);
-  await deleteDoc(jobRef);
+  try {
+    console.log("Deleting job posting:", jobId);
+    const jobRef = doc(db, "jobPostings", jobId);
+    await deleteDoc(jobRef);
+    console.log("Job posting deleted successfully:", jobId);
+  } catch (error) {
+    console.error("Error deleting job posting:", error);
+    throw error;
+  }
+};
+
+export const getJobPosting = async (jobId: string): Promise<JobPosting | null> => {
+  try {
+    const jobRef = doc(db, "jobPostings", jobId);
+    const jobSnap = await getDoc(jobRef);
+    
+    if (jobSnap.exists()) {
+      return { id: jobSnap.id, ...jobSnap.data() } as JobPosting;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error fetching job posting:", error);
+    throw error;
+  }
 };
 
 // Referral request operations

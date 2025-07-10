@@ -35,9 +35,9 @@ export default function ComprehensiveReferrerDashboard() {
   const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
   const [isMyJobsOpen, setIsMyJobsOpen] = useState(false);
 
-  // Real data from Firebase
-  const { data: allJobPostings, isLoading: jobsLoading } = useJobPostings();
-  const { data: requests, isLoading: requestsLoading } = useReferralRequests("referrer");
+  // Real data from Firebase using the subscription-based hooks
+  const { jobs: allJobPostings, loading: jobsLoading, createJob, updateJob, deleteJob } = useJobPostings();
+  const { requests, loading: requestsLoading } = useReferralRequests("referrer");
 
   // Filter job postings to only show those created by this user
   const myJobPostings = allJobPostings?.filter(job => job.referrerId === user?.uid) || [];
@@ -308,7 +308,33 @@ export default function ComprehensiveReferrerDashboard() {
           </TabsContent>
         </Tabs>
 
-
+        {/* Job Posting Form Dialog */}
+        {isJobPostingOpen && (
+          <Dialog open={isJobPostingOpen} onOpenChange={setIsJobPostingOpen}>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <Plus className="h-5 w-5" />
+                  Create Job Posting
+                </DialogTitle>
+                <DialogDescription>
+                  Post a new job opportunity for candidates to apply
+                </DialogDescription>
+              </DialogHeader>
+              <JobPostingForm 
+                isOpen={isJobPostingOpen}
+                onClose={() => setIsJobPostingOpen(false)}
+                onJobPosted={(job) => {
+                  setIsJobPostingOpen(false);
+                  toast({
+                    title: "Success", 
+                    description: "Job posting created successfully",
+                  });
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* Profile Edit Dialog */}
         {isProfileEditOpen && (
@@ -347,20 +373,7 @@ export default function ComprehensiveReferrerDashboard() {
           </Dialog>
         )}
 
-        {/* Job Posting Dialog */}
-        {isJobPostingOpen && (
-          <Dialog open={isJobPostingOpen} onOpenChange={setIsJobPostingOpen}>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Post New Job</DialogTitle>
-                <DialogDescription>
-                  Create a new job posting to find qualified candidates
-                </DialogDescription>
-              </DialogHeader>
-              <JobPostingForm onClose={() => setIsJobPostingOpen(false)} />
-            </DialogContent>
-          </Dialog>
-        )}
+
       </main>
     </div>
   );
@@ -828,6 +841,26 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
     setIsViewModalOpen(true);
   };
 
+  const handleDeleteJob = async (jobId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (window.confirm("Are you sure you want to delete this job posting?")) {
+      try {
+        await deleteJob(jobId);
+        toast({
+          title: "Success",
+          description: "Job posting deleted successfully",
+        });
+      } catch (error) {
+        console.error("Error deleting job:", error);
+        toast({
+          title: "Error", 
+          description: "Failed to delete job posting",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
   const handleCreateJob = () => {
     setLocation('/job-posting-form');
   };
@@ -897,6 +930,14 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
                   >
                     <Edit className="h-4 w-4 mr-1" />
                     Edit
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={(e) => handleDeleteJob(job.id, e)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
                 </div>
                 <Badge variant={job.isActive ? "default" : "secondary"}>
@@ -1025,6 +1066,8 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
           )}
         </DialogContent>
       </Dialog>
+
+
     </div>
   );
 }
@@ -1307,13 +1350,31 @@ function EditJobForm({ job, onClose, onSave }: { job: any, onClose: () => void, 
     description: job.description || "",
     requirements: job.requirements || "",
     salary: job.salary || "",
-    isActive: job.isActive || true
+    isActive: job.isActive !== undefined ? job.isActive : true
   });
+  const [isSaving, setIsSaving] = useState(false);
+  const { updateJob } = useJobPostings();
+  const { toast } = useToast();
 
-  const handleSave = () => {
-    // Here you would update the job posting in Firebase
-    console.log("Saving job:", formData);
-    onSave();
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await updateJob(job.id, formData);
+      toast({
+        title: "Success",
+        description: "Job posting updated successfully",
+      });
+      onSave();
+    } catch (error) {
+      console.error("Error updating job:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update job posting",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -1384,8 +1445,12 @@ function EditJobForm({ job, onClose, onSave }: { job: any, onClose: () => void, 
       </div>
 
       <div className="flex justify-end gap-2 pt-4 border-t">
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
-        <Button onClick={handleSave}>Save Changes</Button>
+        <Button variant="outline" onClick={onClose} disabled={isSaving}>
+          Cancel
+        </Button>
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save Changes"}
+        </Button>
       </div>
     </div>
   );
