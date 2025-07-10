@@ -1,11 +1,21 @@
 import { useState, useEffect } from "react";
-import { useDemoAuth } from "@/hooks/useDemoAuth";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "@/lib/firebase";
 import logoPath from "@assets/logo1_1752126827834.png";
 
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const { user, signInWithGoogle } = useDemoAuth();
+  const { user, isLoading } = useFirebaseAuth();
+
+  const handleSignIn = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error("Sign-in error:", error);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,9 +39,20 @@ export default function NewLanding() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleGetStarted = () => {
-    // Direct to role selection for demo
-    window.location.href = "/role-selection";
+  const handleGetStarted = async () => {
+    if (user) {
+      // User is already authenticated, redirect to role selection or dashboard
+      window.location.href = "/role-selection";
+    } else {
+      // User needs to sign in first
+      try {
+        await signInWithPopup(auth, googleProvider);
+        // After successful sign-in, redirect to role selection
+        window.location.href = "/role-selection";
+      } catch (error) {
+        console.error("Sign-in error:", error);
+      }
+    }
   };
 
   return (
