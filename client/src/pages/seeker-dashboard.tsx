@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
-import { Search, MapPin, DollarSign, Calendar, CircleDot } from "lucide-react";
+import { Search, MapPin, DollarSign, Calendar, CircleDot, Settings, User } from "lucide-react";
 import ReferralRequestModal from "@/components/referral-request-modal";
 
 export default function SeekerDashboard() {
@@ -66,7 +67,15 @@ export default function SeekerDashboard() {
   return (
     <div>
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Find Your Next Opportunity</h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-2xl font-bold text-gray-900">Find Your Next Opportunity</h2>
+          <Link href="/profile-edit">
+            <Button variant="outline" size="sm">
+              <User className="h-4 w-4 mr-2" />
+              Edit Profile
+            </Button>
+          </Link>
+        </div>
         
         {/* Search and Filter Bar */}
         <Card className="mb-6">

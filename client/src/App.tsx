@@ -15,6 +15,7 @@ import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
 import JobPostingForm from "@/pages/job-posting-form";
 import ProfileEditForm from "@/pages/profile-edit-form";
+import ProfileEdit from "@/pages/profile-edit";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -72,8 +73,11 @@ function Router() {
       <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
       <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
       <Route path="/enhanced-referrer-dashboard" component={EnhancedReferrerDashboard} />
+      <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
+      <Route path="/seeker-dashboard" component={CleanSeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
       <Route path="/edit-profile" component={ProfileEditForm} />
+      <Route path="/profile-edit" component={ProfileEdit} />
       <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );

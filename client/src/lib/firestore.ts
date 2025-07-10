@@ -23,14 +23,19 @@ export interface FirestoreUser {
   displayName: string;
   photoURL?: string;
   role?: "seeker" | "referrer";
+  firstName?: string;
+  lastName?: string;
   phoneNumber?: string;
   experience?: string;
   designation?: string;
   company?: string;
   location?: string;
-  linkedin?: string;
   bio?: string;
   skills?: string[];
+  linkedinUrl?: string;
+  githubUrl?: string;
+  websiteUrl?: string;
+  profileImageUrl?: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -97,6 +102,36 @@ export const updateUser = async (uid: string, updates: Partial<FirestoreUser>) =
 
 // Alias for consistency with profile-edit-form
 export const updateFirestoreUser = updateUser;
+
+// Get user profile
+export const getUserProfile = async (uid: string): Promise<FirestoreUser | null> => {
+  try {
+    const userRef = doc(db, "users", uid);
+    const userSnap = await getDoc(userRef);
+    
+    if (userSnap.exists()) {
+      return { uid, ...userSnap.data() } as FirestoreUser;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error getting user profile:", error);
+    throw error;
+  }
+};
+
+// Update user profile
+export const updateUserProfile = async (uid: string, updates: Partial<FirestoreUser>) => {
+  try {
+    const userRef = doc(db, "users", uid);
+    await updateDoc(userRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error("Error updating user profile:", error);
+    throw error;
+  }
+};
 
 export const getUser = async (uid: string): Promise<FirestoreUser | null> => {
   const userRef = doc(db, "users", uid);

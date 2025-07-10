@@ -209,7 +209,7 @@ export default function EnhancedReferrerDashboard() {
                 )}
               </div>
               
-              <Link href="/edit-profile">
+              <Link href="/profile-edit">
                 <Button
                   variant="ghost"
                   size="sm"
