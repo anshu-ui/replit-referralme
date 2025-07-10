@@ -7,13 +7,20 @@ import logoPath from "@assets/logo1_1752126827834.png";
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState<string | null>(null);
   const { user, isLoading } = useFirebaseAuth();
 
   const handleSignIn = async () => {
     try {
+      setIsSigningIn(true);
+      setSignInError(null);
       await signInWithPopup(auth, googleProvider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Sign-in error:", error);
+      setSignInError(error.message || "Failed to sign in. Please try again.");
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -46,11 +53,20 @@ export default function NewLanding() {
     } else {
       // User needs to sign in first
       try {
-        await signInWithPopup(auth, googleProvider);
-        // After successful sign-in, redirect to role selection
-        window.location.href = "/role-selection";
-      } catch (error) {
+        setIsSigningIn(true);
+        setSignInError(null);
+        const result = await signInWithPopup(auth, googleProvider);
+        if (result.user) {
+          // After successful sign-in, wait a moment for the auth state to update
+          setTimeout(() => {
+            window.location.href = "/role-selection";
+          }, 1000);
+        }
+      } catch (error: any) {
         console.error("Sign-in error:", error);
+        setSignInError(error.message || "Failed to sign in. Please try again.");
+      } finally {
+        setIsSigningIn(false);
       }
     }
   };
@@ -169,6 +185,12 @@ export default function NewLanding() {
           box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
         }
 
+        .get-started-btn:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+          transform: none;
+        }
+
         /* Hero Section */
         .hero {
           min-height: 100vh;
@@ -273,6 +295,46 @@ export default function NewLanding() {
         .cta-primary:hover {
           transform: translateY(-2px);
           box-shadow: 0 8px 25px rgba(37, 99, 235, 0.35);
+        }
+
+        .cta-primary:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .error-message {
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          color: #dc2626;
+          padding: 1rem;
+          border-radius: 8px;
+          margin-top: 1rem;
+          font-size: 0.9rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .error-dismiss {
+          background: none;
+          border: none;
+          color: #dc2626;
+          font-size: 1.2rem;
+          cursor: pointer;
+          padding: 0;
+          margin-left: 1rem;
+        }
+
+        .auth-prompt {
+          background: #f0f9ff;
+          border: 1px solid #bae6fd;
+          color: #0369a1;
+          padding: 1rem;
+          border-radius: 8px;
+          margin-top: 1rem;
+          font-size: 0.9rem;
+          text-align: center;
         }
 
         .cta-secondary {
@@ -892,8 +954,12 @@ export default function NewLanding() {
           </ul>
 
           <div className="nav-cta">
-            <button className="get-started-btn" onClick={handleGetStarted}>
-              {user ? "Dashboard" : "Get Started"}
+            <button 
+              className="get-started-btn" 
+              onClick={handleGetStarted}
+              disabled={isSigningIn}
+            >
+              {isSigningIn ? "Signing In..." : user ? "Dashboard" : "Get Started"}
             </button>
           </div>
         </div>
@@ -915,14 +981,29 @@ export default function NewLanding() {
               with industry professionals for authentic referrals that make a difference.
             </p>
             <div className="hero-actions">
-              <button className="cta-primary" onClick={handleGetStarted}>
-                {user ? "Open Dashboard" : "Start Free Today"}
+              <button 
+                className="cta-primary" 
+                onClick={handleGetStarted}
+                disabled={isSigningIn}
+              >
+                {isSigningIn ? "Signing In..." : user ? "Open Dashboard" : "Start Free Today"}
                 <span>→</span>
               </button>
               <a href="#how-it-works" className="cta-secondary">
                 See How It Works
               </a>
             </div>
+            {signInError && (
+              <div className="error-message">
+                ⚠️ {signInError}
+                <button onClick={() => setSignInError(null)} className="error-dismiss">×</button>
+              </div>
+            )}
+            {!user && (
+              <div className="auth-prompt">
+                👆 Click "Start Free Today" to sign in with Google and begin posting jobs
+              </div>
+            )}
             <div className="hero-stats">
               <div className="stat">
                 <span className="stat-number">5K+</span>
