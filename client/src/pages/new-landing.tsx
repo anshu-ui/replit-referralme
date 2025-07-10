@@ -47,9 +47,9 @@ export default function NewLanding() {
         }
 
         .landing-container {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          font-weight: 700;
-          font-size: 0.9rem;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+          font-weight: 400;
+          font-size: 1rem;
           line-height: 1.6;
           color: #0f172a;
           overflow-x: hidden;
@@ -588,9 +588,10 @@ export default function NewLanding() {
 
         /* Footer */
         .footer {
-          background: #0f172a;
-          color: white;
+          background: #ffffff;
+          color: #0f172a;
           padding: 4rem 2rem 2rem;
+          border-top: 1px solid #e2e8f0;
         }
 
         .footer-container {
@@ -615,7 +616,7 @@ export default function NewLanding() {
           gap: 0.8rem;
           font-size: 1.5rem;
           font-weight: 700;
-          color: white;
+          color: #2563eb;
           margin-bottom: 1rem;
         }
 
@@ -626,7 +627,7 @@ export default function NewLanding() {
         }
 
         .footer-description {
-          color: #94a3b8;
+          color: #64748b;
           line-height: 1.6;
           margin-bottom: 1.5rem;
         }
@@ -635,7 +636,7 @@ export default function NewLanding() {
           font-size: 1.1rem;
           font-weight: 600;
           margin-bottom: 1rem;
-          color: white;
+          color: #0f172a;
         }
 
         .footer-links {
@@ -647,17 +648,17 @@ export default function NewLanding() {
         }
 
         .footer-links a {
-          color: #94a3b8;
+          color: #64748b;
           text-decoration: none;
           transition: color 0.3s ease;
         }
 
         .footer-links a:hover {
-          color: #3b82f6;
+          color: #2563eb;
         }
 
         .footer-bottom {
-          border-top: 1px solid #334155;
+          border-top: 1px solid #e2e8f0;
           padding-top: 2rem;
           display: flex;
           justify-content: space-between;
@@ -667,7 +668,7 @@ export default function NewLanding() {
         }
 
         .footer-copyright {
-          color: #94a3b8;
+          color: #64748b;
           font-size: 0.9rem;
         }
 
@@ -679,13 +680,13 @@ export default function NewLanding() {
         .social-link {
           width: 36px;
           height: 36px;
-          background: #1e293b;
-          border: 1px solid #334155;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
           border-radius: 8px;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #94a3b8;
+          color: #64748b;
           text-decoration: none;
           transition: all 0.3s ease;
         }
@@ -725,27 +726,84 @@ export default function NewLanding() {
             display: none;
           }
 
+          .nav-container {
+            padding: 0 1rem;
+          }
+
+          .hero {
+            padding: 6rem 0 2rem;
+          }
+
           .hero-container {
             grid-template-columns: 1fr;
             text-align: center;
             gap: 3rem;
+            padding: 0 1rem;
           }
 
           .hero-content h1 {
-            font-size: 2.8rem;
+            font-size: 2.5rem;
+            line-height: 1.2;
+          }
+
+          .hero-content .subtitle {
+            font-size: 1.1rem;
+            max-width: 100%;
           }
 
           .hero-actions {
             flex-direction: column;
             align-items: center;
+            gap: 1rem;
+          }
+
+          .cta-primary,
+          .cta-secondary {
+            width: 100%;
+            max-width: 280px;
+            text-align: center;
           }
 
           .hero-stats {
             justify-content: center;
+            gap: 1.5rem;
+          }
+
+          .features,
+          .how-it-works,
+          .testimonials {
+            padding: 4rem 1rem;
           }
 
           .section-title {
             font-size: 2.2rem;
+          }
+
+          .section-subtitle {
+            font-size: 1.1rem;
+          }
+
+          .features-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+          }
+
+          .feature-card {
+            padding: 2rem;
+          }
+
+          .steps-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+          }
+
+          .testimonials-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+          }
+
+          .footer {
+            padding: 3rem 1rem 2rem;
           }
 
           .footer-content {
@@ -756,6 +814,46 @@ export default function NewLanding() {
           .footer-bottom {
             flex-direction: column;
             text-align: center;
+            gap: 1.5rem;
+          }
+
+          .hero-mockup {
+            max-width: 320px;
+            padding: 1.5rem;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .hero-content h1 {
+            font-size: 2rem;
+          }
+
+          .section-title {
+            font-size: 1.8rem;
+          }
+
+          .hero-stats {
+            flex-direction: column;
+            gap: 1rem;
+          }
+
+          .stat {
+            text-align: center;
+          }
+
+          .feature-card,
+          .step,
+          .testimonial {
+            padding: 1.5rem;
+          }
+
+          .navbar {
+            padding: 1rem 0;
+          }
+
+          .get-started-btn {
+            padding: 0.6rem 1.5rem;
+            font-size: 0.85rem;
           }
         }
       `}</style>
