@@ -46,6 +46,10 @@ export const users = pgTable("users", {
   bio: text("bio"),
   location: varchar("location"),
   phoneNumber: varchar("phone_number"),
+  profileViews: integer("profile_views").default(0),
+  isEmailVerified: boolean("is_email_verified").default(false),
+  verificationBadges: jsonb("verification_badges"),
+  companyInfo: jsonb("company_info"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -81,8 +85,10 @@ export const referralRequests = pgTable("referral_requests", {
   atsScore: integer("ats_score"), // ATS score analysis
   notes: text("notes"),
   status: varchar("status", { 
-    enum: ["pending", "under_review", "accepted", "rejected", "completed"] 
+    enum: ["pending", "under_review", "accepted", "rejected", "interview_scheduled", "interview_completed", "sent_to_hr", "completed"] 
   }).default("pending"),
+  interviewDate: timestamp("interview_date"),
+  interviewNotes: text("interview_notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -134,6 +140,7 @@ export const atsAnalysis = pgTable("ats_analysis", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
   resumeText: text("resume_text").notNull(),
+  resumeUrl: varchar("resume_url"),
   overallScore: integer("overall_score").notNull(),
   skillsScore: integer("skills_score"),
   experienceScore: integer("experience_score"),
@@ -141,6 +148,16 @@ export const atsAnalysis = pgTable("ats_analysis", {
   keywordsScore: integer("keywords_score"),
   suggestions: text("suggestions"), // JSON array of improvement suggestions
   analyzedAt: timestamp("analyzed_at").defaultNow(),
+});
+
+// Profile views tracking
+export const profileViews = pgTable("profile_views", {
+  id: serial("id").primaryKey(),
+  viewedUserId: varchar("viewed_user_id").notNull().references(() => users.id),
+  viewerUserId: varchar("viewer_user_id").references(() => users.id), // null for anonymous views
+  viewerIp: varchar("viewer_ip"),
+  userAgent: text("user_agent"),
+  viewedAt: timestamp("viewed_at").defaultNow(),
 });
 
 // Relations
