@@ -13,6 +13,8 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import FileUpload from "@/components/file-upload";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { createJobPosting } from "@/lib/firestore";
 import { 
   ArrowLeft, Building, MapPin, DollarSign, Clock, 
   Users, Briefcase, Target, Star, AlertCircle,
@@ -42,6 +44,7 @@ type JobPostingFormData = z.infer<typeof jobPostingSchema>;
 export default function CreateJobPosting() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user } = useFirebaseAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [skillTags, setSkillTags] = useState<string[]>([]);
   const [newSkill, setNewSkill] = useState("");
@@ -90,19 +93,38 @@ export default function CreateJobPosting() {
   const onSubmit = async (data: JobPostingFormData) => {
     setIsSubmitting(true);
     try {
+      if (!user) {
+        throw new Error("User must be logged in to post jobs");
+      }
+
       // Add skill tags and resume data to the job posting
       const jobData = {
-        ...data,
-        skills: skillTags,
+        title: data.title,
+        company: data.company,
+        location: data.location,
+        description: data.description,
+        requirements: data.requirements,
         salary: `$${data.salaryMin}k - $${data.salaryMax}k`,
-        resumeFile: resumeFile,
-        resumeFileName: resumeFileName
+        referrerId: user.uid,
+        referrerName: user.displayName || user.email || "Anonymous",
+        referrerEmail: user.email || "",
+        isActive: true,
+        jobType: data.jobType,
+        workArrangement: data.workArrangement,
+        experienceLevel: data.experienceLevel,
+        urgency: data.urgency,
+        niceToHave: data.niceToHave || "",
+        benefits: data.benefits || "",
+        applicationDeadline: data.applicationDeadline,
+        skills: skillTags,
+        resumeFile: resumeFile || "",
+        resumeFileName: resumeFileName || ""
       };
 
-      console.log("Job posting data:", jobData);
+      console.log("Creating job posting with data:", jobData);
       
-      // Here you would normally submit to your API
-      // await createJobPosting(jobData);
+      // Actually create the job posting in Firebase
+      await createJobPosting(jobData);
       
       toast({
         title: "Job posted successfully!",
@@ -111,6 +133,7 @@ export default function CreateJobPosting() {
       
       setLocation("/");
     } catch (error) {
+      console.error("Error posting job:", error);
       toast({
         title: "Failed to post job",
         description: "There was an error creating your job posting. Please try again.",
