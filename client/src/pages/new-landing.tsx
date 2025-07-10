@@ -29,16 +29,9 @@ export default function NewLanding() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleGetStarted = async () => {
-    if (user) {
-      window.location.href = "/dashboard";
-    } else {
-      try {
-        await signInWithGoogle();
-      } catch (error) {
-        console.error("Error signing in:", error);
-      }
-    }
+  const handleGetStarted = () => {
+    // Direct to role selection for demo
+    window.location.href = "/role-selection";
   };
 
   return (
