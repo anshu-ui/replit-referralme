@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  profileIcon: varchar("profile_icon"), // Small preview icon for profile
   role: varchar("role", { enum: ["seeker", "referrer"] }),
   // Enhanced profile fields
   designation: varchar("designation"),
@@ -44,6 +45,7 @@ export const users = pgTable("users", {
   websiteUrl: varchar("website_url"),
   bio: text("bio"),
   location: varchar("location"),
+  phoneNumber: varchar("phone_number"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

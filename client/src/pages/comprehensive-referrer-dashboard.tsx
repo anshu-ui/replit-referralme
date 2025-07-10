@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import JobPostingForm from "@/components/job-posting-form";
 import { 
   Plus, MapPin, DollarSign, Calendar, Users, CheckCircle, XCircle, Clock, 
   Eye, MessageCircle, TrendingUp, Award, Download, Star, Trophy, 
@@ -198,25 +199,9 @@ export default function ComprehensiveReferrerDashboard() {
                 <Bell className="h-5 w-5" />
                 <span className="ml-1 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">3</span>
               </Button>
-              <Dialog open={isProfileEditOpen} onOpenChange={setIsProfileEditOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <Settings className="h-5 w-5" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
-                      <User className="h-5 w-5" />
-                      Edit Profile
-                    </DialogTitle>
-                    <DialogDescription>
-                      Update your professional profile and preferences
-                    </DialogDescription>
-                  </DialogHeader>
-                  <ProfileEditForm user={user} onClose={() => setIsProfileEditOpen(false)} />
-                </DialogContent>
-              </Dialog>
+              <Button variant="ghost" size="sm" onClick={() => setIsProfileEditOpen(true)}>
+                <Settings className="h-5 w-5" />
+              </Button>
               <Avatar className="cursor-pointer">
                 <AvatarImage src={user?.photoURL || ""} />
                 <AvatarFallback>{user?.displayName?.[0] || "U"}</AvatarFallback>
@@ -314,18 +299,35 @@ export default function ComprehensiveReferrerDashboard() {
           </TabsContent>
         </Tabs>
 
-        {/* Create Job Dialog */}
-        <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Post New Job Opening</DialogTitle>
-              <DialogDescription>
-                Create a new job posting to find qualified candidates
-              </DialogDescription>
-            </DialogHeader>
-            <CreateJobForm onClose={() => setIsCreateJobOpen(false)} />
-          </DialogContent>
-        </Dialog>
+        {/* Job Posting Form */}
+        <JobPostingForm 
+          isOpen={isCreateJobOpen} 
+          onClose={() => setIsCreateJobOpen(false)}
+          onJobPosted={(job) => {
+            toast({
+              title: "Job Posted!",
+              description: `${job.title} has been posted successfully.`,
+            });
+          }}
+        />
+
+        {/* Profile Edit Dialog */}
+        {isProfileEditOpen && (
+          <Dialog open={isProfileEditOpen} onOpenChange={setIsProfileEditOpen}>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Edit Profile
+                </DialogTitle>
+                <DialogDescription>
+                  Update your professional profile and preferences
+                </DialogDescription>
+              </DialogHeader>
+              <ProfileEditForm user={user} onClose={() => setIsProfileEditOpen(false)} />
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* Request Details Dialog */}
         {selectedRequest && (
