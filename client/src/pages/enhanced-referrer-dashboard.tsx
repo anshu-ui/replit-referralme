@@ -209,7 +209,7 @@ export default function EnhancedReferrerDashboard() {
                 )}
               </div>
               
-              <Link href="/edit-profile">
+              <Link href="/profile-edit">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -313,7 +313,7 @@ export default function EnhancedReferrerDashboard() {
               </CardHeader>
               <CardContent className="flex flex-wrap gap-4">
                 <Button asChild>
-                  <Link href="/post-job">
+                  <Link href="/job-posting-form">
                     <Plus className="mr-2 h-4 w-4" />
                     Post New Job
                   </Link>
@@ -323,7 +323,7 @@ export default function EnhancedReferrerDashboard() {
                   Review Requests
                 </Button>
                 <Button variant="outline" asChild>
-                  <Link href="/edit-profile">
+                  <Link href="/profile-edit-form">
                     <User className="mr-2 h-4 w-4" />
                     Edit Profile
                   </Link>

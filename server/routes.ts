@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { verifyFirebaseToken } from "./firebaseAuth";
+import { verifyFirebaseToken } from "./simpleFirebaseAuth";
 import { insertJobPostingSchema, insertReferralRequestSchema } from "@shared/schema";
 import { z } from "zod";
 import { upload, getFileUrl } from "./upload";

@@ -6,31 +6,15 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
-import { Search, MapPin, DollarSign, Calendar, CircleDot, Settings, User, LogOut } from "lucide-react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useToast } from "@/hooks/use-toast";
+import { Search, MapPin, DollarSign, Calendar, CircleDot, Settings, User } from "lucide-react";
 import ReferralRequestModal from "@/components/referral-request-modal";
-import logoUrl from "@assets/logo1_1752126827834.png";
 
 export default function SeekerDashboard() {
-  const { user } = useFirebaseAuth();
-  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [locationFilter, setLocationFilter] = useState("all");
   const [selectedReferral, setSelectedReferral] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-      toast({ title: "Signed out successfully" });
-    } catch (error) {
-      toast({ title: "Error signing out", variant: "destructive" });
-    }
-  };
 
   // Fetch available referrals
   const { data: referrals = [], isLoading: referralsLoading } = useQuery({
@@ -39,14 +23,12 @@ export default function SeekerDashboard() {
       company: companyFilter === "all" ? undefined : companyFilter, 
       location: locationFilter === "all" ? undefined : locationFilter 
     }],
-    enabled: !!user,
     retry: false,
   });
 
   // Fetch my requests
   const { data: myRequests = [], isLoading: requestsLoading } = useQuery({
     queryKey: ["/api/referral-requests/my"],
-    enabled: !!user,
     retry: false,
   });
 
@@ -83,51 +65,17 @@ export default function SeekerDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <img src={logoUrl} alt="ReferralMe" className="h-8 w-8" />
-              <h1 className="text-xl font-semibold text-gray-900">ReferralMe</h1>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              {user?.profileImageUrl ? (
-                <img 
-                  className="h-8 w-8 rounded-full object-cover" 
-                  src={user.profileImageUrl} 
-                  alt="Profile" 
-                />
-              ) : (
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span className="text-sm font-medium text-primary">
-                    {user?.firstName?.[0] || user?.email?.[0] || 'U'}
-                  </span>
-                </div>
-              )}
-              <span className="text-sm text-gray-700">
-                {user?.firstName} {user?.lastName || user?.email}
-              </span>
-              <Link href="/profile-edit">
-                <Button variant="outline" size="sm">
-                  <User className="h-4 w-4 mr-2" />
-                  Edit Profile
-                </Button>
-              </Link>
-              <Button variant="outline" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
-              </Button>
-            </div>
-          </div>
+    <div>
+      <div className="mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-2xl font-bold text-gray-900">Find Your Next Opportunity</h2>
+          <Link href="/profile-edit">
+            <Button variant="outline" size="sm">
+              <User className="h-4 w-4 mr-2" />
+              Edit Profile
+            </Button>
+          </Link>
         </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Find Your Next Opportunity</h2>
         
         {/* Search and Filter Bar */}
         <Card className="mb-6">
@@ -323,7 +271,6 @@ export default function SeekerDashboard() {
         onClose={() => setIsModalOpen(false)}
         referral={selectedReferral}
       />
-      </div>
     </div>
   );
 }
