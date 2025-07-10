@@ -81,11 +81,18 @@ export const createUser = async (userData: Omit<FirestoreUser, "createdAt" | "up
 };
 
 export const updateUser = async (uid: string, updates: Partial<FirestoreUser>) => {
-  const userRef = doc(db, "users", uid);
-  await updateDoc(userRef, {
-    ...updates,
-    updatedAt: serverTimestamp(),
-  });
+  try {
+    console.log("Updating user with UID:", uid, "and data:", updates);
+    const userRef = doc(db, "users", uid);
+    await updateDoc(userRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+    console.log("User updated successfully");
+  } catch (error) {
+    console.error("Error updating user:", error);
+    throw error;
+  }
 };
 
 export const getUser = async (uid: string): Promise<FirestoreUser | null> => {
@@ -101,13 +108,20 @@ export const getUser = async (uid: string): Promise<FirestoreUser | null> => {
 
 // Job posting operations
 export const createJobPosting = async (jobData: Omit<JobPosting, "id" | "createdAt" | "updatedAt">) => {
-  const jobDoc = {
-    ...jobData,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-  const docRef = await addDoc(collection(db, "jobPostings"), jobDoc);
-  return docRef.id;
+  try {
+    console.log("Creating job posting with data:", jobData);
+    const jobDoc = {
+      ...jobData,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    const docRef = await addDoc(collection(db, "jobPostings"), jobDoc);
+    console.log("Job posting created with ID:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error("Error creating job posting:", error);
+    throw error;
+  }
 };
 
 export const getJobPostings = async (): Promise<JobPosting[]> => {
