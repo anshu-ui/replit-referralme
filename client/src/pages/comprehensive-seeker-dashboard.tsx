@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -324,7 +325,7 @@ export default function ComprehensiveSeekerDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RecentActivity applications={mockApplications} getStatusBadge={getStatusBadge} />
               <QuickActions 
-                onEditProfile={() => setIsProfileEditOpen(true)}
+                onEditProfile="navigate" 
                 onATSAnalyzer={() => setIsATSAnalyzerOpen(true)}
               />
             </div>
@@ -498,10 +499,19 @@ function QuickActions({ onEditProfile, onATSAnalyzer }: any) {
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button onClick={onEditProfile} className="w-full justify-start">
-          <User className="h-4 w-4 mr-2" />
-          Update Profile
-        </Button>
+        {onEditProfile === "navigate" ? (
+          <Link href="/profile-edit">
+            <Button className="w-full justify-start">
+              <User className="h-4 w-4 mr-2" />
+              Update Profile
+            </Button>
+          </Link>
+        ) : (
+          <Button onClick={onEditProfile} className="w-full justify-start">
+            <User className="h-4 w-4 mr-2" />
+            Update Profile
+          </Button>
+        )}
         <Button onClick={onATSAnalyzer} variant="outline" className="w-full justify-start">
           <Brain className="h-4 w-4 mr-2" />
           Analyze Resume

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -450,6 +451,12 @@ function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
           <Plus className="h-4 w-4 mr-2" />
           Post New Job
         </Button>
+        <Link href="/profile-edit">
+          <Button variant="outline" className="w-full justify-start">
+            <User className="h-4 w-4 mr-2" />
+            Update Profile
+          </Button>
+        </Link>
         <Button variant="outline" className="w-full justify-start">
           <MessageCircle className="h-4 w-4 mr-2" />
           Create Community Post

@@ -255,10 +255,12 @@ export default function CleanReferrerDashboard() {
                   <MessageCircle className="mr-2 h-4 w-4" />
                   Review Applications
                 </Button>
-                <Button variant="outline" onClick={() => setIsProfileEditOpen(true)}>
-                  <User className="mr-2 h-4 w-4" />
-                  Edit Profile
-                </Button>
+                <Link href="/profile-edit">
+                  <Button variant="outline">
+                    <User className="mr-2 h-4 w-4" />
+                    Edit Profile
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
 

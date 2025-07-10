@@ -258,10 +258,12 @@ export default function CleanSeekerDashboard() {
                   <Brain className="mr-2 h-4 w-4" />
                   ATS Analyzer
                 </Button>
-                <Button variant="outline" onClick={() => setIsProfileEditOpen(true)}>
-                  <User className="mr-2 h-4 w-4" />
-                  Edit Profile
-                </Button>
+                <Link href="/profile-edit">
+                  <Button variant="outline">
+                    <User className="mr-2 h-4 w-4" />
+                    Edit Profile
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
 

@@ -38,11 +38,24 @@ export default function FileUpload({
       return `File size must be less than ${maxSizeMB}MB`;
     }
 
-    // Check file type
-    const allowedTypes = acceptedTypes.split(',').map(type => type.trim());
+    // Check file type - support both MIME types and extensions
+    const allowedTypes = acceptedTypes.split(',').map(type => type.trim().toLowerCase());
     const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
-    if (!allowedTypes.includes(fileExtension)) {
-      return `File type must be one of: ${allowedTypes.join(', ')}`;
+    const mimeType = file.type.toLowerCase();
+    
+    // For image uploads, check both MIME type and extension
+    if (acceptedTypes.includes('.jpg') || acceptedTypes.includes('.jpeg') || acceptedTypes.includes('.png') || acceptedTypes.includes('.gif')) {
+      const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+      const validImageExts = ['.jpg', '.jpeg', '.png', '.gif'];
+      
+      if (!validImageTypes.includes(mimeType) && !validImageExts.includes(fileExtension)) {
+        return 'Please upload a valid image file (JPG, JPEG, PNG, or GIF)';
+      }
+    } else {
+      // For non-image files, use the original validation
+      if (!allowedTypes.includes(fileExtension) && !allowedTypes.includes(mimeType)) {
+        return `File type must be one of: ${allowedTypes.join(', ')}`;
+      }
     }
 
     return null;
@@ -83,13 +96,20 @@ export default function FileUpload({
       });
 
       clearInterval(progressInterval);
-      setUploadProgress(100);
 
       if (!response.ok) {
-        throw new Error('Upload failed');
+        setUploadProgress(0);
+        throw new Error(`Upload failed: ${response.statusText}`);
       }
 
       const result = await response.json();
+      
+      if (!result.url) {
+        setUploadProgress(0);
+        throw new Error('Upload failed: No file URL returned');
+      }
+
+      setUploadProgress(100);
       const fileUrl = result.url;
       const fileName = file.name;
 

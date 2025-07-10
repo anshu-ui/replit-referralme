@@ -230,10 +230,10 @@ export default function ProfileEdit() {
                 <div className="mt-2">
                   <FileUpload
                     onFileUploaded={handleFileUpload}
-                    acceptedTypes="image/*"
+                    acceptedTypes=".jpg,.jpeg,.png,.gif"
                     maxSizeMB={5}
                     label="Upload Photo"
-                    description="Choose a professional photo (max 5MB)"
+                    description="Choose a professional photo (JPG, PNG, or GIF, max 5MB)"
                     currentFile={formData.profileImageUrl}
                   />
                 </div>
