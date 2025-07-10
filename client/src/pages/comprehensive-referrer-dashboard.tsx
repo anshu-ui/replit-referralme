@@ -21,7 +21,9 @@ import {
   FileText, Bell, Activity, BarChart3, Settings, User, Briefcase,
   Building, Globe, Linkedin, Github, Camera, Edit3, Send, Filter,
   ThumbsUp, ThumbsDown, AlertCircle, ChevronRight, ExternalLink,
-  Video, Phone, UserPlus, Search, Tag, BookOpen, Edit, Trash2
+  Video, Phone, UserPlus, Search, Tag, BookOpen, Edit, Trash2,
+  Shield, Target, Zap, Sparkles, Medal, Gift, Calendar2, ArrowRight,
+  CheckCircle2, Verified, BadgeCheck, Flame, Crown, Bot, Brain, Users2
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 import JobPostingForm from "@/components/job-posting-form";
@@ -190,30 +192,42 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-9">
+            <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
               <BarChart3 className="h-4 w-4" />
               Overview
             </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-2">
+            <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs">
               <Briefcase className="h-4 w-4" />
               My Jobs
             </TabsTrigger>
-            <TabsTrigger value="requests" className="flex items-center gap-2">
+            <TabsTrigger value="requests" className="flex items-center gap-2 text-xs">
               <FileText className="h-4 w-4" />
               Requests
             </TabsTrigger>
-            <TabsTrigger value="community" className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4" />
-              Community
-            </TabsTrigger>
-            <TabsTrigger value="mentorship" className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              Mentorship
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
+            <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs">
               <TrendingUp className="h-4 w-4" />
               Analytics
+            </TabsTrigger>
+            <TabsTrigger value="profile" className="flex items-center gap-2 text-xs">
+              <Building className="h-4 w-4" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs">
+              <Star className="h-4 w-4" />
+              AI Match
+            </TabsTrigger>
+            <TabsTrigger value="achievements" className="flex items-center gap-2 text-xs">
+              <Trophy className="h-4 w-4" />
+              Badges
+            </TabsTrigger>
+            <TabsTrigger value="earnings" className="flex items-center gap-2 text-xs">
+              <DollarSign className="h-4 w-4" />
+              Earnings
+            </TabsTrigger>
+            <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
+              <BookOpen className="h-4 w-4" />
+              Mentorship
             </TabsTrigger>
           </TabsList>
 
@@ -257,7 +271,30 @@ export default function ComprehensiveReferrerDashboard() {
             />
           </TabsContent>
 
-          {/* Other tabs would go here */}
+          {/* Company Profile Tab */}
+          <TabsContent value="profile" className="space-y-6">
+            <CompanyProfileSection user={user} />
+          </TabsContent>
+
+          {/* AI Matching Tab */}
+          <TabsContent value="ai-matching" className="space-y-6">
+            <AIMatchingSection jobs={myJobPostings} />
+          </TabsContent>
+
+          {/* Achievements Tab */}
+          <TabsContent value="achievements" className="space-y-6">
+            <AchievementsSection stats={realStats} />
+          </TabsContent>
+
+          {/* Earnings Tab */}
+          <TabsContent value="earnings" className="space-y-6">
+            <EarningsSection />
+          </TabsContent>
+
+          {/* Mentorship Tab */}
+          <TabsContent value="mentorship" className="space-y-6">
+            <MentorshipSection />
+          </TabsContent>
         </Tabs>
 
         {/* Job Posting Form Dialog */}
@@ -807,7 +844,19 @@ function EditJobForm({ job, onClose, onSave }: { job: any, onClose: () => void, 
 }
 
 function AnalyticsSection({ jobs, requests, stats }: { jobs: any[], requests: any[], stats: any }) {
-  console.log("Analytics Section - Jobs:", jobs.length, "Requests:", requests.length, "Stats:", stats);
+  console.log("Analytics Section - Jobs:", jobs?.length || 0, "Requests:", requests?.length || 0, "Stats:", stats);
+  
+  // Check if we have data to display
+  if (!jobs || !requests || !stats) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading analytics data...</p>
+        </div>
+      </div>
+    );
+  }
   
   // Generate sample data for charts
   const applicationTrendData = [
@@ -1030,6 +1079,306 @@ function AnalyticsSection({ jobs, requests, stats }: { jobs: any[], requests: an
               <p className="text-sm">Create job postings to see detailed analytics</p>
             </div>
           )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Company Profile Section
+function CompanyProfileSection({ user }: { user: any }) {
+  const [companyData] = useState({
+    companyName: "TechCorp Solutions",
+    industry: "Software Development",
+    size: "500-1000 employees",
+    location: "San Francisco, CA",
+    website: "https://techcorp.com",
+    description: "Leading software development company specializing in AI and machine learning solutions.",
+    verified: true,
+    benefits: ["Health Insurance", "401k", "Flexible PTO", "Remote Work", "Learning Budget"]
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Company Profile</h2>
+        <Button variant="outline">
+          <Edit className="h-4 w-4 mr-2" />
+          Edit Profile
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Building className="h-5 w-5" />
+              Company Information
+              <Badge className="bg-green-100 text-green-800 flex items-center gap-1">
+                <CheckCircle2 className="h-3 w-3" />
+                Verified
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label className="text-sm font-medium">Company Name</Label>
+                <p className="text-sm text-gray-600">{companyData.companyName}</p>
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Industry</Label>
+                <p className="text-sm text-gray-600">{companyData.industry}</p>
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Company Size</Label>
+                <p className="text-sm text-gray-600">{companyData.size}</p>
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Location</Label>
+                <p className="text-sm text-gray-600">{companyData.location}</p>
+              </div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium">Description</Label>
+              <p className="text-sm text-gray-600 mt-1">{companyData.description}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5" />
+              Verification
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-green-600" />
+              <span className="text-sm">Company Verified</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-green-600" />
+              <span className="text-sm">Email Verified</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-yellow-600" />
+              <span className="text-sm">Phone Pending</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Gift className="h-5 w-5" />
+            Benefits & Perks
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+            {companyData.benefits.map((benefit, index) => (
+              <Badge key={index} variant="secondary" className="justify-center">
+                {benefit}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// AI Matching Section
+function AIMatchingSection({ jobs }: { jobs: any[] }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">AI-Powered Job Matching</h2>
+        <Button variant="outline">
+          <Bot className="h-4 w-4 mr-2" />
+          Refresh
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="p-12 text-center">
+          <div className="max-w-md mx-auto space-y-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+              <Brain className="h-12 w-12 text-blue-600" />
+            </div>
+            <h3 className="text-xl font-semibold">AI Matching Engine Coming Soon!</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Our AI will match candidates with your job postings based on skills, experience, and cultural fit.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Achievements Section
+function AchievementsSection({ stats }: { stats: any }) {
+  const achievements = [
+    {
+      id: 1,
+      title: "First Referral",
+      description: "Successfully referred your first candidate",
+      icon: <Star className="h-6 w-6" />,
+      completed: true,
+      date: "2 weeks ago",
+      rarity: "common"
+    },
+    {
+      id: 2,
+      title: "Top Performer",
+      description: "Achieved 90%+ success rate",
+      icon: <Trophy className="h-6 w-6" />,
+      completed: stats.responseRate >= 90,
+      rarity: "rare"
+    },
+    {
+      id: 3,
+      title: "Quick Responder",
+      description: "Average response time under 24 hours",
+      icon: <Zap className="h-6 w-6" />,
+      completed: true,
+      date: "1 week ago",
+      rarity: "uncommon"
+    },
+    {
+      id: 4,
+      title: "Milestone Master",
+      description: "Completed 50+ successful referrals",
+      icon: <Medal className="h-6 w-6" />,
+      completed: false,
+      progress: stats.successfulReferrals || 0,
+      target: 50,
+      rarity: "legendary"
+    }
+  ];
+
+  const getRarityColor = (rarity: string) => {
+    switch(rarity) {
+      case 'common': return 'bg-gray-100 text-gray-800';
+      case 'uncommon': return 'bg-green-100 text-green-800';
+      case 'rare': return 'bg-blue-100 text-blue-800';
+      case 'legendary': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Achievements & Badges</h2>
+        <Badge className="bg-blue-100 text-blue-800">
+          {achievements.filter(a => a.completed).length}/{achievements.length} Earned
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {achievements.map((achievement) => (
+          <Card key={achievement.id} className={`${achievement.completed ? 'border-green-200 bg-green-50' : 'border-gray-200'}`}>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className={`p-2 rounded-lg ${achievement.completed ? 'bg-green-100' : 'bg-gray-100'}`}>
+                  {achievement.icon}
+                </div>
+                <Badge className={getRarityColor(achievement.rarity)} variant="secondary">
+                  {achievement.rarity}
+                </Badge>
+              </div>
+              
+              <h3 className="font-medium mb-1">{achievement.title}</h3>
+              <p className="text-sm text-gray-600 mb-3">{achievement.description}</p>
+              
+              {achievement.completed ? (
+                <div className="flex items-center gap-2 text-green-600 text-sm">
+                  <CheckCircle className="h-4 w-4" />
+                  <span>Completed {achievement.date}</span>
+                </div>
+              ) : achievement.progress !== undefined ? (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Progress</span>
+                    <span>{achievement.progress}/{achievement.target}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${Math.min((achievement.progress / achievement.target) * 100, 100)}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-sm text-gray-500">Not completed</div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Earnings Section
+function EarningsSection() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Earnings Dashboard</h2>
+        <Badge className="bg-blue-100 text-blue-800">Coming Soon</Badge>
+      </div>
+
+      <Card>
+        <CardContent className="p-12 text-center">
+          <div className="max-w-md mx-auto space-y-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+              <DollarSign className="h-12 w-12 text-blue-600" />
+            </div>
+            <h3 className="text-xl font-semibold">Earnings Feature Coming Soon!</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Track your referral bonuses, view payment history, and manage your rewards.
+            </p>
+            <Button variant="outline" className="w-full">
+              <Bell className="h-4 w-4 mr-2" />
+              Notify Me When Available
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Mentorship Section
+function MentorshipSection() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Sessions</h2>
+        <Badge className="bg-purple-100 text-purple-800">Coming Soon</Badge>
+      </div>
+
+      <Card>
+        <CardContent className="p-12 text-center">
+          <div className="max-w-md mx-auto space-y-4">
+            <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+              <Users2 className="h-12 w-12 text-purple-600" />
+            </div>
+            <h3 className="text-xl font-semibold">Mentorship Platform Coming Soon!</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Connect with job seekers for one-on-one mentorship sessions and career guidance.
+            </p>
+            <Button variant="outline" className="w-full">
+              <BookOpen className="h-4 w-4 mr-2" />
+              Register Interest
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
