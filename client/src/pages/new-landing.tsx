@@ -931,7 +931,7 @@ export default function NewLanding() {
               <div className="mockup-content">
                 <h3>Find Your Next Opportunity</h3>
                 <p>Connect with professionals at top companies who can refer you to your dream job.</p>
-                <button className="mockup-btn">Browse Opportunities</button>
+                <button className="mockup-btn" onClick={handleGetStarted}>Browse Opportunities</button>
               </div>
             </div>
           </div>
@@ -1064,7 +1064,7 @@ export default function NewLanding() {
           <div className="testimonials-grid">
             <div className="testimonial">
               <p className="testimonial-text">
-                "ReferralConnect helped me land my dream job at a Fortune 500 company. The referral 
+                "ReferralMe helped me land my dream job at a Fortune 500 company. The referral 
                 process was smooth and the connections I made were genuine."
               </p>
               <div className="testimonial-author">
@@ -1092,7 +1092,7 @@ export default function NewLanding() {
 
             <div className="testimonial">
               <p className="testimonial-text">
-                "The quality of connections and opportunities on ReferralConnect is unmatched. 
+                "The quality of connections and opportunities on ReferralMe is unmatched. 
                 It's transformed how I approach career networking."
               </p>
               <div className="testimonial-author">

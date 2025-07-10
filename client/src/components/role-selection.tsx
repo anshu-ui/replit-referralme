@@ -1,106 +1,183 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Handshake, Search } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { createUser, updateUser, getUser } from "@/lib/firestore";
+import logoPath from "@assets/logo1_1752126827834.png";
 
 export default function RoleSelection() {
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const { user } = useFirebaseAuth();
 
-  const updateRoleMutation = useMutation({
-    mutationFn: async (role: "seeker" | "referrer") => {
-      await apiRequest("POST", "/api/user/role", { role });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+  const handleRoleSelect = async (role: "seeker" | "referrer") => {
+    if (!user) return;
+
+    setIsLoading(true);
+    try {
+      // Check if user already exists in Firestore
+      const existingUser = await getUser(user.uid);
+      
+      if (existingUser) {
+        // Update existing user's role
+        await updateUser(user.uid, { role });
+      } else {
+        // Create new user with role
+        await createUser({
+          uid: user.uid,
+          email: user.email || "",
+          displayName: user.displayName || "",
+          photoURL: user.photoURL || "",
+          role,
+        });
+      }
+
       toast({
-        title: "Success",
-        description: "Your role has been updated successfully!",
+        title: "Welcome to ReferralMe!",
+        description: `You're all set as a ${role}. Redirecting to your dashboard...`,
       });
-    },
-    onError: (error) => {
+
+      // Redirect to appropriate dashboard
+      setTimeout(() => {
+        window.location.href = role === "seeker" ? "/seeker-dashboard" : "/referrer-dashboard";
+      }, 1000);
+
+    } catch (error) {
+      console.error("Error setting user role:", error);
       toast({
         title: "Error",
-        description: "Failed to update role. Please try again.",
+        description: "Failed to set your role. Please try again.",
         variant: "destructive",
       });
-      console.error("Error updating role:", error);
-    },
-  });
-
-  const handleRoleSelect = (role: "seeker" | "referrer") => {
-    updateRoleMutation.mutate(role);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="text-center mb-12">
-      <h2 className="text-3xl font-bold text-gray-900 mb-4">Welcome to ReferralMe</h2>
-      <p className="text-lg text-gray-600 mb-8">Choose how you'd like to participate in our professional network</p>
-      
-      <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-        <Card className="border-2 border-transparent hover:border-primary transition-all duration-200 cursor-pointer">
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Handshake className="h-8 w-8 text-primary" />
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center gap-3">
+              <img src={logoPath} alt="ReferralMe" className="w-8 h-8 rounded-lg" />
+              <span className="text-xl font-bold text-gray-900">ReferralMe</span>
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">I'm a Referrer</h3>
-            <p className="text-gray-600 mb-6">Help others by posting job opportunities and making referrals from your network</p>
-            <ul className="text-sm text-gray-500 space-y-2 mb-6 text-left">
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Post job opportunities
-              </li>
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Manage referral requests
-              </li>
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Build your professional network
-              </li>
-            </ul>
-            <Button 
-              className="w-full bg-primary text-white hover:bg-blue-700"
-              onClick={() => handleRoleSelect("referrer")}
-              disabled={updateRoleMutation.isPending}
-            >
-              {updateRoleMutation.isPending ? "Joining..." : "Join as Referrer"}
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
+      </div>
 
-        <Card className="border-2 border-transparent hover:border-secondary transition-all duration-200 cursor-pointer">
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Search className="h-8 w-8 text-secondary" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-3">I'm a Seeker</h3>
-            <p className="text-gray-600 mb-6">Find job opportunities through professional referrals and expand your career</p>
-            <ul className="text-sm text-gray-500 space-y-2 mb-6 text-left">
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Browse job referrals
-              </li>
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Submit referral requests
-              </li>
-              <li className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-secondary mr-2" />
-                Track application status
-              </li>
-            </ul>
-            <Button 
-              className="w-full bg-secondary text-white hover:bg-green-700"
-              onClick={() => handleRoleSelect("seeker")}
-              disabled={updateRoleMutation.isPending}
-            >
-              {updateRoleMutation.isPending ? "Joining..." : "Join as Seeker"}
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl w-full space-y-8">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              Welcome to ReferralMe! 🎉
+            </h1>
+            <h2 className="text-2xl font-semibold text-gray-700 mb-2">
+              Choose Your Role
+            </h2>
+            <p className="text-lg text-gray-600">
+              How would you like to use our platform? Select the option that best describes your goals.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-8 mt-12">
+            <Card className="border-2 border-transparent hover:border-blue-500 transition-all duration-300 hover:shadow-xl hover:scale-105 cursor-pointer">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Handshake className="h-8 w-8 text-green-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">I'm a Referrer</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">Help talented professionals by referring them to opportunities at your company or network.</p>
+                <div className="bg-white rounded-lg p-4 text-sm text-gray-700 space-y-2 mb-6">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <span>Post active job openings</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <span>Review applications & resumes</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <span>Approve/reject candidates</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <span>Build professional network</span>
+                  </div>
+                </div>
+                <Button 
+                  size="lg"
+                  className="w-full bg-green-600 text-white hover:bg-green-700"
+                  onClick={() => handleRoleSelect("referrer")}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Setting up...
+                    </div>
+                  ) : (
+                    "Join as Referrer"
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 border-transparent hover:border-blue-500 transition-all duration-300 hover:shadow-xl hover:scale-105 cursor-pointer">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Search className="h-8 w-8 text-blue-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">I'm a Job Seeker</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">Looking for your next career opportunity? Get referred to top companies by industry professionals.</p>
+                <div className="bg-white rounded-lg p-4 text-sm text-gray-700 space-y-2 mb-6">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-blue-500" />
+                    <span>Browse verified job opportunities</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-blue-500" />
+                    <span>Apply with resume & cover letter</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-blue-500" />
+                    <span>Track application status</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-blue-500" />
+                    <span>Chat with referrers</span>
+                  </div>
+                </div>
+                <Button 
+                  size="lg"
+                  className="w-full bg-blue-600 text-white hover:bg-blue-700"
+                  onClick={() => handleRoleSelect("seeker")}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Setting up...
+                    </div>
+                  ) : (
+                    "Join as Job Seeker"
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="text-center mt-8">
+            <p className="text-sm text-gray-500">
+              You can always change your role later in settings
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
