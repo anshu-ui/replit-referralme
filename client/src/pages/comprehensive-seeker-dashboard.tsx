@@ -277,10 +277,22 @@ export default function ComprehensiveSeekerDashboard() {
                   <ProfileEditForm user={user} onClose={() => setIsProfileEditOpen(false)} />
                 </DialogContent>
               </Dialog>
-              <Avatar className="cursor-pointer">
-                <AvatarImage src={user?.photoURL || ""} />
-                <AvatarFallback>{user?.displayName?.[0] || "U"}</AvatarFallback>
-              </Avatar>
+              <div className="flex items-center gap-2">
+                <Avatar className="cursor-pointer">
+                  <AvatarImage src={user?.photoURL || ""} />
+                  <AvatarFallback className="bg-blue-100 text-blue-800 font-semibold">
+                    {user?.displayName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="hidden md:block">
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    {user?.displayName || user?.email?.split('@')[0] || "User"}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {user?.email || "user@example.com"}
+                  </p>
+                </div>
+              </div>
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 Sign Out
               </Button>

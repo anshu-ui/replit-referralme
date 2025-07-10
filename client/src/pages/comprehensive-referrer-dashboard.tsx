@@ -202,10 +202,22 @@ export default function ComprehensiveReferrerDashboard() {
               <Button variant="ghost" size="sm" onClick={() => setIsProfileEditOpen(true)}>
                 <Settings className="h-5 w-5" />
               </Button>
-              <Avatar className="cursor-pointer">
-                <AvatarImage src={user?.photoURL || ""} />
-                <AvatarFallback>{user?.displayName?.[0] || "U"}</AvatarFallback>
-              </Avatar>
+              <div className="flex items-center gap-2">
+                <Avatar className="cursor-pointer">
+                  <AvatarImage src={user?.photoURL || ""} />
+                  <AvatarFallback className="bg-blue-100 text-blue-800 font-semibold">
+                    {user?.displayName?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="hidden md:block">
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    {user?.displayName || user?.email?.split('@')[0] || "User"}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {user?.email || "user@example.com"}
+                  </p>
+                </div>
+              </div>
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 Sign Out
               </Button>
@@ -443,31 +455,62 @@ function RecentActivity() {
 }
 
 function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
+  const { toast } = useToast();
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Quick Actions</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Plus className="h-5 w-5" />
+          Quick Actions
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button onClick={onCreateJob} className="w-full justify-start">
+        <Button onClick={onCreateJob} className="w-full justify-start bg-blue-600 hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-2" />
           Post New Job
         </Button>
-        <Link href="/profile-edit">
-          <Button variant="outline" className="w-full justify-start">
-            <User className="h-4 w-4 mr-2" />
-            Update Profile
-          </Button>
-        </Link>
-        <Button variant="outline" className="w-full justify-start">
+        <Button 
+          variant="outline" 
+          className="w-full justify-start"
+          onClick={() => toast({
+            title: "Coming Soon",
+            description: "Profile update feature will be available soon.",
+          })}
+        >
+          <User className="h-4 w-4 mr-2" />
+          Update Profile
+        </Button>
+        <Button 
+          variant="outline" 
+          className="w-full justify-start"
+          onClick={() => toast({
+            title: "Coming Soon",
+            description: "Community posts feature will be available soon.",
+          })}
+        >
           <MessageCircle className="h-4 w-4 mr-2" />
           Create Community Post
         </Button>
-        <Button variant="outline" className="w-full justify-start">
+        <Button 
+          variant="outline" 
+          className="w-full justify-start"
+          onClick={() => toast({
+            title: "Coming Soon",
+            description: "Mentorship scheduling will be available soon.",
+          })}
+        >
           <Calendar className="h-4 w-4 mr-2" />
           Schedule Mentorship
         </Button>
-        <Button variant="outline" className="w-full justify-start">
+        <Button 
+          variant="outline" 
+          className="w-full justify-start"
+          onClick={() => toast({
+            title: "Coming Soon",
+            description: "Analytics dashboard will be available soon.",
+          })}
+        >
           <BarChart3 className="h-4 w-4 mr-2" />
           View Analytics
         </Button>
@@ -477,11 +520,13 @@ function QuickActions({ onCreateJob }: { onCreateJob: () => void }) {
 }
 
 function MyJobsSection({ jobPostings, onCreateJob }: any) {
+  const { toast } = useToast();
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">My Job Postings</h2>
-        <Button onClick={onCreateJob}>
+        <Button onClick={onCreateJob} className="bg-blue-600 hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-2" />
           Post New Job
         </Button>
@@ -518,11 +563,24 @@ function MyJobsSection({ jobPostings, onCreateJob }: any) {
                   <span className="text-sm text-gray-500">Posted {job.postedDate}</span>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => toast({
+                      title: "Coming Soon",
+                      description: "Job editing feature will be available soon.",
+                    })}
+                  >
                     <Edit3 className="h-4 w-4 mr-1" />
                     Edit
                   </Button>
-                  <Button size="sm">
+                  <Button 
+                    size="sm"
+                    onClick={() => toast({
+                      title: "Coming Soon",
+                      description: "Application viewing will be available soon.",
+                    })}
+                  >
                     <Eye className="h-4 w-4 mr-1" />
                     View Applications
                   </Button>
