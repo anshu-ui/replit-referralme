@@ -17,6 +17,8 @@ interface JobPostingModalProps {
 }
 
 export default function JobPostingModal({ isOpen, onClose, user, onJobPosted }: JobPostingModalProps) {
+  console.log("JobPostingModal rendered with props:", { isOpen, user: !!user });
+  
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [jobData, setJobData] = useState({

@@ -19,6 +19,8 @@ interface ProfileEditModalProps {
 }
 
 export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated }: ProfileEditModalProps) {
+  console.log("ProfileEditModal rendered with props:", { isOpen, user: !!user });
+  
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [profileData, setProfileData] = useState({

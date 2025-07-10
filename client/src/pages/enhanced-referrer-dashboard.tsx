@@ -207,7 +207,9 @@ export default function EnhancedReferrerDashboard() {
                 size="sm"
                 onClick={() => {
                   console.log("Post Job button clicked!");
+                  console.log("Setting isJobPostingOpen to true");
                   setIsJobPostingOpen(true);
+                  console.log("isJobPostingOpen state after setting:", true);
                 }}
                 className="flex items-center space-x-2"
               >
@@ -231,7 +233,9 @@ export default function EnhancedReferrerDashboard() {
                 size="sm"
                 onClick={() => {
                   console.log("Edit Profile button clicked!");
+                  console.log("Setting isProfileEditOpen to true");
                   setIsProfileEditOpen(true);
+                  console.log("isProfileEditOpen state after setting:", true);
                 }}
                 className="flex items-center space-x-2"
               >
@@ -586,17 +590,24 @@ export default function EnhancedReferrerDashboard() {
       </div>
 
       {/* Modals */}
+      {console.log("Rendering modals - isProfileEditOpen:", isProfileEditOpen, "isJobPostingOpen:", isJobPostingOpen, "currentUser:", !!currentUser)}
       {currentUser && (
         <>
           <ProfileEditModal
             isOpen={isProfileEditOpen}
-            onClose={() => setIsProfileEditOpen(false)}
+            onClose={() => {
+              console.log("ProfileEditModal onClose called");
+              setIsProfileEditOpen(false);
+            }}
             user={currentUser}
             onUserUpdated={handleUserUpdated}
           />
           <JobPostingModal
             isOpen={isJobPostingOpen}
-            onClose={() => setIsJobPostingOpen(false)}
+            onClose={() => {
+              console.log("JobPostingModal onClose called");
+              setIsJobPostingOpen(false);
+            }}
             user={currentUser}
             onJobPosted={handleJobPosted}
           />
