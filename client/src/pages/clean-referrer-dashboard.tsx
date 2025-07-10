@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { createJobPosting, updateReferralRequestStatus } from "@/lib/firestore";
 import { db } from "@/lib/firebase";
@@ -43,7 +45,15 @@ const jobPostingSchema = z.object({
 type JobPostingFormData = z.infer<typeof jobPostingSchema>;
 
 export default function CleanReferrerDashboard() {
-  const { user, logout } = useFirebaseAuth();
+  const { user } = useFirebaseAuth();
+  
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
+  };
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
@@ -173,7 +183,7 @@ export default function CleanReferrerDashboard() {
                 </span>
               </div>
               
-              <Button variant="ghost" size="sm" onClick={logout}>
+              <Button variant="ghost" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>
@@ -477,6 +487,20 @@ export default function CleanReferrerDashboard() {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
+            {/* Debug info */}
+            <div className="bg-blue-50 p-4 rounded-lg mb-4">
+              <h3 className="font-medium text-blue-900 mb-2">Debug Info:</h3>
+              <p className="text-sm text-blue-800">
+                Total requests: {requests?.length || 0}
+              </p>
+              <p className="text-sm text-blue-800">
+                User ID: {user?.uid}
+              </p>
+              <p className="text-sm text-blue-800">
+                Requests loading: {requestsLoading ? "Yes" : "No"}
+              </p>
+            </div>
+            
             <ReferralSuccessTracker 
               requests={requests || []} 
               onStatusUpdate={async (requestId, status, notes) => {
@@ -491,8 +515,19 @@ export default function CleanReferrerDashboard() {
                   });
                   
                   console.log("Status updated successfully:", { requestId, status, notes });
+                  
+                  // Show success toast
+                  toast({
+                    title: "Status Updated",
+                    description: `Application status changed to ${status.replace('_', ' ')}`,
+                  });
                 } catch (error) {
                   console.error("Error updating status:", error);
+                  toast({
+                    title: "Error",
+                    description: "Failed to update status",
+                    variant: "destructive",
+                  });
                   throw error;
                 }
               }}
@@ -503,7 +538,7 @@ export default function CleanReferrerDashboard() {
 
       {/* Create Job Dialog */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto w-full">
           <DialogHeader>
             <DialogTitle>Post a New Job Opportunity</DialogTitle>
             <DialogDescription>
