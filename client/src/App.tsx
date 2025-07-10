@@ -3,18 +3,18 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useDemoAuth } from "@/hooks/useDemoAuth";
+import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
-import EnhancedReferrerDashboard from "@/pages/enhanced-referrer-dashboard";
-import EnhancedSeekerDashboard from "@/pages/enhanced-seeker-dashboard";
+import ComprehensiveReferrerDashboard from "@/pages/comprehensive-referrer-dashboard";
+import ComprehensiveSeekerDashboard from "@/pages/comprehensive-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/components/role-selection";
 
 function Router() {
-  const { user, isLoading } = useDemoAuth();
+  const { user, isLoading } = useFirebaseAuth();
 
   // Show loading while auth is initializing
   if (isLoading) {
@@ -41,7 +41,7 @@ function Router() {
           <Route path="/referrer-dashboard" component={NewLanding} />
           <Route path="/seeker-dashboard" component={NewLanding} />
         </>
-      ) : !user.role ? (
+      ) : !user.uid ? (
         // Authenticated but no role selected - show role selection for all routes
         <>
           <Route path="/" component={RoleSelection} />
@@ -53,26 +53,15 @@ function Router() {
           <Route path="/home" component={RoleSelection} />
         </>
       ) : (
-        // Authenticated with role - show appropriate dashboard
+        // Authenticated - show comprehensive dashboards
         <>
-          {user.role === "referrer" ? (
-            <>
-              <Route path="/" component={EnhancedReferrerDashboard} />
-              <Route path="/dashboard" component={EnhancedReferrerDashboard} />
-              <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
-              <Route path="/seeker-dashboard" component={EnhancedReferrerDashboard} />
-            </>
-          ) : (
-            <>
-              <Route path="/" component={EnhancedSeekerDashboard} />
-              <Route path="/dashboard" component={EnhancedSeekerDashboard} />
-              <Route path="/seeker-dashboard" component={EnhancedSeekerDashboard} />
-              <Route path="/referrer-dashboard" component={EnhancedSeekerDashboard} />
-            </>
-          )}
+          <Route path="/" component={ComprehensiveReferrerDashboard} />
+          <Route path="/dashboard" component={ComprehensiveReferrerDashboard} />
+          <Route path="/referrer-dashboard" component={ComprehensiveReferrerDashboard} />
+          <Route path="/seeker-dashboard" component={ComprehensiveSeekerDashboard} />
           <Route path="/demo" component={Demo} />
           <Route path="/firebase" component={FirebaseLanding} />
-          <Route path="/home" component={user.role === "referrer" ? EnhancedReferrerDashboard : EnhancedSeekerDashboard} />
+          <Route path="/home" component={ComprehensiveReferrerDashboard} />
         </>
       )}
       <Route component={NotFound} />

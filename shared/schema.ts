@@ -34,6 +34,16 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role", { enum: ["seeker", "referrer"] }),
+  // Enhanced profile fields
+  designation: varchar("designation"),
+  company: varchar("company"),
+  experience: text("experience"),
+  skills: text("skills"), // JSON array of skills
+  linkedinUrl: varchar("linkedin_url"),
+  githubUrl: varchar("github_url"),
+  websiteUrl: varchar("website_url"),
+  bio: text("bio"),
+  location: varchar("location"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -57,17 +67,78 @@ export const referralRequests = pgTable("referral_requests", {
   jobPostingId: integer("job_posting_id").notNull().references(() => jobPostings.id),
   seekerId: varchar("seeker_id").notNull().references(() => users.id),
   referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  // Enhanced request fields
+  fullName: varchar("full_name").notNull(),
+  phoneNumber: varchar("phone_number").notNull(),
   experienceLevel: varchar("experience_level", { 
     enum: ["entry", "mid", "senior", "lead"] 
   }).notNull(),
   motivation: text("motivation").notNull(),
-  profileUrl: varchar("profile_url").notNull(),
+  resumeText: text("resume_text").notNull(),
+  resumeUrl: varchar("resume_url"),
+  atsScore: integer("ats_score"), // ATS score analysis
   notes: text("notes"),
   status: varchar("status", { 
-    enum: ["pending", "accepted", "rejected", "completed"] 
+    enum: ["pending", "under_review", "accepted", "rejected", "completed"] 
   }).default("pending"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Community posts for networking
+export const communityPosts = pgTable("community_posts", {
+  id: serial("id").primaryKey(),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  type: varchar("type", { enum: ["experience", "job_posting", "tip", "question"] }).notNull(),
+  tags: text("tags"), // JSON array of tags
+  likes: integer("likes").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Comments on community posts
+export const postComments = pgTable("post_comments", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Mentorship requests
+export const mentorshipRequests = pgTable("mentorship_requests", {
+  id: serial("id").primaryKey(),
+  menteeId: varchar("mentee_id").notNull().references(() => users.id),
+  mentorId: varchar("mentor_id").notNull().references(() => users.id),
+  topic: varchar("topic").notNull(),
+  message: text("message").notNull(),
+  preferredDate: timestamp("preferred_date"),
+  duration: integer("duration_minutes").default(30),
+  meetingType: varchar("meeting_type", { enum: ["video", "phone", "in_person"] }).default("video"),
+  status: varchar("status", { 
+    enum: ["pending", "accepted", "rejected", "scheduled", "completed"] 
+  }).default("pending"),
+  calendarEventId: varchar("calendar_event_id"),
+  meetingLink: varchar("meeting_link"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ATS Analysis results
+export const atsAnalysis = pgTable("ats_analysis", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  resumeText: text("resume_text").notNull(),
+  overallScore: integer("overall_score").notNull(),
+  skillsScore: integer("skills_score"),
+  experienceScore: integer("experience_score"),
+  formatScore: integer("format_score"),
+  keywordsScore: integer("keywords_score"),
+  suggestions: text("suggestions"), // JSON array of improvement suggestions
+  analyzedAt: timestamp("analyzed_at").defaultNow(),
 });
 
 // Relations
@@ -75,6 +146,50 @@ export const usersRelations = relations(users, ({ many }) => ({
   jobPostings: many(jobPostings),
   sentRequests: many(referralRequests, { relationName: "seeker_requests" }),
   receivedRequests: many(referralRequests, { relationName: "referrer_requests" }),
+  communityPosts: many(communityPosts),
+  postComments: many(postComments),
+  mentorshipRequestsAsMentee: many(mentorshipRequests, { relationName: "mentee_requests" }),
+  mentorshipRequestsAsMentor: many(mentorshipRequests, { relationName: "mentor_requests" }),
+  atsAnalyses: many(atsAnalysis),
+}));
+
+export const communityPostsRelations = relations(communityPosts, ({ one, many }) => ({
+  author: one(users, {
+    fields: [communityPosts.authorId],
+    references: [users.id],
+  }),
+  comments: many(postComments),
+}));
+
+export const postCommentsRelations = relations(postComments, ({ one }) => ({
+  post: one(communityPosts, {
+    fields: [postComments.postId],
+    references: [communityPosts.id],
+  }),
+  author: one(users, {
+    fields: [postComments.authorId],
+    references: [users.id],
+  }),
+}));
+
+export const mentorshipRequestsRelations = relations(mentorshipRequests, ({ one }) => ({
+  mentee: one(users, {
+    fields: [mentorshipRequests.menteeId],
+    references: [users.id],
+    relationName: "mentee_requests",
+  }),
+  mentor: one(users, {
+    fields: [mentorshipRequests.mentorId],
+    references: [users.id],
+    relationName: "mentor_requests",
+  }),
+}));
+
+export const atsAnalysisRelations = relations(atsAnalysis, ({ one }) => ({
+  user: one(users, {
+    fields: [atsAnalysis.userId],
+    references: [users.id],
+  }),
 }));
 
 export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
@@ -116,7 +231,29 @@ export const insertReferralRequestSchema = createInsertSchema(referralRequests).
 });
 
 export const updateReferralRequestSchema = insertReferralRequestSchema.partial().extend({
-  status: z.enum(["pending", "accepted", "rejected", "completed"]).optional(),
+  status: z.enum(["pending", "under_review", "accepted", "rejected", "completed"]).optional(),
+});
+
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMentorshipRequestSchema = createInsertSchema(mentorshipRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertATSAnalysisSchema = createInsertSchema(atsAnalysis).omit({
+  id: true,
+  analyzedAt: true,
+});
+
+export const updateUserProfileSchema = createInsertSchema(users).partial().omit({
+  id: true,
+  createdAt: true,
 });
 
 export type UpsertUser = typeof users.$inferInsert;
@@ -126,3 +263,10 @@ export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
 export type ReferralRequest = typeof referralRequests.$inferSelect;
 export type InsertReferralRequest = z.infer<typeof insertReferralRequestSchema>;
 export type UpdateReferralRequest = z.infer<typeof updateReferralRequestSchema>;
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+export type MentorshipRequest = typeof mentorshipRequests.$inferSelect;
+export type InsertMentorshipRequest = z.infer<typeof insertMentorshipRequestSchema>;
+export type ATSAnalysis = typeof atsAnalysis.$inferSelect;
+export type InsertATSAnalysis = z.infer<typeof insertATSAnalysisSchema>;
+export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
