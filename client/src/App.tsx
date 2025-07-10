@@ -78,6 +78,7 @@ function Router() {
       <Route path="/referrer-dashboard" component={EnhancedReferrerDashboard} />
       <Route path="/seeker-dashboard" component={CleanSeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
+      <Route path="/job-posting-form" component={CreateJobPosting} />
       <Route path="/create-job" component={CreateJobPosting} />
       <Route path="/job/:id" component={({ params }) => <JobDetails jobId={params.id} />} />
       <Route path="/edit-profile" component={ProfileEditForm} />
