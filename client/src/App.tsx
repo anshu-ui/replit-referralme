@@ -9,6 +9,7 @@ import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import ComprehensiveReferrerDashboard from "@/pages/comprehensive-referrer-dashboard";
+import CleanReferrerDashboard from "@/pages/clean-referrer-dashboard";
 import CleanSeekerDashboard from "@/pages/clean-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
@@ -72,10 +73,10 @@ function Router() {
   // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      <Route path="/" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
-      <Route path="/dashboard" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
       <Route path="/enhanced-referrer-dashboard" component={ComprehensiveReferrerDashboard} />
-      <Route path="/referrer-dashboard" component={ComprehensiveReferrerDashboard} />
+      <Route path="/referrer-dashboard" component={CleanReferrerDashboard} />
       <Route path="/seeker-dashboard" component={CleanSeekerDashboard} />
       <Route path="/post-job" component={JobPostingForm} />
       <Route path="/job-posting-form" component={CreateJobPosting} />
@@ -83,7 +84,7 @@ function Router() {
       <Route path="/job/:id" component={({ params }) => <JobDetails jobId={params.id} />} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
-      <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
+      <Route component={user.role === "referrer" ? CleanReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );
 }
