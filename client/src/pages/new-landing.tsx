@@ -48,6 +48,8 @@ export default function NewLanding() {
 
         .landing-container {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-weight: 700;
+          font-size: 0.9rem;
           line-height: 1.6;
           color: #0f172a;
           overflow-x: hidden;
@@ -762,8 +764,8 @@ export default function NewLanding() {
       <nav className="navbar">
         <div className="nav-container">
           <a href="#hero" className="logo">
-            <img src={logoPath} alt="ReferralConnect" />
-            ReferralConnect
+            <img src={logoPath} alt="ReferralMe" />
+            ReferralMe
           </a>
           
           <ul className="nav-links">
@@ -1013,8 +1015,8 @@ export default function NewLanding() {
           <div className="footer-content">
             <div className="footer-brand">
               <div className="footer-logo">
-                <img src={logoPath} alt="ReferralConnect" />
-                ReferralConnect
+                <img src={logoPath} alt="ReferralMe" />
+                ReferralMe
               </div>
               <p className="footer-description">
                 Connecting talent with opportunity through authentic professional referrals. 
@@ -1055,7 +1057,7 @@ export default function NewLanding() {
           
           <div className="footer-bottom">
             <p className="footer-copyright">
-              © 2024 ReferralConnect. All rights reserved.
+              © 2025 ReferralMe. Built with ❤️ in India.
             </p>
             <div className="footer-social">
               <a href="#" className="social-link">📧</a>
