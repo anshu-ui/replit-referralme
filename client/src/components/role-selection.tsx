@@ -3,36 +3,20 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Handshake, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { createUser, updateUser, getUser } from "@/lib/firestore";
+import { useDemoAuth } from "@/hooks/useDemoAuth";
 import logoPath from "@assets/logo1_1752126827834.png";
 
 export default function RoleSelection() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { user } = useFirebaseAuth();
+  const { user, updateUserRole } = useDemoAuth();
 
   const handleRoleSelect = async (role: "seeker" | "referrer") => {
     if (!user) return;
 
     setIsLoading(true);
     try {
-      // Check if user already exists in Firestore
-      const existingUser = await getUser(user.uid);
-      
-      if (existingUser) {
-        // Update existing user's role
-        await updateUser(user.uid, { role });
-      } else {
-        // Create new user with role
-        await createUser({
-          uid: user.uid,
-          email: user.email || "",
-          displayName: user.displayName || "",
-          photoURL: user.photoURL || "",
-          role,
-        });
-      }
+      await updateUserRole(role);
 
       toast({
         title: "Welcome to ReferralMe!",

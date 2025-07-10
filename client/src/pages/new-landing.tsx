@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { useDemoAuth } from "@/hooks/useDemoAuth";
 import logoPath from "@assets/logo1_1752126827834.png";
 
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
-  const { user, signInWithGoogle } = useFirebaseAuth();
+  const { user, signInWithGoogle } = useDemoAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,11 +29,15 @@ export default function NewLanding() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleGetStarted = () => {
+  const handleGetStarted = async () => {
     if (user) {
       window.location.href = "/dashboard";
     } else {
-      signInWithGoogle();
+      try {
+        await signInWithGoogle();
+      } catch (error) {
+        console.error("Error signing in:", error);
+      }
     }
   };
 
