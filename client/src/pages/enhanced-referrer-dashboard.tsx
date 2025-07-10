@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,8 +34,6 @@ import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import logoImage from "@assets/logo1_1752126827834.png";
-import ProfileEditModal from "@/components/profile-edit-modal";
-import JobPostingModal from "@/components/job-posting-modal";
 import { 
   getJobPostingsByReferrer, 
   getReferralRequestsByReferrer, 
@@ -50,9 +49,7 @@ export default function EnhancedReferrerDashboard() {
   const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
   
-  // Modal states
-  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
-  const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
+  // No longer using modals, forms are on separate pages
   
   // Data states
   const [jobPostings, setJobPostings] = useState<JobPosting[]>([]);
@@ -94,19 +91,7 @@ export default function EnhancedReferrerDashboard() {
     }
   };
 
-  // Handle user profile update
-  const handleUserUpdated = (updatedUser: FirestoreUser) => {
-    setCurrentUser(updatedUser);
-  };
-
-  // Handle new job posting
-  const handleJobPosted = (newJob: JobPosting) => {
-    setJobPostings(prev => [newJob, ...prev]);
-    toast({
-      title: "Job Posted Successfully",
-      description: "Your job posting is now live and visible to job seekers.",
-    });
-  };
+  // Modal handlers no longer needed - forms are on separate pages
 
   // Handle request status update
   const handleRequestStatusUpdate = async (requestId: string, status: "accepted" | "rejected") => {
@@ -202,20 +187,16 @@ export default function EnhancedReferrerDashboard() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  console.log("Post Job button clicked!");
-                  console.log("Setting isJobPostingOpen to true");
-                  setIsJobPostingOpen(true);
-                  console.log("isJobPostingOpen state after setting:", true);
-                }}
-                className="flex items-center space-x-2"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Post Job</span>
-              </Button>
+              <Link href="/post-job">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Post Job</span>
+                </Button>
+              </Link>
               
               <div className="relative">
                 <Button variant="ghost" size="sm">
@@ -228,20 +209,16 @@ export default function EnhancedReferrerDashboard() {
                 )}
               </div>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  console.log("Edit Profile button clicked!");
-                  console.log("Setting isProfileEditOpen to true");
-                  setIsProfileEditOpen(true);
-                  console.log("isProfileEditOpen state after setting:", true);
-                }}
-                className="flex items-center space-x-2"
-              >
-                <User className="h-4 w-4" />
-                <span>Edit Profile</span>
-              </Button>
+              <Link href="/edit-profile">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                >
+                  <User className="h-4 w-4" />
+                  <span>Edit Profile</span>
+                </Button>
+              </Link>
               
               <div className="flex items-center space-x-2">
                 <Avatar className="h-8 w-8">
@@ -589,30 +566,7 @@ export default function EnhancedReferrerDashboard() {
         </Tabs>
       </div>
 
-      {/* Modals */}
-      {console.log("Rendering modals - isProfileEditOpen:", isProfileEditOpen, "isJobPostingOpen:", isJobPostingOpen, "currentUser:", !!currentUser)}
-      {currentUser && (
-        <>
-          <ProfileEditModal
-            isOpen={isProfileEditOpen}
-            onClose={() => {
-              console.log("ProfileEditModal onClose called");
-              setIsProfileEditOpen(false);
-            }}
-            user={currentUser}
-            onUserUpdated={handleUserUpdated}
-          />
-          <JobPostingModal
-            isOpen={isJobPostingOpen}
-            onClose={() => {
-              console.log("JobPostingModal onClose called");
-              setIsJobPostingOpen(false);
-            }}
-            user={currentUser}
-            onJobPosted={handleJobPosted}
-          />
-        </>
-      )}
+      {/* Modal components removed - forms are now on separate pages */}
     </div>
   );
 }

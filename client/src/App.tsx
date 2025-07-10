@@ -13,6 +13,8 @@ import CleanSeekerDashboard from "@/pages/clean-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
+import JobPostingForm from "@/pages/job-posting-form";
+import ProfileEditForm from "@/pages/profile-edit-form";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -69,6 +71,9 @@ function Router() {
     <Switch>
       <Route path="/" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
       <Route path="/dashboard" component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/enhanced-referrer-dashboard" component={EnhancedReferrerDashboard} />
+      <Route path="/post-job" component={JobPostingForm} />
+      <Route path="/edit-profile" component={ProfileEditForm} />
       <Route component={user.role === "referrer" ? EnhancedReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );

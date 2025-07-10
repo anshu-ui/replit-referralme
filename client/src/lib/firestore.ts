@@ -95,6 +95,9 @@ export const updateUser = async (uid: string, updates: Partial<FirestoreUser>) =
   }
 };
 
+// Alias for consistency with profile-edit-form
+export const updateFirestoreUser = updateUser;
+
 export const getUser = async (uid: string): Promise<FirestoreUser | null> => {
   const userRef = doc(db, "users", uid);
   const userDoc = await getDoc(userRef);
