@@ -10,9 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, TrendingUp, Users, Clock, CheckCircle, XCircle, AlertCircle, Target, Phone, Mail, MessageCircle, FileText } from "lucide-react";
-import { ReferralRequest } from "@/types/firestore";
-import { updateReferralRequestStatus } from "@/lib/firestore";
+import { Calendar, TrendingUp, Users, Clock, CheckCircle, XCircle, AlertCircle, Target, Phone, Mail, MessageCircle, FileText, BarChart3 } from "lucide-react";
+import { ReferralRequest, updateReferralRequestStatus } from "@/lib/firestore";
 
 interface InterviewConversionTrackerProps {
   requests: ReferralRequest[];
@@ -44,6 +43,9 @@ export default function InterviewConversionTracker({ requests, onStatusUpdate }:
   const [newStatus, setNewStatus] = useState("");
   const [statusNotes, setStatusNotes] = useState("");
   const [interviewDate, setInterviewDate] = useState("");
+
+  // Show demo data if no real requests exist
+  const hasData = requests && requests.length > 0;
 
   // Calculate conversion funnel data
   const conversionFunnel: ConversionFunnel[] = [
@@ -137,6 +139,40 @@ export default function InterviewConversionTracker({ requests, onStatusUpdate }:
       });
     }
   };
+
+  // If no data, show empty state but with interface structure
+  if (!hasData) {
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5" />
+              Interview Conversion Tracker
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col items-center justify-center py-12">
+              <BarChart3 className="h-12 w-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No interview data available</h3>
+              <p className="text-gray-500 text-center mb-6">
+                Once you receive applications and track their progress, detailed conversion analytics will appear here.
+              </p>
+              <div className="text-sm text-gray-600 bg-gray-50 p-4 rounded-lg max-w-md">
+                <h4 className="font-medium mb-2">This tracker will show:</h4>
+                <ul className="space-y-1">
+                  <li>• Live conversion funnel (pending → interview → hired)</li>
+                  <li>• Real-time acceptance and hire rates</li>
+                  <li>• Manual status updates when HR provides feedback</li>
+                  <li>• Interview scheduling and progress tracking</li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

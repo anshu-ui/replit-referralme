@@ -475,31 +475,13 @@ export default function CleanReferrerDashboard() {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            {realStats.totalRequests === 0 ? (
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center justify-center py-12">
-                    <BarChart3 className="h-12 w-12 text-gray-400 mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No interview data available</h3>
-                    <p className="text-gray-500 text-center mb-6">
-                      Once you receive applications and track their progress, detailed conversion analytics will appear here.
-                    </p>
-                    <Button onClick={() => setActiveTab("jobs")}>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Post Your First Job
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <InterviewConversionTracker 
-                requests={requests || []} 
-                onStatusUpdate={(requestId, status, notes) => {
-                  // Handle status update callback
-                  console.log("Status updated:", { requestId, status, notes });
-                }}
-              />
-            )}
+            <InterviewConversionTracker 
+              requests={requests || []} 
+              onStatusUpdate={(requestId, status, notes) => {
+                // Handle status update callback
+                console.log("Status updated:", { requestId, status, notes });
+              }}
+            />
           </TabsContent>
         </Tabs>
       </div>
