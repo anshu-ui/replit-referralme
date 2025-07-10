@@ -109,13 +109,20 @@ export default function FileUpload({
         method: 'POST',
         headers,
         body: formData,
+        // Add credentials for cookie-based auth
+        credentials: 'same-origin',
       });
 
       clearInterval(progressInterval);
 
+      console.log('Response status:', response.status, response.statusText);
+      console.log('Response ok:', response.ok);
+
       if (!response.ok) {
         setUploadProgress(0);
-        throw new Error(`Upload failed: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('Server error response:', errorText);
+        throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
       }
 
       const result = await response.json();

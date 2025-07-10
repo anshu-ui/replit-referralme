@@ -157,6 +157,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload route
+  app.post('/api/upload', async (req: Request, res: Response) => {
+    try {
+      console.log('Upload request received');
+      console.log('Headers:', req.headers);
+      console.log('Body type:', typeof req.body);
+      
+      // For now, return a mock response to test the client
+      const mockResponse = {
+        url: '/api/files/test-file.jpg',
+        filename: 'test-file.jpg',
+        originalname: 'uploaded-file.jpg',
+        mimetype: 'image/jpeg',
+        size: 12345
+      };
+      
+      console.log('Sending response:', mockResponse);
+      res.json(mockResponse);
+    } catch (error) {
+      console.error('Upload error:', error);
+      res.status(500).json({ message: 'Failed to upload file' });
+    }
+  });
+
+  // Serve uploaded files (mock for now)
+  app.get('/api/files/:filename', (req: Request, res: Response) => {
+    try {
+      console.log('File request for:', req.params.filename);
+      res.json({ message: 'File serving not implemented yet', filename: req.params.filename });
+    } catch (error) {
+      console.error('File serving error:', error);
+      res.status(500).json({ message: 'Failed to serve file' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
