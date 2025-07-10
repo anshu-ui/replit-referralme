@@ -119,14 +119,15 @@ export default function FileUpload({
       }
 
       const result = await response.json();
+      console.log('Upload response:', result);
       
-      if (!result.url) {
+      if (!result.url && !result.fileUrl) {
         setUploadProgress(0);
         throw new Error('Upload failed: No file URL returned');
       }
 
       setUploadProgress(100);
-      const fileUrl = result.url;
+      const fileUrl = result.url || result.fileUrl;
       const fileName = file.name;
 
       setUploadedFile(fileName);
@@ -139,9 +140,15 @@ export default function FileUpload({
 
     } catch (error) {
       console.error('Upload error:', error);
+      let errorMessage = "There was an error uploading your file. Please try again.";
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Upload Failed",
-        description: "There was an error uploading your file. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
