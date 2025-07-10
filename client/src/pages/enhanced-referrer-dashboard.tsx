@@ -312,17 +312,21 @@ export default function EnhancedReferrerDashboard() {
                 <CardDescription>Manage your referral activities</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-4">
-                <Button onClick={() => setIsJobPostingOpen(true)}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Post New Job
+                <Button asChild>
+                  <Link href="/job-posting-form">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Post New Job
+                  </Link>
                 </Button>
                 <Button variant="outline" onClick={() => setActiveTab("requests")}>
                   <Users className="mr-2 h-4 w-4" />
                   Review Requests
                 </Button>
-                <Button variant="outline" onClick={() => setIsProfileEditOpen(true)}>
-                  <User className="mr-2 h-4 w-4" />
-                  Edit Profile
+                <Button variant="outline" asChild>
+                  <Link href="/profile-edit-form">
+                    <User className="mr-2 h-4 w-4" />
+                    Edit Profile
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
