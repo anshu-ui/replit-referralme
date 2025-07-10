@@ -1,0 +1,114 @@
+# ReferralMe - Professional Networking Platform
+
+## Overview
+
+This is a full-stack web application that connects job seekers with industry professionals through a referral system. The platform allows users to either post job opportunities as referrers or browse and request referrals as job seekers.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+The application follows a modern full-stack architecture with clear separation between client and server components:
+
+### Frontend Architecture
+- **React 18** with TypeScript for type safety
+- **Vite** as the build tool and development server
+- **Wouter** for client-side routing (lightweight React Router alternative)
+- **TailwindCSS** with **shadcn/ui** component library for consistent design
+- **TanStack Query** for server state management and API caching
+- **React Hook Form** with **Zod** validation for form handling
+
+### Backend Architecture
+- **Express.js** server with TypeScript
+- **RESTful API** design pattern
+- **PostgreSQL** database with **Drizzle ORM** for type-safe database operations
+- **Neon Database** as the PostgreSQL provider (serverless)
+- **Replit Auth** integration using OpenID Connect for authentication
+- **Express Sessions** with PostgreSQL session store
+
+## Key Components
+
+### Authentication System
+- Uses Replit's OpenID Connect authentication
+- Session-based authentication with PostgreSQL session storage
+- User roles: 'seeker' (job seekers) and 'referrer' (job posters)
+- Protected routes requiring authentication
+
+### Database Schema
+**Core Tables:**
+- `users` - User profiles with roles and basic information
+- `job_postings` - Job opportunities posted by referrers
+- `referral_requests` - Requests from seekers to referrers
+- `sessions` - Express session storage (required for Replit Auth)
+
+**Key Relationships:**
+- One-to-many: Users → Job Postings (referrers can post multiple jobs)
+- Many-to-many: Users ↔ Job Postings through Referral Requests
+- Foreign key constraints maintain data integrity
+
+### User Experience Flow
+1. **Authentication**: Users sign in via Replit OAuth
+2. **Role Selection**: First-time users choose between 'seeker' or 'referrer'
+3. **Referrer Dashboard**: Post jobs, manage requests, view statistics
+4. **Seeker Dashboard**: Browse opportunities, submit requests, track status
+5. **Request Management**: Status tracking (pending → accepted/rejected → completed)
+
+## Data Flow
+
+### Client-Server Communication
+- **API Layer**: RESTful endpoints under `/api/*`
+- **Query Management**: TanStack Query handles caching, loading states, and optimistic updates
+- **Form Submission**: React Hook Form with Zod validation before API calls
+- **Real-time Updates**: Automatic query invalidation on mutations
+
+### Database Operations
+- **ORM**: Drizzle provides type-safe database queries
+- **Migrations**: Schema changes managed through `drizzle.config.ts`
+- **Connection**: Connection pooling via Neon's serverless PostgreSQL
+
+## External Dependencies
+
+### Core Infrastructure
+- **Neon Database**: Serverless PostgreSQL hosting
+- **Replit Platform**: Hosting, authentication, and development environment
+- **Replit Auth**: OpenID Connect provider for user authentication
+
+### UI/UX Libraries
+- **Radix UI**: Accessible component primitives
+- **Lucide React**: Icon library
+- **TailwindCSS**: Utility-first CSS framework
+- **shadcn/ui**: Pre-built component library
+
+### Development Tools
+- **Vite**: Fast development server and build tool
+- **TypeScript**: Type safety across the application
+- **ESBuild**: Fast JavaScript bundling for production
+
+## Deployment Strategy
+
+### Development Environment
+- **Hot Module Replacement**: Vite provides instant feedback during development
+- **Database Migrations**: `npm run db:push` applies schema changes
+- **Environment Variables**: `.env` file for local configuration
+
+### Production Build
+- **Frontend**: Vite builds optimized static assets
+- **Backend**: ESBuild bundles the Express server
+- **Static Serving**: Express serves built frontend assets
+- **Process**: `npm run build` creates production-ready application
+
+### Replit Integration
+- **One-click Deploy**: Configured for Replit's hosting platform
+- **Environment Management**: Replit Secrets for sensitive configuration
+- **Database Provisioning**: Automatic Neon database setup
+- **Domain Management**: Custom domain support through Replit
+
+### Key Configuration Files
+- `vite.config.ts`: Frontend build and development configuration
+- `drizzle.config.ts`: Database schema and migration settings
+- `package.json`: Dependencies and build scripts
+- `tsconfig.json`: TypeScript compiler configuration
+
+The application is designed to be easily deployable on Replit with minimal configuration, leveraging their integrated authentication and database services while maintaining the flexibility to migrate to other platforms if needed.
