@@ -26,6 +26,23 @@ import {
 import logoUrl from "@assets/logo1_1752126827834.png";
 import JobPostingForm from "@/components/job-posting-form";
 import ApplicationDetailsModal from "@/components/application-details-modal";
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Area,
+  AreaChart,
+} from "recharts";
 
 export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
@@ -228,6 +245,15 @@ export default function ComprehensiveReferrerDashboard() {
               requests={requests || []}
               onStatusUpdate={handleApplicationStatusUpdate}
               onViewRequest={handleViewApplication}
+            />
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <AnalyticsSection 
+              jobs={myJobPostings} 
+              requests={requests || []} 
+              stats={realStats}
             />
           </TabsContent>
 
@@ -777,5 +803,325 @@ function EditJobForm({ job, onClose, onSave }: { job: any, onClose: () => void, 
         <Button type="submit">Update Job</Button>
       </div>
     </form>
+  );
+}
+
+function AnalyticsSection({ jobs, requests, stats }: { jobs: any[], requests: any[], stats: any }) {
+  // Generate sample data for charts (in a real app, this would come from your analytics service)
+  const applicationTrendData = [
+    { name: 'Jan', applications: 12, accepted: 8, rejected: 2, pending: 2 },
+    { name: 'Feb', applications: 19, accepted: 14, rejected: 3, pending: 2 },
+    { name: 'Mar', applications: 25, accepted: 18, rejected: 4, pending: 3 },
+    { name: 'Apr', applications: 32, accepted: 24, rejected: 5, pending: 3 },
+    { name: 'May', applications: 28, accepted: 20, rejected: 6, pending: 2 },
+    { name: 'Jun', applications: 35, accepted: 26, rejected: 7, pending: 2 },
+  ];
+
+  const jobPerformanceData = jobs.map(job => ({
+    name: job.title.substring(0, 20) + '...',
+    applications: requests.filter(r => r.jobPostingId === job.id).length,
+    accepted: requests.filter(r => r.jobPostingId === job.id && r.status === 'accepted').length,
+    views: Math.floor(Math.random() * 100) + 20, // Mock data
+  }));
+
+  const statusDistribution = [
+    { name: 'Pending', value: requests.filter(r => r.status === 'pending').length, color: '#FFA500' },
+    { name: 'Accepted', value: requests.filter(r => r.status === 'accepted').length, color: '#22C55E' },
+    { name: 'Rejected', value: requests.filter(r => r.status === 'rejected').length, color: '#EF4444' },
+    { name: 'Sent to HR', value: requests.filter(r => r.status === 'sent_to_hr').length, color: '#3B82F6' },
+    { name: 'Interview', value: requests.filter(r => r.status === 'interview_scheduled').length, color: '#8B5CF6' },
+    { name: 'Completed', value: requests.filter(r => r.status === 'completed').length, color: '#10B981' },
+  ].filter(item => item.value > 0);
+
+  const monthlyPerformance = [
+    { month: 'Jan', responseRate: 78, avgResponseTime: 2.1 },
+    { month: 'Feb', responseRate: 82, avgResponseTime: 1.8 },
+    { month: 'Mar', responseRate: 85, avgResponseTime: 1.5 },
+    { month: 'Apr', responseRate: 88, avgResponseTime: 1.3 },
+    { month: 'May', responseRate: 86, avgResponseTime: 1.6 },
+    { month: 'Jun', responseRate: 90, avgResponseTime: 1.2 },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics Dashboard</h2>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" size="sm">
+            <Download className="h-4 w-4 mr-2" />
+            Export Data
+          </Button>
+          <Select defaultValue="6months">
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Time Period" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1month">Last Month</SelectItem>
+              <SelectItem value="3months">Last 3 Months</SelectItem>
+              <SelectItem value="6months">Last 6 Months</SelectItem>
+              <SelectItem value="1year">Last Year</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Key Metrics Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Applications</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalApplications}</p>
+                <p className="text-xs text-green-600 mt-1">+12% from last month</p>
+              </div>
+              <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg">
+                <Users className="h-5 w-5 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.responseRate}%</p>
+                <p className="text-xs text-green-600 mt-1">+5% from last month</p>
+              </div>
+              <div className="bg-green-50 dark:bg-green-900/20 p-2 rounded-lg">
+                <TrendingUp className="h-5 w-5 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Response Time</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">1.2 days</p>
+                <p className="text-xs text-green-600 mt-1">-0.3 days improved</p>
+              </div>
+              <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg">
+                <Clock className="h-5 w-5 text-purple-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Job Posts</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.activePosts}</p>
+                <p className="text-xs text-blue-600 mt-1">2 new this month</p>
+              </div>
+              <div className="bg-orange-50 dark:bg-orange-900/20 p-2 rounded-lg">
+                <Briefcase className="h-5 w-5 text-orange-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Application Trend Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5" />
+              Application Trends
+            </CardTitle>
+            <CardDescription>Monthly application activity and outcomes</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={applicationTrendData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Area 
+                  type="monotone" 
+                  dataKey="applications" 
+                  stackId="1" 
+                  stroke="#3B82F6" 
+                  fill="#3B82F6" 
+                  fillOpacity={0.6}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="accepted" 
+                  stackId="2" 
+                  stroke="#22C55E" 
+                  fill="#22C55E" 
+                  fillOpacity={0.6}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Application Status Distribution */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              Application Status Distribution
+            </CardTitle>
+            <CardDescription>Current status breakdown of all applications</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  dataKey="value"
+                  data={statusDistribution}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  outerRadius={80}
+                  fill="#8884d8"
+                >
+                  {statusDistribution.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Job Performance Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              Job Posting Performance
+            </CardTitle>
+            <CardDescription>Applications and acceptance rates by job posting</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={jobPerformanceData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="applications" fill="#3B82F6" />
+                <Bar dataKey="accepted" fill="#22C55E" />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Response Rate Trend */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Response Rate & Time Trends
+            </CardTitle>
+            <CardDescription>Monthly response rate and average response time</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={monthlyPerformance}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis yAxisId="left" />
+                <YAxis yAxisId="right" orientation="right" />
+                <Tooltip />
+                <Legend />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="responseRate" 
+                  stroke="#8B5CF6" 
+                  strokeWidth={2}
+                  dot={{ fill: '#8B5CF6' }}
+                />
+                <Line 
+                  yAxisId="right"
+                  type="monotone" 
+                  dataKey="avgResponseTime" 
+                  stroke="#F59E0B" 
+                  strokeWidth={2}
+                  dot={{ fill: '#F59E0B' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Detailed Analytics Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            Detailed Job Analytics
+          </CardTitle>
+          <CardDescription>Performance metrics for each job posting</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-2">Job Title</th>
+                  <th className="text-left py-2">Company</th>
+                  <th className="text-left py-2">Applications</th>
+                  <th className="text-left py-2">Accepted</th>
+                  <th className="text-left py-2">Success Rate</th>
+                  <th className="text-left py-2">Posted</th>
+                  <th className="text-left py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {jobs.map((job) => {
+                  const jobRequests = requests.filter(r => r.jobPostingId === job.id);
+                  const acceptedCount = jobRequests.filter(r => r.status === 'accepted').length;
+                  const successRate = jobRequests.length > 0 ? Math.round((acceptedCount / jobRequests.length) * 100) : 0;
+                  
+                  return (
+                    <tr key={job.id} className="border-b">
+                      <td className="py-2 font-medium">{job.title}</td>
+                      <td className="py-2">{job.company}</td>
+                      <td className="py-2">{jobRequests.length}</td>
+                      <td className="py-2">{acceptedCount}</td>
+                      <td className="py-2">
+                        <span className={`px-2 py-1 rounded-full text-xs ${
+                          successRate >= 80 ? 'bg-green-100 text-green-800' :
+                          successRate >= 60 ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-red-100 text-red-800'
+                        }`}>
+                          {successRate}%
+                        </span>
+                      </td>
+                      <td className="py-2">{job.createdAt ? new Date(job.createdAt.toDate()).toLocaleDateString() : 'N/A'}</td>
+                      <td className="py-2">
+                        <Badge variant={job.isActive ? "default" : "secondary"}>
+                          {job.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
