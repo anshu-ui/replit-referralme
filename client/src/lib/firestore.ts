@@ -6,6 +6,7 @@ import {
   deleteDoc, 
   getDocs, 
   getDoc, 
+  setDoc,
   query, 
   where, 
   orderBy, 
@@ -63,11 +64,13 @@ export const createUser = async (userData: Omit<FirestoreUser, "createdAt" | "up
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
-  await addDoc(collection(db, "users"), userDoc);
+  // Use uid as document ID for easier lookup
+  const userRef = doc(db, "users", userData.uid);
+  await setDoc(userRef, userDoc);
 };
 
-export const updateUser = async (userId: string, updates: Partial<FirestoreUser>) => {
-  const userRef = doc(db, "users", userId);
+export const updateUser = async (uid: string, updates: Partial<FirestoreUser>) => {
+  const userRef = doc(db, "users", uid);
   await updateDoc(userRef, {
     ...updates,
     updatedAt: serverTimestamp(),
@@ -75,15 +78,14 @@ export const updateUser = async (userId: string, updates: Partial<FirestoreUser>
 };
 
 export const getUser = async (uid: string): Promise<FirestoreUser | null> => {
-  const q = query(collection(db, "users"), where("uid", "==", uid));
-  const querySnapshot = await getDocs(q);
+  const userRef = doc(db, "users", uid);
+  const userDoc = await getDoc(userRef);
   
-  if (querySnapshot.empty) {
+  if (!userDoc.exists()) {
     return null;
   }
   
-  const userDoc = querySnapshot.docs[0];
-  return { id: userDoc.id, ...userDoc.data() } as FirestoreUser;
+  return { ...userDoc.data() } as FirestoreUser;
 };
 
 // Job posting operations

@@ -1,14 +1,43 @@
 import { useState, useEffect } from "react";
 import { User, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
+import { FirestoreUser, getUser, createUser } from "@/lib/firestore";
 
 export function useFirebaseAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [firestoreUser, setFirestoreUser] = useState<FirestoreUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      
+      if (user) {
+        // Get or create user in Firestore
+        try {
+          let userData = await getUser(user.uid);
+          
+          if (!userData) {
+            // Create new user in Firestore
+            const newUserData = {
+              uid: user.uid,
+              email: user.email || "",
+              displayName: user.displayName || "",
+              photoURL: user.photoURL || undefined,
+            };
+            await createUser(newUserData);
+            userData = await getUser(user.uid);
+          }
+          
+          setFirestoreUser(userData);
+        } catch (error) {
+          console.error("Error handling user data:", error);
+          setFirestoreUser(null);
+        }
+      } else {
+        setFirestoreUser(null);
+      }
+      
       setIsLoading(false);
     });
 
@@ -34,9 +63,10 @@ export function useFirebaseAuth() {
   };
 
   return {
-    user,
+    user: firestoreUser,
+    firebaseUser,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: !!firebaseUser,
     signInWithGoogle,
     logout,
   };
