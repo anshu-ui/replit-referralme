@@ -1,196 +1,159 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test route
   app.get('/api/test', (req: Request, res: Response) => {
-    res.json({ message: "API is working!" });
+    res.json({ message: 'Server is running!' });
   });
 
-  // Firebase auth routes
+  // Simple auth sync - for Firebase frontend
   app.post('/api/auth/sync', async (req: Request, res: Response) => {
     try {
-      const { uid, email, firstName, lastName, profileImageUrl } = req.body;
-      const user = await storage.upsertUser({
-        id: uid,
-        email,
-        firstName,
-        lastName,
-        profileImageUrl,
-      });
-      res.json(user);
+      // In a Firebase-only setup, we don't need server-side auth
+      // The frontend handles everything through Firebase
+      res.json({ success: true, message: 'Using Firebase authentication' });
     } catch (error) {
-      console.error("Error syncing user:", error);
-      res.status(500).json({ message: "Failed to sync user" });
+      console.error('Auth sync error:', error);
+      res.status(500).json({ message: 'Auth sync failed' });
     }
   });
 
+  // Simple user route - for Firebase frontend
   app.get('/api/auth/user', async (req: Request, res: Response) => {
     try {
-      // For testing, return mock user
-      res.json({
-        id: "test-user",
-        email: "test@example.com",
-        firstName: "Test",
-        lastName: "User",
-        role: "referrer"
-      });
+      // In a Firebase-only setup, user data comes from Firebase
+      res.json({ message: 'User data managed by Firebase' });
     } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      console.error('User fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch user' });
     }
   });
 
-  // User role update
+  // Simple role update - for Firebase frontend
   app.post('/api/user/role', async (req: Request, res: Response) => {
     try {
       const { role } = req.body;
-      
-      if (!role || !['seeker', 'referrer'].includes(role)) {
-        return res.status(400).json({ message: "Invalid role" });
-      }
-
-      // For testing, return mock response
-      res.json({
-        id: "test-user",
-        email: "test@example.com",
-        firstName: "Test",
-        lastName: "User",
-        role: role
-      });
+      // In Firebase-only setup, role is stored in Firestore
+      res.json({ success: true, role });
     } catch (error) {
-      console.error("Error updating user role:", error);
-      res.status(500).json({ message: "Failed to update user role" });
+      console.error('Role update error:', error);
+      res.status(500).json({ message: 'Failed to update role' });
     }
   });
 
-  // Job posting routes
+  // Job postings routes - simplified for Firebase
   app.post('/api/job-postings', async (req: Request, res: Response) => {
     try {
-      const jobPosting = await storage.createJobPosting({
-        ...req.body,
-        referrerId: "test-user"
-      });
-      res.json(jobPosting);
+      const jobData = req.body;
+      // Firebase handles this through Firestore
+      res.json({ success: true, message: 'Job posting handled by Firebase' });
     } catch (error) {
-      console.error("Error creating job posting:", error);
-      res.status(500).json({ message: "Failed to create job posting" });
+      console.error('Job posting error:', error);
+      res.status(500).json({ message: 'Failed to create job posting' });
     }
   });
 
   app.get('/api/job-postings', async (req: Request, res: Response) => {
     try {
-      const { search, company, location } = req.query;
-      const filters = {
-        search: search as string,
-        company: company as string,
-        location: location as string,
-      };
-
-      const jobPostings = await storage.getJobPostings(filters);
-      res.json(jobPostings);
+      // Firebase handles this through Firestore
+      res.json({ message: 'Job postings managed by Firebase' });
     } catch (error) {
-      console.error("Error fetching job postings:", error);
-      res.status(500).json({ message: "Failed to fetch job postings" });
+      console.error('Job postings fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch job postings' });
     }
   });
 
   app.get('/api/job-postings/my', async (req: Request, res: Response) => {
     try {
-      const jobPostings = await storage.getJobPostingsByReferrer("test-user");
-      res.json(jobPostings);
+      // Firebase handles this through Firestore
+      res.json({ message: 'User job postings managed by Firebase' });
     } catch (error) {
-      console.error("Error fetching user job postings:", error);
-      res.status(500).json({ message: "Failed to fetch job postings" });
+      console.error('User job postings fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch user job postings' });
     }
   });
 
   app.put('/api/job-postings/:id', async (req: Request, res: Response) => {
     try {
-      const jobId = parseInt(req.params.id);
+      const { id } = req.params;
       const updates = req.body;
-
-      const jobPosting = await storage.updateJobPosting(jobId, updates);
-      res.json(jobPosting);
+      // Firebase handles this through Firestore
+      res.json({ success: true, message: 'Job posting update handled by Firebase' });
     } catch (error) {
-      console.error("Error updating job posting:", error);
-      res.status(500).json({ message: "Failed to update job posting" });
+      console.error('Job posting update error:', error);
+      res.status(500).json({ message: 'Failed to update job posting' });
     }
   });
 
   app.delete('/api/job-postings/:id', async (req: Request, res: Response) => {
     try {
-      const jobId = parseInt(req.params.id);
-      await storage.deleteJobPosting(jobId);
-      res.json({ message: "Job posting deleted successfully" });
+      const { id } = req.params;
+      // Firebase handles this through Firestore
+      res.json({ success: true, message: 'Job posting deletion handled by Firebase' });
     } catch (error) {
-      console.error("Error deleting job posting:", error);
-      res.status(500).json({ message: "Failed to delete job posting" });
+      console.error('Job posting deletion error:', error);
+      res.status(500).json({ message: 'Failed to delete job posting' });
     }
   });
 
-  // Referral request routes
+  // Referral request routes - simplified for Firebase
   app.post('/api/referral-requests', async (req: Request, res: Response) => {
     try {
-      const referralRequest = await storage.createReferralRequest({
-        ...req.body,
-        seekerId: "test-user"
-      });
-      res.json(referralRequest);
+      const requestData = req.body;
+      // Firebase handles this through Firestore
+      res.json({ success: true, message: 'Referral request handled by Firebase' });
     } catch (error) {
-      console.error("Error creating referral request:", error);
-      res.status(500).json({ message: "Failed to create referral request" });
+      console.error('Referral request error:', error);
+      res.status(500).json({ message: 'Failed to create referral request' });
     }
   });
 
   app.get('/api/referral-requests/my', async (req: Request, res: Response) => {
     try {
-      // Return both seeker and referrer requests for testing
-      const seekerRequests = await storage.getReferralRequestsBySeeker("test-user");
-      const referrerRequests = await storage.getReferralRequestsByReferrer("test-user");
-      res.json([...seekerRequests, ...referrerRequests]);
+      // Firebase handles this through Firestore
+      res.json({ message: 'User referral requests managed by Firebase' });
     } catch (error) {
-      console.error("Error fetching referral requests:", error);
-      res.status(500).json({ message: "Failed to fetch referral requests" });
+      console.error('User referral requests fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch user referral requests' });
     }
   });
 
   app.get('/api/referral-requests/received', async (req: Request, res: Response) => {
     try {
-      const requests = await storage.getReferralRequestsByReferrer("test-user");
-      res.json(requests);
+      // Firebase handles this through Firestore
+      res.json({ message: 'Received referral requests managed by Firebase' });
     } catch (error) {
-      console.error("Error fetching received referral requests:", error);
-      res.status(500).json({ message: "Failed to fetch referral requests" });
+      console.error('Received referral requests fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch received referral requests' });
     }
   });
 
   app.patch('/api/referral-requests/:id/status', async (req: Request, res: Response) => {
     try {
-      const requestId = parseInt(req.params.id);
+      const { id } = req.params;
       const { status } = req.body;
-
-      if (!['pending', 'accepted', 'rejected', 'completed'].includes(status)) {
-        return res.status(400).json({ message: "Invalid status" });
-      }
-
-      const updatedRequest = await storage.updateReferralRequestStatus(requestId, status);
-      res.json(updatedRequest);
+      // Firebase handles this through Firestore
+      res.json({ success: true, message: 'Referral request status update handled by Firebase' });
     } catch (error) {
-      console.error("Error updating referral request status:", error);
-      res.status(500).json({ message: "Failed to update referral request status" });
+      console.error('Referral request status update error:', error);
+      res.status(500).json({ message: 'Failed to update referral request status' });
     }
   });
 
-  // Stats routes
+  // Stats route - simplified for Firebase
   app.get('/api/stats/referrer', async (req: Request, res: Response) => {
     try {
-      const stats = await storage.getReferrerStats("test-user");
-      res.json(stats);
+      // Firebase handles this through Firestore
+      res.json({ 
+        activePosts: 0,
+        pendingRequests: 0,
+        successfulReferrals: 0,
+        message: 'Stats managed by Firebase'
+      });
     } catch (error) {
-      console.error("Error fetching referrer stats:", error);
-      res.status(500).json({ message: "Failed to fetch stats" });
+      console.error('Stats fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch stats' });
     }
   });
 
