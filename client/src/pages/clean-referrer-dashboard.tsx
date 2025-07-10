@@ -1,23 +1,19 @@
 import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
-import { createJobPosting, updateReferralRequestStatus } from "@/lib/firestore";
-import { Link } from "wouter";
+import { updateReferralRequestStatus } from "@/lib/firestore";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+
 import { 
   Plus, Building, MapPin, DollarSign, Users, TrendingUp, 
   Clock, CheckCircle, XCircle, AlertCircle, Bell, Settings,
@@ -27,24 +23,13 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 
-// Form schema for creating job postings
-const jobPostingSchema = z.object({
-  title: z.string().min(1, "Job title is required"),
-  company: z.string().min(1, "Company name is required"),
-  location: z.string().min(1, "Location is required"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  requirements: z.string().min(10, "Requirements must be at least 10 characters"),
-  salary: z.string().optional(),
-});
 
-type JobPostingFormData = z.infer<typeof jobPostingSchema>;
 
 export default function CleanReferrerDashboard() {
   const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
-  const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
-  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
 
   // Real-time data from Firestore
@@ -63,46 +48,9 @@ export default function CleanReferrerDashboard() {
     totalRequests: requests?.length || 0
   };
 
-  const form = useForm<JobPostingFormData>({
-    resolver: zodResolver(jobPostingSchema),
-    defaultValues: {
-      title: "",
-      company: "",
-      location: "",
-      description: "",
-      requirements: "",
-      salary: "",
-    },
-  });
 
-  const handleCreateJob = async (data: JobPostingFormData) => {
-    if (!user) return;
 
-    try {
-      await createJobPosting({
-        ...data,
-        referrerId: user.uid,
-        referrerName: user.displayName || "Anonymous",
-        referrerEmail: user.email || "",
-        isActive: true,
-      });
 
-      toast({
-        title: "Job Posted Successfully",
-        description: "Your job posting is now live and visible to job seekers.",
-      });
-
-      setIsCreateJobOpen(false);
-      form.reset();
-    } catch (error) {
-      console.error("Error creating job posting:", error);
-      toast({
-        title: "Error",
-        description: "Failed to create job posting. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleRequestStatusUpdate = async (requestId: string, status: "accepted" | "rejected") => {
     try {
@@ -248,7 +196,7 @@ export default function CleanReferrerDashboard() {
                 <CardDescription>Manage your referral activity</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-4">
-                <Button onClick={() => setIsCreateJobOpen(true)}>
+                <Button onClick={() => navigate("/post-job")}>
                   <Plus className="mr-2 h-4 w-4" />
                   Post New Job
                 </Button>
@@ -274,7 +222,7 @@ export default function CleanReferrerDashboard() {
                   <p className="text-gray-500 text-center mb-6">
                     Start by creating your first job posting to help connect talented professionals with opportunities.
                   </p>
-                  <Button onClick={() => setIsCreateJobOpen(true)}>
+                  <Button onClick={() => navigate("/post-job")}>
                     <Plus className="mr-2 h-4 w-4" />
                     Create Your First Job Post
                   </Button>
@@ -310,7 +258,7 @@ export default function CleanReferrerDashboard() {
                   <CardTitle>My Job Postings</CardTitle>
                   <CardDescription>Manage your job opportunities</CardDescription>
                 </div>
-                <Button onClick={() => setIsCreateJobOpen(true)}>
+                <Button onClick={() => navigate("/post-job")}>
                   <Plus className="mr-2 h-4 w-4" />
                   New Job Post
                 </Button>
@@ -553,195 +501,7 @@ export default function CleanReferrerDashboard() {
         </Tabs>
       </div>
 
-      {/* Create Job Full Screen Form */}
-      {isCreateJobOpen && (
-        <div className="fixed inset-0 z-50 w-screen h-screen bg-gradient-to-br from-blue-50 to-white overflow-y-auto">
-          {/* Header Section */}
-          <div className="sticky top-0 bg-white/90 backdrop-blur-sm border-b border-gray-200 p-8 z-10">
-            <div className="flex items-center justify-between max-w-7xl mx-auto">
-              <div>
-                <h1 className="text-4xl font-bold text-gray-900 mb-3">Post a New Job Opportunity</h1>
-                <p className="text-xl text-gray-600">
-                  Create an engaging job posting to attract top talent and connect with potential candidates
-                </p>
-              </div>
-              <Button 
-                variant="ghost" 
-                size="lg"
-                onClick={() => setIsCreateJobOpen(false)}
-                className="text-gray-500 hover:text-gray-700 h-12 w-12"
-              >
-                <XCircle className="h-8 w-8" />
-              </Button>
-            </div>
-          </div>
-          
-          {/* Form Section */}
-          <div className="p-16">
-            <form onSubmit={form.handleSubmit(handleCreateJob)} className="w-full space-y-16">
-              {/* Basic Information Card */}
-              <Card className="shadow-lg border-0 bg-white/70 backdrop-blur-sm">
-                <CardHeader className="p-8">
-                  <CardTitle className="text-3xl flex items-center gap-3">
-                    <Briefcase className="h-8 w-8 text-blue-600" />
-                    Basic Information
-                  </CardTitle>
-                  <CardDescription className="text-xl">Essential details about the position</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-12 p-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                    <div className="space-y-6">
-                      <Label htmlFor="title" className="text-3xl font-semibold text-gray-800">Job Title *</Label>
-                      <Input
-                        id="title"
-                        {...form.register("title")}
-                        placeholder="e.g., Senior Software Engineer"
-                        className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
-                      />
-                      {form.formState.errors.title && (
-                        <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
-                          <AlertCircle className="h-6 w-6" />
-                          {form.formState.errors.title.message}
-                        </p>
-                      )}
-                    </div>
 
-                    <div className="space-y-6">
-                      <Label htmlFor="company" className="text-3xl font-semibold text-gray-800">Company *</Label>
-                      <Input
-                        id="company"
-                        {...form.register("company")}
-                        placeholder="e.g., TechCorp Inc"
-                        className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
-                      />
-                      {form.formState.errors.company && (
-                        <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                          <AlertCircle className="h-8 w-8" />
-                          {form.formState.errors.company.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                    <div className="space-y-6">
-                      <Label htmlFor="location" className="text-3xl font-semibold text-gray-800 flex items-center gap-3">
-                        <MapPin className="h-8 w-8" />
-                        Location *
-                      </Label>
-                      <Input
-                        id="location"
-                        {...form.register("location")}
-                        placeholder="e.g., San Francisco, CA (Remote)"
-                        className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
-                      />
-                      {form.formState.errors.location && (
-                        <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                          <AlertCircle className="h-8 w-8" />
-                          {form.formState.errors.location.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-6">
-                      <Label htmlFor="salary" className="text-3xl font-semibold text-gray-800 flex items-center gap-3">
-                        <DollarSign className="h-8 w-8" />
-                        Salary Range
-                      </Label>
-                      <Input
-                        id="salary"
-                        {...form.register("salary")}
-                        placeholder="e.g., $120k - $160k"
-                        className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Job Description Card */}
-              <Card className="shadow-lg border-0 bg-white/70 backdrop-blur-sm">
-                <CardHeader className="p-8">
-                  <CardTitle className="text-3xl flex items-center gap-3">
-                    <FileText className="h-8 w-8 text-green-600" />
-                    Job Description
-                  </CardTitle>
-                  <CardDescription className="text-xl">Describe the role and what makes it exciting</CardDescription>
-                </CardHeader>
-                <CardContent className="p-8">
-                  <div className="space-y-8">
-                    <Label htmlFor="description" className="text-3xl font-semibold text-gray-800">
-                      Detailed Description *
-                    </Label>
-                    <Textarea
-                      id="description"
-                      {...form.register("description")}
-                      placeholder="• What will the candidate be working on?&#10;• What technologies and tools will they use?&#10;• What impact will they have on the company?&#10;• What makes this role exciting and unique?&#10;• Team structure and collaboration style&#10;• Growth opportunities and career progression"
-                      className="min-h-[500px] text-2xl border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-8 py-6"
-                    />
-                    {form.formState.errors.description && (
-                      <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                        <AlertCircle className="h-8 w-8" />
-                        {form.formState.errors.description.message}
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Requirements Card */}
-              <Card className="shadow-lg border-0 bg-white/70 backdrop-blur-sm">
-                <CardHeader className="p-8">
-                  <CardTitle className="text-3xl flex items-center gap-3">
-                    <Target className="h-8 w-8 text-purple-600" />
-                    Requirements & Qualifications
-                  </CardTitle>
-                  <CardDescription className="text-xl">What skills and experience are needed for success</CardDescription>
-                </CardHeader>
-                <CardContent className="p-8">
-                  <div className="space-y-8">
-                    <Label htmlFor="requirements" className="text-3xl font-semibold text-gray-800">
-                      Required Skills & Experience *
-                    </Label>
-                    <Textarea
-                      id="requirements"
-                      {...form.register("requirements")}
-                      placeholder="• Required programming languages and frameworks&#10;• Years of experience needed&#10;• Educational background or certifications&#10;• Technical skills and competencies&#10;• Soft skills and personality traits&#10;• Any specific industry experience&#10;• Nice-to-have bonus skills"
-                      className="min-h-[500px] text-2xl border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-8 py-6"
-                    />
-                    {form.formState.errors.requirements && (
-                      <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                        <AlertCircle className="h-8 w-8" />
-                        {form.formState.errors.requirements.message}
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row justify-end gap-6 pt-12 border-t border-gray-200">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => setIsCreateJobOpen(false)}
-                  className="h-20 px-12 text-2xl border-2 border-gray-300 hover:border-gray-400 transition-all duration-200"
-                >
-                  <XCircle className="mr-3 h-7 w-7" />
-                  Cancel
-                </Button>
-                <Button 
-                  type="submit"
-                  className="h-20 px-12 text-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg"
-                >
-                  <Send className="mr-3 h-7 w-7" />
-                  Post Job Opportunity
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
