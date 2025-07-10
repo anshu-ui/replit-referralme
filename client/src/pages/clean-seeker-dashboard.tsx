@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { createReferralRequest } from "@/lib/firestore";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

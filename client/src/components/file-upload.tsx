@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Upload, File, X, Check, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getAuth } from "firebase/auth";
 
 interface FileUploadProps {
   onFileUploaded: (fileUrl: string, fileName: string) => void;
@@ -90,8 +91,23 @@ export default function FileUpload({
         });
       }, 200);
 
+      // Get Firebase ID token for authentication
+      const auth = getAuth();
+      const user = auth.currentUser;
+      let headers: HeadersInit = {};
+      
+      if (user) {
+        try {
+          const token = await user.getIdToken();
+          headers['Authorization'] = `Bearer ${token}`;
+        } catch (error) {
+          console.warn('Failed to get auth token:', error);
+        }
+      }
+
       const response = await fetch('/api/upload', {
         method: 'POST',
+        headers,
         body: formData,
       });
 
