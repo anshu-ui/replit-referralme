@@ -553,32 +553,32 @@ export default function CleanReferrerDashboard() {
         </Tabs>
       </div>
 
-      {/* Create Job Dialog - Full Screen Interactive Form */}
-      <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="!fixed !left-0 !top-0 !transform-none !translate-x-0 !translate-y-0 !max-w-none !w-screen !h-screen !overflow-y-auto !p-0 !m-0 !border-0 !rounded-none bg-gradient-to-br from-blue-50 to-white z-50">
+      {/* Create Job Full Screen Form */}
+      {isCreateJobOpen && (
+        <div className="fixed inset-0 z-50 w-screen h-screen bg-gradient-to-br from-blue-50 to-white overflow-y-auto">
           {/* Header Section */}
-          <div className="sticky top-0 bg-white/90 backdrop-blur-sm border-b border-gray-200 p-6 z-10">
-            <div className="flex items-center justify-between">
+          <div className="sticky top-0 bg-white/90 backdrop-blur-sm border-b border-gray-200 p-8 z-10">
+            <div className="flex items-center justify-between max-w-7xl mx-auto">
               <div>
-                <DialogTitle className="text-3xl font-bold text-gray-900 mb-2">Post a New Job Opportunity</DialogTitle>
-                <DialogDescription className="text-lg text-gray-600">
+                <h1 className="text-4xl font-bold text-gray-900 mb-3">Post a New Job Opportunity</h1>
+                <p className="text-xl text-gray-600">
                   Create an engaging job posting to attract top talent and connect with potential candidates
-                </DialogDescription>
+                </p>
               </div>
               <Button 
                 variant="ghost" 
-                size="sm"
+                size="lg"
                 onClick={() => setIsCreateJobOpen(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 h-12 w-12"
               >
-                <XCircle className="h-6 w-6" />
+                <XCircle className="h-8 w-8" />
               </Button>
             </div>
           </div>
           
           {/* Form Section */}
           <div className="p-12">
-            <form onSubmit={form.handleSubmit(handleCreateJob)} className="max-w-full mx-auto space-y-12">
+            <form onSubmit={form.handleSubmit(handleCreateJob)} className="max-w-7xl mx-auto space-y-12">
               {/* Basic Information Card */}
               <Card className="shadow-lg border-0 bg-white/70 backdrop-blur-sm">
                 <CardHeader>
@@ -742,8 +742,8 @@ export default function CleanReferrerDashboard() {
               </div>
             </form>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
     </div>
   );
 }
