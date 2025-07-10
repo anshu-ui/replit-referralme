@@ -555,7 +555,7 @@ export default function CleanReferrerDashboard() {
 
       {/* Create Job Dialog - Full Screen Interactive Form */}
       <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-        <DialogContent className="max-w-[95vw] w-full max-h-[95vh] h-full overflow-y-auto p-0 border-0 bg-gradient-to-br from-blue-50 to-white">
+        <DialogContent className="max-w-[100vw] w-[100vw] max-h-[100vh] h-[100vh] overflow-y-auto p-0 m-0 border-0 rounded-none bg-gradient-to-br from-blue-50 to-white">
           {/* Header Section */}
           <div className="sticky top-0 bg-white/90 backdrop-blur-sm border-b border-gray-200 p-6 z-10">
             <div className="flex items-center justify-between">
@@ -577,8 +577,8 @@ export default function CleanReferrerDashboard() {
           </div>
           
           {/* Form Section */}
-          <div className="p-8">
-            <form onSubmit={form.handleSubmit(handleCreateJob)} className="max-w-6xl mx-auto space-y-8">
+          <div className="p-12">
+            <form onSubmit={form.handleSubmit(handleCreateJob)} className="max-w-full mx-auto space-y-12">
               {/* Basic Information Card */}
               <Card className="shadow-lg border-0 bg-white/70 backdrop-blur-sm">
                 <CardHeader>
@@ -677,7 +677,7 @@ export default function CleanReferrerDashboard() {
                       id="description"
                       {...form.register("description")}
                       placeholder="• What will the candidate be working on?&#10;• What technologies and tools will they use?&#10;• What impact will they have on the company?&#10;• What makes this role exciting and unique?&#10;• Team structure and collaboration style&#10;• Growth opportunities and career progression"
-                      className="min-h-[200px] text-lg border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
+                      className="min-h-[300px] text-xl border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
                     />
                     {form.formState.errors.description && (
                       <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
@@ -707,7 +707,7 @@ export default function CleanReferrerDashboard() {
                       id="requirements"
                       {...form.register("requirements")}
                       placeholder="• Required programming languages and frameworks&#10;• Years of experience needed&#10;• Educational background or certifications&#10;• Technical skills and competencies&#10;• Soft skills and personality traits&#10;• Any specific industry experience&#10;• Nice-to-have bonus skills"
-                      className="min-h-[200px] text-lg border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
+                      className="min-h-[300px] text-xl border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
                     />
                     {form.formState.errors.requirements && (
                       <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
