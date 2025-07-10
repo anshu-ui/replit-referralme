@@ -19,6 +19,7 @@ import ProfileEditForm from "@/pages/profile-edit-form";
 import ProfileEdit from "@/pages/profile-edit";
 import CreateJobPosting from "@/pages/create-job-posting";
 import JobDetails from "@/pages/job-details";
+import InterviewTrackerDemo from "@/pages/interview-tracker-demo";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -54,6 +55,7 @@ function Router() {
       <Switch>
         <Route path="/" component={NewLanding} />
         <Route path="/demo" component={Demo} />
+        <Route path="/interview-tracker-demo" component={InterviewTrackerDemo} />
         <Route component={NewLanding} />
       </Switch>
     );
