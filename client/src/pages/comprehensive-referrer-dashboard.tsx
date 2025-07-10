@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
@@ -34,15 +35,22 @@ export default function ComprehensiveReferrerDashboard() {
   const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
   const [isMyJobsOpen, setIsMyJobsOpen] = useState(false);
 
-  // Mock data for comprehensive dashboard
-  const mockStats = {
-    activePosts: 12,
-    totalApplications: 47,
-    pendingRequests: 8,
-    acceptedRequests: 15,
-    successfulReferrals: 24,
-    responseRate: 85,
-    averageTime: "2.3 days"
+  // Real data from Firebase
+  const { data: allJobPostings, isLoading: jobsLoading } = useJobPostings();
+  const { data: requests, isLoading: requestsLoading } = useReferralRequests("referrer");
+
+  // Filter job postings to only show those created by this user
+  const myJobPostings = allJobPostings?.filter(job => job.referrerId === user?.uid) || [];
+
+  // Calculate real stats from Firebase data
+  const realStats = {
+    activePosts: myJobPostings.filter(job => job.isActive).length,
+    totalApplications: requests?.length || 0,
+    pendingRequests: requests?.filter(req => req.status === "pending").length || 0,
+    acceptedRequests: requests?.filter(req => req.status === "accepted").length || 0,
+    successfulReferrals: requests?.filter(req => req.status === "completed").length || 0,
+    responseRate: requests?.length ? Math.round((requests.filter(req => req.status !== "pending").length / requests.length) * 100) : 0,
+    averageTime: "2.3 days" // This would need more complex calculation
   };
 
   const mockJobPostings = [
@@ -248,9 +256,9 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            <OverviewSection stats={mockStats} />
+            <OverviewSection stats={realStats} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <RecentActivity />
+              <RecentActivity jobs={myJobPostings} requests={requests} />
               <QuickActions 
                 onCreateJob={() => setIsJobPostingOpen(true)}
               />
@@ -259,13 +267,13 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* My Jobs Tab */}
           <TabsContent value="jobs" className="space-y-6">
-            <MyJobsSection jobPostings={mockJobPostings} onCreateJob={() => setIsJobPostingOpen(true)} />
+            <MyJobsSection jobPostings={myJobPostings} onCreateJob={() => setIsJobPostingOpen(true)} />
           </TabsContent>
 
           {/* Requests Tab */}
           <TabsContent value="requests" className="space-y-6">
             <RequestsSection 
-              requests={mockReferralRequests}
+              requests={requests || []}
               onStatusUpdate={handleStatusUpdate}
               onViewRequest={setSelectedRequest}
             />
@@ -283,7 +291,7 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <AnalyticsSection stats={mockStats} />
+            <AnalyticsSection stats={realStats} />
             <div className="bg-white dark:bg-gray-800 rounded-lg border p-6">
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
@@ -412,13 +420,33 @@ function StatCard({ title, value, icon, color, bgColor }: any) {
   );
 }
 
-function RecentActivity() {
-  const activities = [
-    { action: "New application", detail: "Sarah Johnson applied for Frontend Developer", time: "2 hours ago", type: "application" },
-    { action: "Request accepted", detail: "Michael Chen's application was approved", time: "5 hours ago", type: "approval" },
-    { action: "Job posted", detail: "Senior Backend Engineer position created", time: "1 day ago", type: "posting" },
-    { action: "Mentorship scheduled", detail: "Session with David Kumar confirmed", time: "2 days ago", type: "mentorship" }
-  ];
+function RecentActivity({ jobs, requests }: { jobs?: any[], requests?: any[] }) {
+  // Combine jobs and requests into activities
+  const activities = [];
+  
+  // Add job postings
+  if (jobs && jobs.length > 0) {
+    jobs.slice(0, 2).forEach(job => {
+      activities.push({
+        action: "Job posted",
+        detail: `${job.title} at ${job.company}`,
+        time: job.createdAt ? new Date(job.createdAt.toDate()).toLocaleDateString() : "Recently",
+        type: "posting"
+      });
+    });
+  }
+  
+  // Add referral requests
+  if (requests && requests.length > 0) {
+    requests.slice(0, 2).forEach(request => {
+      activities.push({
+        action: "New application",
+        detail: `${request.seekerName} applied for a position`,
+        time: request.createdAt ? new Date(request.createdAt.toDate()).toLocaleDateString() : "Recently",
+        type: "application"
+      });
+    });
+  }
 
   return (
     <Card>
@@ -431,7 +459,7 @@ function RecentActivity() {
       <CardContent>
         <ScrollArea className="h-64">
           <div className="space-y-3">
-            {activities.map((activity, index) => (
+            {activities.length > 0 ? activities.map((activity, index) => (
               <div key={index} className="flex items-start gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                 <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                 <div className="flex-1">
@@ -440,7 +468,14 @@ function RecentActivity() {
                   <p className="text-xs text-gray-400 dark:text-gray-500">{activity.time}</p>
                 </div>
               </div>
-            ))}
+            )) : (
+              <div className="text-center py-8">
+                <p className="text-gray-500 dark:text-gray-400">No recent activity</p>
+                <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
+                  Start by posting your first job!
+                </p>
+              </div>
+            )}
           </div>
         </ScrollArea>
       </CardContent>
@@ -777,13 +812,24 @@ function AnalyticsSection({ stats }: any) {
 
 function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCreateJob: () => void }) {
   const [, setLocation] = useLocation();
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
-  const handleJobClick = (jobId: number) => {
-    setLocation(`/job/${jobId}`);
+  const handleEditJob = (job: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedJob(job);
+    setIsEditModalOpen(true);
+  };
+
+  const handleViewJob = (job: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedJob(job);
+    setIsViewModalOpen(true);
   };
 
   const handleCreateJob = () => {
-    setLocation('/create-job');
+    setLocation('/job-posting-form');
   };
 
   return (
@@ -800,8 +846,8 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {jobPostings.map((job) => (
-          <Card key={job.id} className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handleJobClick(job.id)}>
+        {jobPostings && jobPostings.length > 0 ? jobPostings.map((job) => (
+          <Card key={job.id} className="cursor-pointer hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div className="flex-1">
@@ -811,8 +857,8 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
                     {job.company}
                   </CardDescription>
                 </div>
-                <Badge variant={job.urgency === 'high' ? 'destructive' : job.urgency === 'medium' ? 'default' : 'secondary'}>
-                  {job.urgency}
+                <Badge variant={job.isActive ? "default" : "secondary"}>
+                  {job.isActive ? "Active" : "Inactive"}
                 </Badge>
               </div>
             </CardHeader>
@@ -822,27 +868,58 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
                   <MapPin className="h-4 w-4" />
                   {job.location}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <DollarSign className="h-4 w-4" />
-                  {job.salary}
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Users className="h-4 w-4" />
-                  {job.applicants} applicants
-                </div>
+                {job.salary && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <DollarSign className="h-4 w-4" />
+                    {job.salary}
+                  </div>
+                )}
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
-                  Posted {job.postedDate}
+                  Posted {job.createdAt ? new Date(job.createdAt.toDate()).toLocaleDateString() : "Recently"}
                 </div>
               </div>
               
               <div className="flex items-center justify-between mt-4">
-                <span className="text-sm text-muted-foreground">Click to view details</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={(e) => handleViewJob(job, e)}
+                  >
+                    <Eye className="h-4 w-4 mr-1" />
+                    View
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={(e) => handleEditJob(job, e)}
+                  >
+                    <Edit className="h-4 w-4 mr-1" />
+                    Edit
+                  </Button>
+                </div>
+                <Badge variant={job.isActive ? "default" : "secondary"}>
+                  {job.isActive ? "Active" : "Inactive"}
+                </Badge>
               </div>
             </CardContent>
           </Card>
-        ))}
+        )) : (
+          <div className="col-span-full text-center py-12">
+            <Briefcase className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              No jobs posted yet
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 mb-4">
+              Start by posting your first job to attract talented candidates
+            </p>
+            <Button onClick={onCreateJob}>
+              <Plus className="h-4 w-4 mr-2" />
+              Post Your First Job
+            </Button>
+          </div>
+        )}
       </div>
 
       {jobPostings.length === 0 && (
@@ -858,6 +935,96 @@ function MyJobsSection({ jobPostings, onCreateJob }: { jobPostings: any[], onCre
           </CardContent>
         </Card>
       )}
+
+      {/* View Job Modal */}
+      <Dialog open={isViewModalOpen} onOpenChange={setIsViewModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Job Details</DialogTitle>
+            <DialogDescription>
+              View complete job posting information
+            </DialogDescription>
+          </DialogHeader>
+          {selectedJob && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="font-semibold">Job Title</Label>
+                  <p>{selectedJob.title}</p>
+                </div>
+                <div>
+                  <Label className="font-semibold">Company</Label>
+                  <p>{selectedJob.company}</p>
+                </div>
+                <div>
+                  <Label className="font-semibold">Location</Label>
+                  <p>{selectedJob.location}</p>
+                </div>
+                <div>
+                  <Label className="font-semibold">Salary</Label>
+                  <p>{selectedJob.salary}</p>
+                </div>
+              </div>
+              <div>
+                <Label className="font-semibold">Description</Label>
+                <p className="text-gray-700 mt-1">{selectedJob.description}</p>
+              </div>
+              <div>
+                <Label className="font-semibold">Requirements</Label>
+                <p className="text-gray-700 mt-1">{selectedJob.requirements}</p>
+              </div>
+              {selectedJob.skills && selectedJob.skills.length > 0 && (
+                <div>
+                  <Label className="font-semibold">Skills</Label>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {selectedJob.skills.map((skill: string, index: number) => (
+                      <Badge key={index} variant="secondary">{skill}</Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="flex justify-between items-center pt-4 border-t">
+                <Badge variant={selectedJob.isActive ? "default" : "secondary"}>
+                  {selectedJob.isActive ? "Active" : "Inactive"}
+                </Badge>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsViewModalOpen(false)}>
+                    Close
+                  </Button>
+                  <Button onClick={() => {
+                    setIsViewModalOpen(false);
+                    setIsEditModalOpen(true);
+                  }}>
+                    Edit Job
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Job Modal */}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Job Posting</DialogTitle>
+            <DialogDescription>
+              Update your job posting details
+            </DialogDescription>
+          </DialogHeader>
+          {selectedJob && (
+            <EditJobForm 
+              job={selectedJob} 
+              onClose={() => setIsEditModalOpen(false)}
+              onSave={() => {
+                setIsEditModalOpen(false);
+                // Refresh job data here
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -1127,6 +1294,98 @@ function RequestDetailsView({ request, onStatusUpdate, onClose }: any) {
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function EditJobForm({ job, onClose, onSave }: { job: any, onClose: () => void, onSave: () => void }) {
+  const [formData, setFormData] = useState({
+    title: job.title || "",
+    company: job.company || "",
+    location: job.location || "",
+    description: job.description || "",
+    requirements: job.requirements || "",
+    salary: job.salary || "",
+    isActive: job.isActive || true
+  });
+
+  const handleSave = () => {
+    // Here you would update the job posting in Firebase
+    console.log("Saving job:", formData);
+    onSave();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="title">Job Title</Label>
+          <Input 
+            id="title"
+            value={formData.title}
+            onChange={(e) => setFormData({...formData, title: e.target.value})}
+          />
+        </div>
+        <div>
+          <Label htmlFor="company">Company</Label>
+          <Input 
+            id="company"
+            value={formData.company}
+            onChange={(e) => setFormData({...formData, company: e.target.value})}
+          />
+        </div>
+        <div>
+          <Label htmlFor="location">Location</Label>
+          <Input 
+            id="location"
+            value={formData.location}
+            onChange={(e) => setFormData({...formData, location: e.target.value})}
+          />
+        </div>
+        <div>
+          <Label htmlFor="salary">Salary</Label>
+          <Input 
+            id="salary"
+            value={formData.salary}
+            onChange={(e) => setFormData({...formData, salary: e.target.value})}
+          />
+        </div>
+      </div>
+      
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea 
+          id="description"
+          value={formData.description}
+          onChange={(e) => setFormData({...formData, description: e.target.value})}
+          rows={3}
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="requirements">Requirements</Label>
+        <Textarea 
+          id="requirements"
+          value={formData.requirements}
+          onChange={(e) => setFormData({...formData, requirements: e.target.value})}
+          rows={3}
+        />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input 
+          type="checkbox" 
+          id="isActive"
+          checked={formData.isActive}
+          onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
+        />
+        <Label htmlFor="isActive">Active posting</Label>
+      </div>
+
+      <div className="flex justify-end gap-2 pt-4 border-t">
+        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button onClick={handleSave}>Save Changes</Button>
       </div>
     </div>
   );

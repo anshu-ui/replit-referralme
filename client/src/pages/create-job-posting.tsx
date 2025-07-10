@@ -12,13 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import FileUpload from "@/components/file-upload";
+
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { createJobPosting } from "@/lib/firestore";
 import { 
   ArrowLeft, Building, MapPin, DollarSign, Clock, 
   Users, Briefcase, Target, Star, AlertCircle,
-  Save, Send, Eye, Plus, X, Upload, FileText
+  Save, Send, Eye, Plus, X
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 
@@ -48,8 +48,6 @@ export default function CreateJobPosting() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [skillTags, setSkillTags] = useState<string[]>([]);
   const [newSkill, setNewSkill] = useState("");
-  const [resumeFile, setResumeFile] = useState<string | null>(null);
-  const [resumeFileName, setResumeFileName] = useState<string>("");
 
   const {
     register,
@@ -81,14 +79,7 @@ export default function CreateJobPosting() {
     setSkillTags(skillTags.filter(s => s !== skill));
   };
 
-  const handleResumeUpload = (fileUrl: string, fileName: string) => {
-    setResumeFile(fileUrl);
-    setResumeFileName(fileName);
-    toast({
-      title: "Resume uploaded successfully",
-      description: `${fileName} has been uploaded and attached to the job posting.`
-    });
-  };
+
 
   const onSubmit = async (data: JobPostingFormData) => {
     setIsSubmitting(true);
@@ -116,9 +107,7 @@ export default function CreateJobPosting() {
         niceToHave: data.niceToHave || "",
         benefits: data.benefits || "",
         applicationDeadline: data.applicationDeadline,
-        skills: skillTags,
-        resumeFile: resumeFile || "",
-        resumeFileName: resumeFileName || ""
+        skills: skillTags
       };
 
       console.log("Creating job posting with data:", jobData);
@@ -483,55 +472,6 @@ export default function CreateJobPosting() {
               </CardContent>
             </Card>
 
-            {/* Resume/Document Upload */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5" />
-                  Resume & Documents
-                </CardTitle>
-                <CardDescription>
-                  Upload your resume or relevant documents for this job posting
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <FileUpload
-                    onFileUploaded={handleResumeUpload}
-                    acceptedTypes=".pdf,.doc,.docx"
-                    maxSizeMB={10}
-                    label="Upload Resume"
-                    description="Upload your resume or CV (PDF, DOC, DOCX - Max 10MB)"
-                    currentFile={resumeFile || undefined}
-                  />
-                  
-                  {resumeFile && (
-                    <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <FileText className="h-4 w-4 text-green-600" />
-                      <span className="text-sm text-green-700 font-medium">
-                        Resume uploaded: {resumeFileName}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setResumeFile(null);
-                          setResumeFileName("");
-                        }}
-                        className="ml-auto h-6 w-6 p-0 text-green-600 hover:text-green-800"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                  
-                  <p className="text-sm text-gray-500">
-                    Adding a resume helps job seekers understand the role better and allows for more targeted applications.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
 
             {/* Form Actions */}
             <div className="flex items-center justify-between pt-6 border-t">
