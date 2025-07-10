@@ -1,5 +1,43 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for file uploads
+const uploadDir = path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    // Allow common file types
+    const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx|txt/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Invalid file type'));
+    }
+  }
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test route
@@ -157,35 +195,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // File upload route
-  app.post('/api/upload', async (req: Request, res: Response) => {
+  // File upload route with proper multer handling
+  app.post('/api/upload', upload.single('file'), (req: Request, res: Response) => {
     try {
       console.log('Upload request received');
-      console.log('Headers:', req.headers);
-      console.log('Body type:', typeof req.body);
+      console.log('File:', req.file);
       
-      // For now, return a mock response to test the client
-      const mockResponse = {
-        url: '/api/files/test-file.jpg',
-        filename: 'test-file.jpg',
-        originalname: 'uploaded-file.jpg',
-        mimetype: 'image/jpeg',
-        size: 12345
+      if (!req.file) {
+        return res.status(400).json({ message: 'No file uploaded' });
+      }
+
+      const response = {
+        url: `/api/files/${req.file.filename}`,
+        filename: req.file.filename,
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size
       };
       
-      console.log('Sending response:', mockResponse);
-      res.json(mockResponse);
+      console.log('Sending response:', response);
+      res.json(response);
     } catch (error) {
       console.error('Upload error:', error);
       res.status(500).json({ message: 'Failed to upload file' });
     }
   });
 
-  // Serve uploaded files (mock for now)
+  // Serve uploaded files
   app.get('/api/files/:filename', (req: Request, res: Response) => {
     try {
-      console.log('File request for:', req.params.filename);
-      res.json({ message: 'File serving not implemented yet', filename: req.params.filename });
+      const filename = req.params.filename;
+      const filePath = path.join(uploadDir, filename);
+      
+      console.log('File request for:', filename);
+      console.log('File path:', filePath);
+      
+      if (fs.existsSync(filePath)) {
+        res.sendFile(filePath);
+      } else {
+        res.status(404).json({ message: 'File not found' });
+      }
     } catch (error) {
       console.error('File serving error:', error);
       res.status(500).json({ message: 'Failed to serve file' });
