@@ -45,8 +45,8 @@ export default function CleanSeekerDashboard() {
   const [atsAnalysisResult, setAtsAnalysisResult] = useState<any>(null);
 
   // Real-time data from Firestore
-  const { data: jobPostings, isLoading: jobsLoading } = useJobPostings();
-  const { data: applications, isLoading: applicationsLoading } = useReferralRequests("seeker");
+  const { jobs: jobPostings, loading: jobsLoading } = useJobPostings();
+  const { requests: applications, loading: applicationsLoading } = useReferralRequests("seeker");
 
   // Calculate real stats from actual data
   const realStats = {
