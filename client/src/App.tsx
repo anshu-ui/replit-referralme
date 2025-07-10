@@ -15,7 +15,7 @@ import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
 
 function Router() {
-  const { user, isLoading } = useFirebaseAuth();
+  const { user, isLoading, refreshUser } = useFirebaseAuth();
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -34,7 +34,8 @@ function Router() {
       try {
         // Update user role in Firestore
         await updateUser(user.uid, { role });
-        // The user state will be updated automatically through the auth hook
+        // Refresh user data to get the updated role
+        await refreshUser();
       } catch (error) {
         console.error("Error updating user role:", error);
       }

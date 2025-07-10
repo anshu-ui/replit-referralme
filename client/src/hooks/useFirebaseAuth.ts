@@ -62,6 +62,17 @@ export function useFirebaseAuth() {
     }
   };
 
+  const refreshUser = async () => {
+    if (firebaseUser) {
+      try {
+        const userData = await getUser(firebaseUser.uid);
+        setFirestoreUser(userData);
+      } catch (error) {
+        console.error("Error refreshing user data:", error);
+      }
+    }
+  };
+
   return {
     user: firestoreUser,
     firebaseUser,
@@ -69,5 +80,6 @@ export function useFirebaseAuth() {
     isAuthenticated: !!firebaseUser,
     signInWithGoogle,
     logout,
+    refreshUser,
   };
 }
