@@ -588,71 +588,71 @@ export default function CleanReferrerDashboard() {
                   </CardTitle>
                   <CardDescription>Essential details about the position</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <Label htmlFor="title" className="text-lg font-semibold text-gray-800">Job Title *</Label>
+                <CardContent className="space-y-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div className="space-y-4">
+                      <Label htmlFor="title" className="text-2xl font-semibold text-gray-800">Job Title *</Label>
                       <Input
                         id="title"
                         {...form.register("title")}
                         placeholder="e.g., Senior Software Engineer"
-                        className="h-14 text-lg border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200"
+                        className="h-20 text-2xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-6"
                       />
                       {form.formState.errors.title && (
-                        <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
-                          <AlertCircle className="h-4 w-4" />
+                        <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
+                          <AlertCircle className="h-6 w-6" />
                           {form.formState.errors.title.message}
                         </p>
                       )}
                     </div>
 
-                    <div className="space-y-3">
-                      <Label htmlFor="company" className="text-lg font-semibold text-gray-800">Company *</Label>
+                    <div className="space-y-4">
+                      <Label htmlFor="company" className="text-2xl font-semibold text-gray-800">Company *</Label>
                       <Input
                         id="company"
                         {...form.register("company")}
                         placeholder="e.g., TechCorp Inc"
-                        className="h-14 text-lg border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200"
+                        className="h-20 text-2xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-6"
                       />
                       {form.formState.errors.company && (
-                        <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
-                          <AlertCircle className="h-4 w-4" />
+                        <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
+                          <AlertCircle className="h-6 w-6" />
                           {form.formState.errors.company.message}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <Label htmlFor="location" className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div className="space-y-4">
+                      <Label htmlFor="location" className="text-2xl font-semibold text-gray-800 flex items-center gap-2">
+                        <MapPin className="h-6 w-6" />
                         Location *
                       </Label>
                       <Input
                         id="location"
                         {...form.register("location")}
                         placeholder="e.g., San Francisco, CA (Remote)"
-                        className="h-14 text-lg border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200"
+                        className="h-20 text-2xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-6"
                       />
                       {form.formState.errors.location && (
-                        <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
-                          <AlertCircle className="h-4 w-4" />
+                        <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
+                          <AlertCircle className="h-6 w-6" />
                           {form.formState.errors.location.message}
                         </p>
                       )}
                     </div>
 
-                    <div className="space-y-3">
-                      <Label htmlFor="salary" className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <DollarSign className="h-4 w-4" />
+                    <div className="space-y-4">
+                      <Label htmlFor="salary" className="text-2xl font-semibold text-gray-800 flex items-center gap-2">
+                        <DollarSign className="h-6 w-6" />
                         Salary Range
                       </Label>
                       <Input
                         id="salary"
                         {...form.register("salary")}
                         placeholder="e.g., $120k - $160k"
-                        className="h-14 text-lg border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200"
+                        className="h-20 text-2xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-6"
                       />
                     </div>
                   </div>
@@ -669,19 +669,19 @@ export default function CleanReferrerDashboard() {
                   <CardDescription>Describe the role and what makes it exciting</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    <Label htmlFor="description" className="text-lg font-semibold text-gray-800">
+                  <div className="space-y-6">
+                    <Label htmlFor="description" className="text-2xl font-semibold text-gray-800">
                       Detailed Description *
                     </Label>
                     <Textarea
                       id="description"
                       {...form.register("description")}
                       placeholder="• What will the candidate be working on?&#10;• What technologies and tools will they use?&#10;• What impact will they have on the company?&#10;• What makes this role exciting and unique?&#10;• Team structure and collaboration style&#10;• Growth opportunities and career progression"
-                      className="min-h-[300px] text-xl border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
+                      className="min-h-[400px] text-xl border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-6 py-4"
                     />
                     {form.formState.errors.description && (
-                      <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
+                      <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
+                        <AlertCircle className="h-6 w-6" />
                         {form.formState.errors.description.message}
                       </p>
                     )}
@@ -699,19 +699,19 @@ export default function CleanReferrerDashboard() {
                   <CardDescription>What skills and experience are needed for success</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    <Label htmlFor="requirements" className="text-lg font-semibold text-gray-800">
+                  <div className="space-y-6">
+                    <Label htmlFor="requirements" className="text-2xl font-semibold text-gray-800">
                       Required Skills & Experience *
                     </Label>
                     <Textarea
                       id="requirements"
                       {...form.register("requirements")}
                       placeholder="• Required programming languages and frameworks&#10;• Years of experience needed&#10;• Educational background or certifications&#10;• Technical skills and competencies&#10;• Soft skills and personality traits&#10;• Any specific industry experience&#10;• Nice-to-have bonus skills"
-                      className="min-h-[300px] text-xl border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y"
+                      className="min-h-[400px] text-xl border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-6 py-4"
                     />
                     {form.formState.errors.requirements && (
-                      <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
+                      <p className="text-red-600 text-lg mt-2 flex items-center gap-2">
+                        <AlertCircle className="h-6 w-6" />
                         {form.formState.errors.requirements.message}
                       </p>
                     )}
