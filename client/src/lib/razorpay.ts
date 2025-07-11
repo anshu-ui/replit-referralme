@@ -44,10 +44,10 @@ export const initiatePayment = async (
   onFailure: (error: any) => void
 ) => {
   // Check if API keys are configured
-  const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID || localStorage.getItem('razorpay_key_id');
+  const razorpayKeyId = localStorage.getItem('razorpay_key_id');
   
   if (!razorpayKeyId) {
-    onFailure(new Error('Razorpay API keys not configured. Please set up your Razorpay credentials in Payment Setup.'));
+    onFailure(new Error('Razorpay Key ID not configured. Please set up your Razorpay credentials first.'));
     return;
   }
 

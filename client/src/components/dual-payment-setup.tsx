@@ -74,14 +74,23 @@ export default function DualPaymentSetup({
 
   const handleRazorpaySetup = async () => {
     if (!razorpayAccountId.trim()) {
-      setValidationError("Please enter your Razorpay Account ID");
+      setValidationError("Please enter your Razorpay Key ID");
+      return;
+    }
+
+    // Validate Razorpay Key ID format
+    if (!razorpayAccountId.startsWith('rzp_')) {
+      setValidationError("Razorpay Key ID should start with 'rzp_'");
       return;
     }
 
     setIsLoading(true);
     try {
+      // Store in localStorage for immediate use
+      localStorage.setItem('razorpay_key_id', razorpayAccountId.trim());
+      
       await updateUser(user.uid, {
-        razorpayAccountId: razorpayAccountId.trim(),
+        razorpayKeyId: razorpayAccountId.trim(),
         paymentMethod: "razorpay",
         paymentSetupCompleted: true
       });
@@ -91,7 +100,7 @@ export default function DualPaymentSetup({
 
       toast({
         title: "Razorpay Setup Complete!",
-        description: "You can now receive payments through Razorpay marketplace",
+        description: "You can now receive payments through Razorpay",
       });
     } catch (error) {
       toast({
@@ -229,11 +238,11 @@ export default function DualPaymentSetup({
               </div>
 
               <div>
-                <Label htmlFor="razorpayId">Razorpay Account ID</Label>
+                <Label htmlFor="razorpayId">Razorpay Key ID</Label>
                 <Input
                   id="razorpayId"
                   type="text"
-                  placeholder="acc_xxxxxxxxxxxxxxxx"
+                  placeholder="rzp_test_xxxxxxxxxxxxxxxxxx"
                   value={razorpayAccountId}
                   onChange={(e) => {
                     setRazorpayAccountId(e.target.value);
@@ -249,18 +258,18 @@ export default function DualPaymentSetup({
                 )}
               </div>
 
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-                <h4 className="font-semibold text-orange-900 mb-2">Setup Requirements:</h4>
-                <ul className="text-sm text-orange-800 space-y-1">
-                  <li>• Valid business registration</li>
-                  <li>• Bank account details</li>
-                  <li>• PAN card and GST (if applicable)</li>
-                  <li>• Complete KYC verification</li>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="font-semibold text-blue-900 mb-2">How to get your Razorpay Key ID:</h4>
+                <ul className="text-sm text-blue-800 space-y-1">
+                  <li>• Go to Razorpay Dashboard → Settings → API Keys</li>
+                  <li>• Copy the "Key ID" (starts with rzp_test_ or rzp_live_)</li>
+                  <li>• For testing, use Test Key ID (rzp_test_)</li>
+                  <li>• For production, use Live Key ID (rzp_live_)</li>
                 </ul>
                 <Button variant="outline" size="sm" className="mt-3" asChild>
-                  <a href="https://dashboard.razorpay.com" target="_blank">
+                  <a href="https://dashboard.razorpay.com/app/keys" target="_blank">
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    Create Razorpay Account
+                    Get API Keys
                   </a>
                 </Button>
               </div>
