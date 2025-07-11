@@ -11,7 +11,7 @@ import { ArrowLeft, Upload, User, Save, Loader2 } from "lucide-react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
-// import FileUpload from "@/components/file-upload"; // Removed - using pre-filled profile image
+import FileUpload from "@/components/file-upload";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();
@@ -101,7 +101,16 @@ export default function ProfileEdit() {
     }));
   };
 
-  // Profile image from Google auth - no file upload needed
+  const handleFileUpload = (fileUrl: string, fileName: string) => {
+    setFormData(prev => ({
+      ...prev,
+      profileImageUrl: fileUrl
+    }));
+    toast({
+      title: "Success",
+      description: "Profile image uploaded successfully",
+    });
+  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -232,7 +241,16 @@ export default function ProfileEdit() {
               </Avatar>
               <div className="flex-1">
                 <Label className="text-sm font-medium">Profile Picture</Label>
-                <p className="text-sm text-gray-500 mt-1">Using your Google profile image</p>
+                <div className="mt-2">
+                  <FileUpload
+                    onFileUploaded={handleFileUpload}
+                    acceptedTypes=".jpg,.jpeg,.png,.gif"
+                    maxSizeMB={5}
+                    label="Upload Photo"
+                    description="Choose a professional photo (JPG, PNG, or GIF, max 5MB)"
+                    currentFile={formData.profileImageUrl}
+                  />
+                </div>
               </div>
             </div>
 

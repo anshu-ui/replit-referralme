@@ -115,14 +115,14 @@ The application is designed to be easily deployable on Replit with minimal confi
 
 ## Recent Changes
 
-**January 11, 2025 - Profile System Simplification:**
-✓ Removed file upload functionality from profile edit forms
-✓ Simplified profile picture management to use Google profile images only
-✓ Updated profile edit page to display Google profile image without upload option
-✓ Modified profile edit modal to remove file upload component
-✓ Enhanced user experience with automatic Google image integration
-✓ Cleaned up unused file upload handlers and functions
-→ Streamlined profile management using existing Google authentication data
+**January 11, 2025 - Profile Picture Management:**
+✓ Restored FileUpload functionality for custom profile pictures
+✓ Maintained Google profile image as default starting point
+✓ Added file upload options to both profile edit page and modal
+✓ Configured proper file type validation (JPG, PNG, GIF)
+✓ Set appropriate file size limits for profile pictures
+✓ Enhanced user choice between Google image and custom uploads
+→ Complete profile picture management system with Google default and custom upload options
 
 **January 11, 2025 - Complete Dual Payment System with Razorpay Fixes:**
 ✓ Built comprehensive dual payment system supporting both UPI and Razorpay payment methods
