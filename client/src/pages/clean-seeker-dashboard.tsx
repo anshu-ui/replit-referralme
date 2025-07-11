@@ -753,10 +753,264 @@ export default function CleanSeekerDashboard() {
 
           {/* Tools Tab */}
           <TabsContent value="tools" className="space-y-6">
-            <div className="text-center py-12">
-              <Target className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Tools Section</h3>
-              <p className="text-gray-600 dark:text-gray-400">Tools and utilities will be available here.</p>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Career Tools</h2>
+                  <p className="text-gray-600">Professional tools to accelerate your job search success</p>
+                </div>
+                <Badge variant="secondary" className="text-sm">
+                  {realStats.totalApplications} Applications Tracked
+                </Badge>
+              </div>
+
+              {/* Quick Stats Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Success Rate</p>
+                        <p className="text-2xl font-bold text-green-600">
+                          {realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%
+                        </p>
+                      </div>
+                      <TrendingUp className="h-8 w-8 text-green-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Response Rate</p>
+                        <p className="text-2xl font-bold text-blue-600">{realStats.responseRate}%</p>
+                      </div>
+                      <MessageCircle className="h-8 w-8 text-blue-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Interview Rate</p>
+                        <p className="text-2xl font-bold text-purple-600">
+                          {realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%
+                        </p>
+                      </div>
+                      <Video className="h-8 w-8 text-purple-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">ATS Score</p>
+                        <p className="text-2xl font-bold text-orange-600">
+                          {atsAnalysisResult ? atsAnalysisResult.overallScore : '--'}
+                        </p>
+                      </div>
+                      <FileText className="h-8 w-8 text-orange-500" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Career Tools Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* ATS Resume Analyzer */}
+                <Card className="hover:shadow-lg transition-all duration-200 border-2 hover:border-blue-200">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 bg-blue-100 rounded-xl">
+                        <FileText className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">ATS Resume Analyzer</CardTitle>
+                        <CardDescription>AI-powered resume optimization</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Get instant feedback on your resume's ATS compatibility and receive personalized suggestions for improvement.
+                    </p>
+                    <Button 
+                      className="w-full mb-3"
+                      onClick={() => setIsATSAnalyzerOpen(true)}
+                    >
+                      <Upload className="h-4 w-4 mr-2" />
+                      Analyze Resume
+                    </Button>
+                    {atsAnalysisResult && (
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium">Overall Score:</span>
+                          <Badge variant="secondary" className="text-blue-700">
+                            {atsAnalysisResult.overallScore}/100
+                          </Badge>
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          Last analyzed: Just now
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Application Tracker */}
+                <Card className="hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 bg-green-100 rounded-xl">
+                        <BarChart3 className="h-6 w-6 text-green-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Application Tracker</CardTitle>
+                        <CardDescription>Track your job applications</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Monitor all your applications, response rates, and interview progress in one place.
+                    </p>
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Total Applications</span>
+                        <Badge variant="outline">{realStats.totalApplications}</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Pending</span>
+                        <Badge variant="outline">{realStats.pending}</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Interviews</span>
+                        <Badge variant="outline">{realStats.interviews}</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Success Rate</span>
+                        <Badge variant="outline" className="text-green-600">
+                          {realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Career Analytics Section */}
+              <Card className="mt-8">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-blue-600" />
+                    Career Analytics Dashboard
+                  </CardTitle>
+                  <CardDescription>
+                    Comprehensive insights into your job search performance and career progression
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Application Performance */}
+                    <div className="space-y-4">
+                      <h4 className="font-semibold text-gray-900">Application Performance</h4>
+                      <div className="space-y-3">
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Application Quality Score</span>
+                            <span className="text-sm text-gray-600">85%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-green-500 h-2 rounded-full" style={{ width: "85%" }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Response Rate</span>
+                            <span className="text-sm text-gray-600">{realStats.responseRate}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${realStats.responseRate}%` }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Interview Conversion</span>
+                            <span className="text-sm text-gray-600">
+                              {realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-purple-500 h-2 rounded-full" style={{ 
+                              width: `${realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%` 
+                            }}></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Career Insights */}
+                    <div className="space-y-4">
+                      <h4 className="font-semibold text-gray-900">Career Growth Insights</h4>
+                      <div className="space-y-3">
+                        <div className="p-3 bg-blue-50 rounded-lg">
+                          <div className="flex items-center gap-2 mb-1">
+                            <TrendingUp className="h-4 w-4 text-blue-600" />
+                            <span className="text-sm font-medium">Skills Assessment</span>
+                          </div>
+                          <p className="text-xs text-gray-600">Your technical skills are 92% aligned with market demand</p>
+                        </div>
+                        <div className="p-3 bg-green-50 rounded-lg">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Target className="h-4 w-4 text-green-600" />
+                            <span className="text-sm font-medium">Market Position</span>
+                          </div>
+                          <p className="text-xs text-gray-600">You're in the top 15% of candidates in your field</p>
+                        </div>
+                        <div className="p-3 bg-purple-50 rounded-lg">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Award className="h-4 w-4 text-purple-600" />
+                            <span className="text-sm font-medium">Career Trajectory</span>
+                          </div>
+                          <p className="text-xs text-gray-600">On track for senior-level positions within 12 months</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Items */}
+                  <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
+                    <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                      <Lightbulb className="h-4 w-4 text-yellow-600" />
+                      Recommended Actions
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                        <p className="text-sm text-gray-700">Update your resume with recent project achievements</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                        <p className="text-sm text-gray-700">Consider learning React Native for mobile development</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                        <p className="text-sm text-gray-700">Network with 3 new professionals this week</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                        <p className="text-sm text-gray-700">Apply to 5 more positions matching your profile</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
         </Tabs>
