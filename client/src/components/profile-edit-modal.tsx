@@ -30,7 +30,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
     experience: user.experience || "",
     designation: user.designation || "",
     company: user.company || "",
-    location: user.location || "",
+    location: "",
     linkedin: user.linkedin || "",
     bio: user.bio || "",
     skills: user.skills || [],

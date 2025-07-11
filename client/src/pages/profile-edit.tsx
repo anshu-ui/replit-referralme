@@ -63,7 +63,7 @@ export default function ProfileEdit() {
           designation: profile.designation || "",
           company: profile.company || "",
           experience: profile.experience || "",
-          location: profile.location || "",
+          location: "",
           bio: profile.bio || "",
           skills: profile.skills || [],
           linkedinUrl: profile.linkedinUrl || "",
