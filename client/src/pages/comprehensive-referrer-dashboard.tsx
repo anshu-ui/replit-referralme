@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 import { Button } from "@/components/ui/button";
@@ -1452,31 +1452,81 @@ function MentorshipSection() {
   const { user } = useFirebaseAuth();
   const { toast } = useToast();
   const [isMentorshipEnabled, setIsMentorshipEnabled] = useState(false);
-  const [mentorshipServices, setMentorshipServices] = useState([
-    { id: '1', title: 'Career Guidance Session', description: 'One-on-one career planning and guidance', duration: 60, price: 2500 },
-    { id: '2', title: 'Resume Review & Feedback', description: 'Detailed resume analysis and improvement suggestions', duration: 45, price: 1500 },
-    { id: '3', title: 'Mock Interview Practice', description: 'Practice interviews with real-time feedback', duration: 90, price: 3500 }
-  ]);
-  const [upcomingSessions, setUpcomingSessions] = useState([
-    { id: '1', seekerName: 'Priya Sharma', sessionType: 'Career Guidance Session', date: '2025-01-12', time: '10:00 AM', status: 'confirmed' },
-    { id: '2', seekerName: 'Rahul Gupta', sessionType: 'Resume Review & Feedback', date: '2025-01-14', time: '2:00 PM', status: 'pending' }
-  ]);
+  const [mentorshipServices, setMentorshipServices] = useState([]);
+  const [upcomingSessions, setUpcomingSessions] = useState([]);
   const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
   const [newService, setNewService] = useState({ title: '', description: '', duration: 60, price: 2500 });
   const [mentorStats, setMentorStats] = useState({
-    totalSessions: 24,
-    averageRating: 4.8,
-    totalEarnings: 48000,
-    activeStudents: 12
+    totalSessions: 0,
+    averageRating: 0,
+    totalEarnings: 0,
+    activeStudents: 0
   });
+
+  // Load user's mentorship data on component mount
+  useEffect(() => {
+    const loadMentorshipData = async () => {
+      if (user?.uid) {
+        try {
+          const { getUser, getMentorshipSessions, subscribeToMentorshipSessions } = await import("@/lib/firestore");
+          const userData = await getUser(user.uid);
+          
+          if (userData) {
+            setIsMentorshipEnabled(userData.isMentorshipEnabled || false);
+            setMentorshipServices(userData.mentorshipServices || []);
+          }
+          
+          // Subscribe to mentorship sessions for real-time updates
+          const unsubscribe = subscribeToMentorshipSessions(user.uid, "mentor", (sessions) => {
+            setUpcomingSessions(sessions.filter(s => s.status === "pending" || s.status === "confirmed").map(session => ({
+              id: session.id!,
+              seekerName: session.menteeDisplayName || session.menteeEmail || "Unknown",
+              sessionType: session.serviceTitle || "General Mentorship",
+              date: session.scheduledAt?.toDate().toLocaleDateString() || "",
+              time: session.scheduledAt?.toDate().toLocaleTimeString() || "",
+              status: session.status === "confirmed" ? "confirmed" : "pending"
+            })));
+            
+            // Calculate real stats
+            const totalSessions = sessions.filter(s => s.status === "completed").length;
+            const totalEarnings = sessions
+              .filter(s => s.status === "completed")
+              .reduce((sum, s) => sum + (s.price || 0), 0);
+            const activeStudents = new Set(sessions.map(s => s.menteeId)).size;
+            
+            setMentorStats({
+              totalSessions,
+              averageRating: userData?.mentorshipRating || 0,
+              totalEarnings,
+              activeStudents
+            });
+          });
+          
+          return unsubscribe;
+        } catch (error) {
+          console.error("Error loading mentorship data:", error);
+        }
+      }
+    };
+    
+    loadMentorshipData();
+  }, [user?.uid]);
 
   const handleToggleMentorship = async () => {
     try {
-      // In a real app, this would update the user's mentorship status in Firestore
-      setIsMentorshipEnabled(!isMentorshipEnabled);
+      const newStatus = !isMentorshipEnabled;
+      const { updateMentorshipProfile } = await import("@/lib/firestore");
+      
+      await updateMentorshipProfile(user!.uid, {
+        isMentorshipEnabled: newStatus,
+        mentorshipServices: newStatus ? mentorshipServices : [],
+        mentorshipBio: newStatus ? "Experienced professional offering career guidance and mentorship." : ""
+      });
+      
+      setIsMentorshipEnabled(newStatus);
       toast({
-        title: isMentorshipEnabled ? "Mentorship Disabled" : "Mentorship Enabled",
-        description: isMentorshipEnabled ? "You won't receive new mentorship requests" : "You're now available for mentorship sessions"
+        title: newStatus ? "Mentorship Enabled" : "Mentorship Disabled",
+        description: newStatus ? "You're now available for mentorship sessions" : "You won't receive new mentorship requests"
       });
     } catch (error) {
       toast({
@@ -1487,18 +1537,37 @@ function MentorshipSection() {
     }
   };
 
-  const handleAddService = () => {
+  const handleAddService = async () => {
     if (newService.title && newService.description) {
-      setMentorshipServices([...mentorshipServices, {
-        ...newService,
-        id: Date.now().toString()
-      }]);
-      setNewService({ title: '', description: '', duration: 60, price: 2500 });
-      setIsAddServiceOpen(false);
-      toast({
-        title: "Service Added",
-        description: "New mentorship service has been added to your profile"
-      });
+      try {
+        const serviceWithId = {
+          ...newService,
+          id: Date.now().toString(),
+          isActive: true
+        };
+        
+        const updatedServices = [...mentorshipServices, serviceWithId];
+        setMentorshipServices(updatedServices);
+        
+        const { updateMentorshipProfile } = await import("@/lib/firestore");
+        await updateMentorshipProfile(user!.uid, {
+          isMentorshipEnabled,
+          mentorshipServices: updatedServices
+        });
+        
+        setNewService({ title: '', description: '', duration: 60, price: 2500 });
+        setIsAddServiceOpen(false);
+        toast({
+          title: "Service Added",
+          description: "New mentorship service has been added to your profile"
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to add mentorship service",
+          variant: "destructive"
+        });
+      }
     }
   };
 

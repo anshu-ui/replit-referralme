@@ -54,7 +54,7 @@ export default function CleanSeekerDashboard() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [atsAnalysisResult, setAtsAnalysisResult] = useState<any>(null);
   const [showCommunity, setShowCommunity] = useState(false);
-  const [isMentorshipModalOpen, setIsMentorshipModalOpen] = useState(false);
+  const [isMentorshipBookingOpen, setIsMentorshipBookingOpen] = useState(false);
   const [selectedMentor, setSelectedMentor] = useState<any>(null);
   const [activeMentors, setActiveMentors] = useState<FirestoreUser[]>([]);
 
@@ -203,7 +203,7 @@ export default function CleanSeekerDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -215,6 +215,10 @@ export default function CleanSeekerDashboard() {
             <TabsTrigger value="applications" className="flex items-center gap-2 text-xs">
               <FileText className="h-4 w-4" />
               Applications
+            </TabsTrigger>
+            <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
+              <Users className="h-4 w-4" />
+              Mentorship
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs">
               <TrendingUp className="h-4 w-4" />
@@ -917,6 +921,145 @@ export default function CleanSeekerDashboard() {
             </div>
           </TabsContent>
 
+          {/* Mentorship Tab */}
+          <TabsContent value="mentorship" className="space-y-6">
+            <div className="space-y-6">
+              {/* Mentorship Header */}
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Users className="h-5 w-5 text-purple-600" />
+                        Professional Mentorship
+                      </CardTitle>
+                      <CardDescription>Get personalized career guidance from industry experts</CardDescription>
+                    </div>
+                    <Badge className="bg-purple-100 text-purple-800">
+                      {activeMentors.length} Mentors Available
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600">
+                    Book one-on-one sessions with experienced professionals for career guidance, resume reviews, and interview preparation.
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Available Mentors */}
+              {activeMentors.length === 0 ? (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    <div className="max-w-md mx-auto space-y-4">
+                      <div className="bg-purple-50 p-6 rounded-full w-20 h-20 mx-auto flex items-center justify-center">
+                        <Users className="h-10 w-10 text-purple-600" />
+                      </div>
+                      <h3 className="text-xl font-semibold">No Mentors Available</h3>
+                      <p className="text-gray-600">
+                        No mentors have enabled their mentorship services yet. Check back later or refer friends to become mentors!
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-6">
+                  <h3 className="text-lg font-semibold">Available Mentors</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {activeMentors.map((mentor) => (
+                      <Card key={mentor.uid} className="hover:shadow-lg transition-shadow">
+                        <CardContent className="p-6">
+                          <div className="flex items-start gap-4">
+                            <Avatar className="h-12 w-12">
+                              <AvatarImage src={mentor.photoURL || mentor.profileImageUrl} />
+                              <AvatarFallback>
+                                {mentor.displayName?.charAt(0) || mentor.email?.charAt(0) || "M"}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <h4 className="font-semibold">{mentor.displayName || mentor.email}</h4>
+                              <p className="text-sm text-gray-600">{mentor.designation || "Professional"}</p>
+                              <p className="text-sm text-gray-600">{mentor.company || "Industry Expert"}</p>
+                              
+                              {mentor.mentorshipRating && (
+                                <div className="flex items-center gap-1 mt-2">
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                  <span className="text-sm font-medium">{mentor.mentorshipRating}</span>
+                                  <span className="text-sm text-gray-500">
+                                    ({mentor.totalMentorshipSessions || 0} sessions)
+                                  </span>
+                                </div>
+                              )}
+                              
+                              <div className="mt-3">
+                                <p className="text-sm text-gray-700 line-clamp-2">
+                                  {mentor.mentorshipBio || mentor.bio || "Experienced professional offering career guidance."}
+                                </p>
+                              </div>
+                              
+                              {mentor.mentorshipServices && mentor.mentorshipServices.length > 0 && (
+                                <div className="mt-3 space-y-2">
+                                  <p className="text-sm font-medium">Services:</p>
+                                  <div className="flex flex-wrap gap-2">
+                                    {mentor.mentorshipServices.slice(0, 2).map((service) => (
+                                      <Badge key={service.id} variant="outline" className="text-xs">
+                                        ₹{service.price} • {service.duration}min
+                                      </Badge>
+                                    ))}
+                                    {mentor.mentorshipServices.length > 2 && (
+                                      <Badge variant="outline" className="text-xs">
+                                        +{mentor.mentorshipServices.length - 2} more
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                              
+                              <div className="mt-4 flex gap-2">
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => {
+                                    setSelectedMentor(mentor);
+                                    setIsMentorshipBookingOpen(true);
+                                  }}
+                                  className="flex-1"
+                                >
+                                  <Calendar className="h-4 w-4 mr-1" />
+                                  Book Session
+                                </Button>
+                                <Button variant="outline" size="sm">
+                                  <MessageCircle className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* My Mentorship Sessions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-blue-600" />
+                    My Mentorship Sessions
+                  </CardTitle>
+                  <CardDescription>Track your upcoming and past mentorship sessions</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No sessions booked yet</h3>
+                    <p className="text-gray-500">Book your first mentorship session to get started</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
             <div className="space-y-6">
@@ -1514,9 +1657,9 @@ export default function CleanSeekerDashboard() {
       {/* Mentorship Booking Modal */}
       {selectedMentor && user && (
         <MentorshipBookingModal
-          isOpen={isMentorshipModalOpen}
+          isOpen={isMentorshipBookingOpen}
           onClose={() => {
-            setIsMentorshipModalOpen(false);
+            setIsMentorshipBookingOpen(false);
             setSelectedMentor(null);
           }}
           mentor={selectedMentor}
