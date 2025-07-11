@@ -10,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useFirestoreUser } from "@/hooks/useFirestore";
 import { Briefcase, FileText, Target, ArrowLeft, Send, AlertCircle, MapPin, DollarSign } from "lucide-react";
 import { addDoc, collection } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -29,8 +28,7 @@ type JobPostingFormData = z.infer<typeof jobPostingSchema>;
 export default function JobPostingPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { user: authUser } = useFirebaseAuth();
-  const { user: firestoreUser } = useFirestoreUser();
+  const { user: firestoreUser, firebaseUser: authUser, isLoading: authLoading } = useFirebaseAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<JobPostingFormData>({
@@ -46,6 +44,8 @@ export default function JobPostingPage() {
   });
 
   const handleCreateJob = async (data: JobPostingFormData) => {
+    console.log("Auth check:", { authUser: !!authUser, firestoreUser: !!firestoreUser, authLoading });
+    
     if (!authUser || !firestoreUser) {
       toast({
         title: "Authentication required",
@@ -61,7 +61,7 @@ export default function JobPostingPage() {
       const newJob = {
         ...data,
         referrerId: authUser.uid,
-        referrerName: firestoreUser.name || firestoreUser.email || "Unknown",
+        referrerName: firestoreUser.displayName || firestoreUser.name || firestoreUser.email || "Unknown",
         referrerEmail: firestoreUser.email,
         isActive: true,
         createdAt: new Date(),
@@ -271,10 +271,10 @@ export default function JobPostingPage() {
             <Button 
               type="submit"
               className="h-11 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg"
-              disabled={isSubmitting}
+              disabled={isSubmitting || authLoading || !authUser || !firestoreUser}
             >
               <Send className="mr-2 h-4 w-4" />
-              {isSubmitting ? "Posting..." : "Post Job Opportunity"}
+              {authLoading ? "Loading..." : isSubmitting ? "Posting..." : "Post Job Opportunity"}
             </Button>
           </div>
         </form>
