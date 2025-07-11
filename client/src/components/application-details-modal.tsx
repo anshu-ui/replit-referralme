@@ -18,7 +18,9 @@ import {
   Mail,
   Phone,
   Linkedin,
-  Eye
+  Eye,
+  Building,
+  Clock
 } from "lucide-react";
 import type { ReferralRequest } from "@/lib/firestore";
 
@@ -221,49 +223,174 @@ export default function ApplicationDetailsModal({
           </div>
 
           {/* Action Buttons */}
-          {application.status === "pending" && (
-            <div className="flex flex-wrap gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <h4 className="w-full font-semibold text-gray-900 dark:text-white mb-2">
-                Take Action
-              </h4>
-              
-              <Button
-                onClick={() => handleStatusUpdate("accepted")}
-                disabled={isUpdating}
-                className="bg-green-600 hover:bg-green-700"
-              >
-                <CheckCircle className="h-4 w-4 mr-2" />
-                Accept for Referral
-              </Button>
-              
-              <Button
-                onClick={() => handleStatusUpdate("sent_to_hr")}
-                disabled={isUpdating}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                <Send className="h-4 w-4 mr-2" />
-                Send to HR
-              </Button>
-              
-              <Button
-                onClick={() => handleStatusUpdate("interview_scheduled")}
-                disabled={isUpdating}
-                className="bg-purple-600 hover:bg-purple-700"
-              >
-                <Calendar className="h-4 w-4 mr-2" />
-                Schedule Interview
-              </Button>
-              
-              <Button
-                onClick={() => handleStatusUpdate("rejected")}
-                disabled={isUpdating}
-                variant="destructive"
-              >
-                <XCircle className="h-4 w-4 mr-2" />
-                Reject Application
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-col gap-4 pt-6 border-t">
+            {application.status === "pending" && (
+              <div className="flex flex-wrap gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <h4 className="w-full font-semibold text-gray-900 dark:text-white mb-2">
+                  Take Action
+                </h4>
+                
+                <Button
+                  onClick={() => handleStatusUpdate("accepted")}
+                  disabled={isUpdating}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Accept for Referral
+                </Button>
+                
+                <Button
+                  onClick={() => handleStatusUpdate("sent_to_hr")}
+                  disabled={isUpdating}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <Building className="h-4 w-4 mr-2" />
+                  Send to HR
+                </Button>
+                
+                <Button
+                  onClick={() => handleStatusUpdate("interview_scheduled")}
+                  disabled={isUpdating}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Schedule Interview
+                </Button>
+                
+                <Button
+                  onClick={() => handleStatusUpdate("rejected")}
+                  disabled={isUpdating}
+                  variant="destructive"
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Reject Application
+                </Button>
+              </div>
+            )}
+            
+            {application.status === "accepted" && (
+              <div className="space-y-4">
+                <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <p className="text-green-700 dark:text-green-300 font-medium">
+                    ✅ Application Accepted
+                  </p>
+                  <p className="text-sm text-green-600 dark:text-green-400 mt-1">
+                    Take the next step in the referral process
+                  </p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => handleStatusUpdate("sent_to_hr")}
+                    disabled={isUpdating}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Building className="mr-2 h-4 w-4" />
+                    Send to HR
+                  </Button>
+                  <Button
+                    onClick={() => handleStatusUpdate("interview_scheduled")}
+                    disabled={isUpdating}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  >
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Interview Scheduled
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {application.status === "sent_to_hr" && (
+              <div className="space-y-4">
+                <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <p className="text-blue-700 dark:text-blue-300 font-medium">
+                    📋 Sent to HR Department
+                  </p>
+                  <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                    HR team has received the application for review
+                  </p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => handleStatusUpdate("interview_scheduled")}
+                    disabled={isUpdating}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  >
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Interview Scheduled
+                  </Button>
+                  <Button
+                    onClick={() => handleStatusUpdate("completed")}
+                    disabled={isUpdating}
+                    className="flex-1 bg-gray-600 hover:bg-gray-700"
+                  >
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Mark Complete
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {application.status === "interview_scheduled" && (
+              <div className="space-y-4">
+                <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                  <p className="text-purple-700 dark:text-purple-300 font-medium">
+                    📅 Interview Scheduled
+                  </p>
+                  <p className="text-sm text-purple-600 dark:text-purple-400 mt-1">
+                    Candidate has been scheduled for an interview
+                  </p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => handleStatusUpdate("completed")}
+                    disabled={isUpdating}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Mark Complete
+                  </Button>
+                  <Button
+                    onClick={() => handleStatusUpdate("rejected")}
+                    disabled={isUpdating}
+                    variant="destructive"
+                    className="flex-1"
+                  >
+                    <XCircle className="mr-2 h-4 w-4" />
+                    Mark Rejected
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {(application.status === "completed" || application.status === "rejected") && (
+              <div className={`text-center p-4 rounded-lg ${
+                application.status === "completed" 
+                  ? "bg-gray-50 dark:bg-gray-800" 
+                  : "bg-red-50 dark:bg-red-900/20"
+              }`}>
+                <p className={`font-medium ${
+                  application.status === "completed"
+                    ? "text-gray-700 dark:text-gray-300"
+                    : "text-red-700 dark:text-red-300"
+                }`}>
+                  {application.status === "completed" ? "✅ Process Complete" : "❌ Application Rejected"}
+                </p>
+                <p className={`text-sm mt-1 ${
+                  application.status === "completed"
+                    ? "text-gray-600 dark:text-gray-400"
+                    : "text-red-600 dark:text-red-400"
+                }`}>
+                  {application.status === "completed" 
+                    ? "This referral process has been completed"
+                    : "This application was not successful"
+                  }
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* Close Button */}
           <div className="flex justify-end gap-3 pt-4 border-t">

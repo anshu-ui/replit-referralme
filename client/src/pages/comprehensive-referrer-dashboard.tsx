@@ -45,6 +45,19 @@ import {
   AreaChart,
 } from "recharts";
 
+// Helper function to get status badge styling
+const getStatusBadgeClass = (status: string) => {
+  switch (status) {
+    case "pending": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200";
+    case "accepted": return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+    case "rejected": return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
+    case "sent_to_hr": return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
+    case "interview_scheduled": return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200";
+    case "completed": return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+    default: return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+  }
+};
+
 export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
   const { toast } = useToast();
@@ -645,7 +658,7 @@ function RequestsSection({ requests, onStatusUpdate, onViewRequest }: any) {
                   </div>
                 </div>
                 <div className="text-right space-y-2">
-                  <Badge variant={request.status === "pending" ? "secondary" : "default"}>
+                  <Badge className={getStatusBadgeClass(request.status)}>
                     {request.status.replace('_', ' ')}
                   </Badge>
                   {request.resumeUrl && (
