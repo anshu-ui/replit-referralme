@@ -111,12 +111,10 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       
       onClose();
       
-      // Redirect to dashboard after a short delay
-      setTimeout(() => {
-        console.log("Attempting redirect to dashboard...");
-        setLocation('/');
-        console.log("Redirect command executed");
-      }, 1000);
+      // Immediately redirect to dashboard
+      console.log("Attempting immediate redirect to dashboard...");
+      setLocation('/');
+      console.log("Immediate redirect command executed");
       
     } catch (error) {
       console.error("Error updating profile:", error);

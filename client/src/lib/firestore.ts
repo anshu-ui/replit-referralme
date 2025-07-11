@@ -874,6 +874,7 @@ export const isProfileComplete = (user: FirestoreUser): boolean => {
   const hasBasicInfo = !!(
     user.firstName &&
     user.lastName &&
+    user.email &&
     user.phoneNumber &&
     user.location &&
     user.bio
@@ -882,17 +883,14 @@ export const isProfileComplete = (user: FirestoreUser): boolean => {
   if (user.role === "seeker") {
     // Additional requirements for seekers
     return hasBasicInfo && !!(
-      user.skills && user.skills.length > 0 &&
-      user.experience &&
-      user.linkedinUrl
+      user.experience
     );
   } else if (user.role === "referrer") {
     // Additional requirements for referrers
     return hasBasicInfo && !!(
       user.company &&
       user.designation &&
-      user.experience &&
-      user.linkedinUrl
+      user.experience
     );
   }
   

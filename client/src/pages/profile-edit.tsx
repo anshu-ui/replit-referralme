@@ -176,12 +176,10 @@ export default function ProfileEdit() {
         description: "Profile updated successfully. Redirecting to dashboard...",
       });
 
-      // Navigate to dashboard after a short delay
-      setTimeout(() => {
-        console.log("Attempting redirect to dashboard from profile edit page...");
-        setLocation("/");
-        console.log("Redirect command executed from profile edit page");
-      }, 1000);
+      // Immediately navigate to dashboard
+      console.log("Attempting immediate redirect to dashboard from profile edit page...");
+      setLocation("/");
+      console.log("Immediate redirect command executed from profile edit page");
       
     } catch (error) {
       console.error("Error updating profile:", error);
