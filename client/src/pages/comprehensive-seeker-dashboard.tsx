@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 import StatusUpdateModal from "@/components/status-update-modal";
+import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 
 export default function ComprehensiveSeekerDashboard() {
   const { user, signOut } = useFirebaseAuth();
@@ -705,10 +706,12 @@ function JobCard({ job, onApply, getMatchScoreBadge }: any) {
 }
 
 function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: any) {
+  console.log("Applications data:", applications);
+  
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">My Applications</h2>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">My Applications ({applications?.length || 0})</h2>
         <div className="flex gap-2">
           <Button variant="outline" size="sm">
             <Filter className="h-4 w-4 mr-2" />
@@ -825,16 +828,27 @@ function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: a
                     View Details
                   </Button>
                 </div>
+                {console.log("Application status check:", application.status, "Should show button:", (application.status === "accepted" || application.status === "referral_confirmed" || application.status === "sent_to_hr"))}
                 {(application.status === "accepted" || application.status === "referral_confirmed" || application.status === "sent_to_hr") && (
                   <Button 
                     size="sm" 
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-green-600 hover:bg-green-700 text-white"
                     onClick={() => onStatusUpdate && onStatusUpdate(application)}
                   >
                     <CheckCircle className="h-4 w-4 mr-1" />
                     Got Email? Update Status
                   </Button>
                 )}
+                
+                {/* Debug: Always show a test button */}
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  className="ml-2"
+                  onClick={() => console.log("Test button clicked", application)}
+                >
+                  Test Button
+                </Button>
               </div>
             </CardContent>
           </Card>
