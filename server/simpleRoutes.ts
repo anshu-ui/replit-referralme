@@ -273,63 +273,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Amount is required' });
       }
 
-      if (!mentorId) {
-        return res.status(400).json({ message: 'Mentor ID is required for marketplace payments' });
-      }
+      // mentorId is optional for direct payments
 
-      // Check if Firebase is configured
-      if (!db) {
-        return res.status(500).json({ 
-          error: 'FIREBASE_NOT_CONFIGURED',
-          message: 'Firebase Admin is not configured. Marketplace payments require Firebase setup.'
-        });
-      }
-
-      // Get mentor's Razorpay account ID from Firestore
-      const mentorDoc = await db.collection('users').doc(mentorId).get();
-      const mentorData = mentorDoc.data();
-      
-      const mentorRazorpayAccountId = mentorData?.razorpayAccountId;
-      
-      if (!mentorRazorpayAccountId) {
-        return res.status(400).json({ 
-          error: 'MENTOR_ACCOUNT_NOT_SET',
-          message: 'The mentor needs to complete their Razorpay account setup first',
-          setupRequired: true
-        });
-      }
-
-      // Calculate platform fee (5% of total amount)
-      const platformFeePercent = 0.05; // 5%
-      const totalAmountPaisa = amount * 100;
-      const platformFeePaisa = Math.round(totalAmountPaisa * platformFeePercent);
-      const mentorAmountPaisa = totalAmountPaisa - platformFeePaisa;
-
-      // Create order ID for marketplace payment
+      // Create simple direct payment order (no marketplace)
       const orderId = `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       const order = {
         id: orderId,
-        amount: totalAmountPaisa, // Total amount in paise
+        amount: amount * 100, // Amount in paise
         currency,
         receipt: receipt || `receipt_${Date.now()}`,
         status: 'created',
-        // Marketplace transfer details
-        transfers: [{
-          account: mentorRazorpayAccountId,
-          amount: mentorAmountPaisa,
-          currency: currency,
-          on_hold: 0, // Release immediately
-          notes: {
-            mentor_id: mentorId,
-            platform_fee: platformFeePaisa
-          }
-        }],
         notes: {
-          mentor_id: mentorId,
-          platform_fee: platformFeePaisa,
-          mentor_amount: mentorAmountPaisa,
-          payment_type: 'marketplace'
+          mentor_id: mentorId || 'unknown',
+          payment_type: 'direct'
         }
       };
 
