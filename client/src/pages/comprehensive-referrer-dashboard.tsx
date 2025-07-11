@@ -23,7 +23,7 @@ import {
   ThumbsUp, ThumbsDown, AlertCircle, ChevronRight, ExternalLink,
   Video, Phone, UserPlus, Search, Tag, BookOpen, Edit, Trash2,
   Shield, Target, Zap, Sparkles, Medal, Gift, Calendar2, ArrowRight,
-  CheckCircle2, BadgeCheck, Flame, Crown, Bot, Brain, Users2
+  CheckCircle2, BadgeCheck, Flame, Crown, Bot, Brain, Users2, CreditCard
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
