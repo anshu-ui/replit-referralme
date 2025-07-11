@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, Upload, X, Plus } from "lucide-react";
 import { updateUser, type FirestoreUser } from "@/lib/firestore";
-import FileUpload from "@/components/file-upload";
+// import FileUpload from "@/components/file-upload"; // Removed - using Google profile image
 
 interface ProfileEditModalProps {
   isOpen: boolean;
@@ -114,20 +114,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
               </Avatar>
               <div className="flex-1">
                 <Label>Profile Picture</Label>
-                <FileUpload
-                  onFileUploaded={(fileUrl, fileName) => {
-                    handleInputChange("photoURL", fileUrl);
-                    toast({
-                      title: "Profile Picture Updated",
-                      description: `${fileName} has been uploaded successfully.`,
-                    });
-                  }}
-                  acceptedTypes="image/*"
-                  maxSizeMB={2}
-                  label="Upload Profile Picture"
-                  description="Upload a profile picture (JPG, PNG, max 2MB)"
-                  currentFile={profileData.photoURL}
-                />
+                <p className="text-sm text-gray-500 mt-1">Using your Google profile image</p>
               </div>
             </div>
           </div>
