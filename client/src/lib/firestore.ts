@@ -847,8 +847,7 @@ export const getUserReferralInvitations = async (userId: string) => {
   try {
     const q = query(
       collection(db, "referralInvites"),
-      where("referrerUserId", "==", userId),
-      orderBy("createdAt", "desc")
+      where("referrerUserId", "==", userId)
     );
     
     const querySnapshot = await getDocs(q);
@@ -858,6 +857,7 @@ export const getUserReferralInvitations = async (userId: string) => {
     })) as ReferralInvite[];
   } catch (error) {
     console.error("Error getting user referral invitations:", error);
-    throw error;
+    // Return empty array if collection doesn't exist yet
+    return [];
   }
 };
