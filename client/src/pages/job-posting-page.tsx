@@ -104,8 +104,8 @@ export default function JobPostingPage() {
                 Back to Dashboard
               </Button>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Post New Job</h1>
-                <p className="text-lg text-gray-600">Create a new job opportunity for your network</p>
+                <h1 className="text-xl md:text-2xl font-bold text-gray-900">Post New Job</h1>
+                <p className="text-sm md:text-base text-gray-600">Create a new job opportunity for your network</p>
               </div>
             </div>
           </div>
@@ -113,82 +113,82 @@ export default function JobPostingPage() {
       </div>
 
       {/* Form Section */}
-      <div className="max-w-7xl mx-auto p-8">
-        <form onSubmit={form.handleSubmit(handleCreateJob)} className="space-y-12">
+      <div className="max-w-4xl mx-auto p-4 md:p-6">
+        <form onSubmit={form.handleSubmit(handleCreateJob)} className="space-y-6">
           {/* Basic Information Card */}
-          <Card className="shadow-lg border-0 bg-white">
-            <CardHeader className="p-8">
-              <CardTitle className="text-3xl flex items-center gap-3">
-                <Briefcase className="h-8 w-8 text-blue-600" />
+          <Card className="shadow-md border bg-white">
+            <CardHeader className="p-4 md:p-6">
+              <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                <Briefcase className="h-5 w-5 text-blue-600" />
                 Basic Information
               </CardTitle>
-              <CardDescription className="text-xl">Essential details about the position</CardDescription>
+              <CardDescription className="text-sm md:text-base">Essential details about the position</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-12 p-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                <div className="space-y-6">
-                  <Label htmlFor="title" className="text-3xl font-semibold text-gray-800">Job Title *</Label>
+            <CardContent className="space-y-4 p-4 md:p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="title" className="text-sm font-medium text-gray-800">Job Title *</Label>
                   <Input
                     id="title"
                     {...form.register("title")}
                     placeholder="e.g., Senior Software Engineer"
-                    className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
+                    className="h-11 border border-gray-200 focus:border-blue-500 rounded-md transition-all duration-200"
                   />
                   {form.formState.errors.title && (
-                    <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                      <AlertCircle className="h-8 w-8" />
+                    <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                      <AlertCircle className="h-4 w-4" />
                       {form.formState.errors.title.message}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-6">
-                  <Label htmlFor="company" className="text-3xl font-semibold text-gray-800">Company *</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="company" className="text-sm font-medium text-gray-800">Company *</Label>
                   <Input
                     id="company"
                     {...form.register("company")}
                     placeholder="e.g., TechCorp Inc"
-                    className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
+                    className="h-11 border border-gray-200 focus:border-blue-500 rounded-md transition-all duration-200"
                   />
                   {form.formState.errors.company && (
-                    <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                      <AlertCircle className="h-8 w-8" />
+                    <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                      <AlertCircle className="h-4 w-4" />
                       {form.formState.errors.company.message}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                <div className="space-y-6">
-                  <Label htmlFor="location" className="text-3xl font-semibold text-gray-800 flex items-center gap-3">
-                    <MapPin className="h-8 w-8" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="location" className="text-sm font-medium text-gray-800 flex items-center gap-1">
+                    <MapPin className="h-4 w-4" />
                     Location *
                   </Label>
                   <Input
                     id="location"
                     {...form.register("location")}
                     placeholder="e.g., San Francisco, CA (Remote)"
-                    className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
+                    className="h-11 border border-gray-200 focus:border-blue-500 rounded-md transition-all duration-200"
                   />
                   {form.formState.errors.location && (
-                    <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                      <AlertCircle className="h-8 w-8" />
+                    <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                      <AlertCircle className="h-4 w-4" />
                       {form.formState.errors.location.message}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-6">
-                  <Label htmlFor="salary" className="text-3xl font-semibold text-gray-800 flex items-center gap-3">
-                    <DollarSign className="h-8 w-8" />
+                <div className="space-y-2">
+                  <Label htmlFor="salary" className="text-sm font-medium text-gray-800 flex items-center gap-1">
+                    <DollarSign className="h-4 w-4" />
                     Salary Range
                   </Label>
                   <Input
                     id="salary"
                     {...form.register("salary")}
                     placeholder="e.g., $120k - $160k"
-                    className="h-24 text-3xl border-2 border-gray-200 focus:border-blue-500 rounded-lg shadow-sm transition-all duration-200 px-8"
+                    className="h-11 border border-gray-200 focus:border-blue-500 rounded-md transition-all duration-200"
                   />
                 </div>
               </div>
@@ -196,28 +196,28 @@ export default function JobPostingPage() {
           </Card>
 
           {/* Job Description Card */}
-          <Card className="shadow-lg border-0 bg-white">
-            <CardHeader className="p-8">
-              <CardTitle className="text-3xl flex items-center gap-3">
-                <FileText className="h-8 w-8 text-green-600" />
+          <Card className="shadow-md border bg-white">
+            <CardHeader className="p-4 md:p-6">
+              <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                <FileText className="h-5 w-5 text-green-600" />
                 Job Description
               </CardTitle>
-              <CardDescription className="text-xl">Describe the role and what makes it exciting</CardDescription>
+              <CardDescription className="text-sm md:text-base">Describe the role and what makes it exciting</CardDescription>
             </CardHeader>
-            <CardContent className="p-8">
-              <div className="space-y-8">
-                <Label htmlFor="description" className="text-3xl font-semibold text-gray-800">
+            <CardContent className="p-4 md:p-6">
+              <div className="space-y-2">
+                <Label htmlFor="description" className="text-sm font-medium text-gray-800">
                   Detailed Description *
                 </Label>
                 <Textarea
                   id="description"
                   {...form.register("description")}
-                  placeholder="• What will the candidate be working on?&#10;• What technologies and tools will they use?&#10;• What impact will they have on the company?&#10;• What makes this role exciting and unique?&#10;• Team structure and collaboration style&#10;• Growth opportunities and career progression"
-                  className="min-h-[500px] text-2xl border-2 border-gray-200 focus:border-green-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-8 py-6"
+                  placeholder="• What will the candidate be working on?&#10;• What technologies and tools will they use?&#10;• What impact will they have on the company?&#10;• What makes this role exciting and unique?"
+                  className="min-h-[120px] border border-gray-200 focus:border-green-500 rounded-md transition-all duration-200 resize-none"
                 />
                 {form.formState.errors.description && (
-                  <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                    <AlertCircle className="h-8 w-8" />
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle className="h-4 w-4" />
                     {form.formState.errors.description.message}
                   </p>
                 )}
@@ -226,28 +226,28 @@ export default function JobPostingPage() {
           </Card>
 
           {/* Requirements Card */}
-          <Card className="shadow-lg border-0 bg-white">
-            <CardHeader className="p-8">
-              <CardTitle className="text-3xl flex items-center gap-3">
-                <Target className="h-8 w-8 text-purple-600" />
+          <Card className="shadow-md border bg-white">
+            <CardHeader className="p-4 md:p-6">
+              <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                <Target className="h-5 w-5 text-purple-600" />
                 Requirements & Qualifications
               </CardTitle>
-              <CardDescription className="text-xl">What skills and experience are needed for success</CardDescription>
+              <CardDescription className="text-sm md:text-base">What skills and experience are needed for success</CardDescription>
             </CardHeader>
-            <CardContent className="p-8">
-              <div className="space-y-8">
-                <Label htmlFor="requirements" className="text-3xl font-semibold text-gray-800">
+            <CardContent className="p-4 md:p-6">
+              <div className="space-y-2">
+                <Label htmlFor="requirements" className="text-sm font-medium text-gray-800">
                   Required Skills & Experience *
                 </Label>
                 <Textarea
                   id="requirements"
                   {...form.register("requirements")}
-                  placeholder="• Required programming languages and frameworks&#10;• Years of experience needed&#10;• Educational background or certifications&#10;• Technical skills and competencies&#10;• Soft skills and personality traits&#10;• Any specific industry experience&#10;• Nice-to-have bonus skills"
-                  className="min-h-[500px] text-2xl border-2 border-gray-200 focus:border-purple-500 rounded-lg shadow-sm transition-all duration-200 resize-y px-8 py-6"
+                  placeholder="• Required programming languages and frameworks&#10;• Years of experience needed&#10;• Educational background or certifications&#10;• Technical skills and competencies"
+                  className="min-h-[120px] border border-gray-200 focus:border-purple-500 rounded-md transition-all duration-200 resize-none"
                 />
                 {form.formState.errors.requirements && (
-                  <p className="text-red-600 text-xl mt-3 flex items-center gap-3">
-                    <AlertCircle className="h-8 w-8" />
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle className="h-4 w-4" />
                     {form.formState.errors.requirements.message}
                   </p>
                 )}
@@ -256,23 +256,23 @@ export default function JobPostingPage() {
           </Card>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row justify-end gap-6 pt-12 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row justify-end gap-3 pt-6 border-t border-gray-200">
             <Button 
               type="button" 
               variant="outline" 
               onClick={() => navigate("/referrer-dashboard")}
-              className="h-20 px-12 text-2xl border-2 border-gray-300 hover:border-gray-400 transition-all duration-200"
+              className="h-11 px-6 border border-gray-300 hover:border-gray-400 transition-all duration-200"
               disabled={isSubmitting}
             >
-              <ArrowLeft className="mr-3 h-7 w-7" />
+              <ArrowLeft className="mr-2 h-4 w-4" />
               Cancel
             </Button>
             <Button 
               type="submit"
-              className="h-20 px-12 text-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg"
+              className="h-11 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg"
               disabled={isSubmitting}
             >
-              <Send className="mr-3 h-7 w-7" />
+              <Send className="mr-2 h-4 w-4" />
               {isSubmitting ? "Posting..." : "Post Job Opportunity"}
             </Button>
           </div>
