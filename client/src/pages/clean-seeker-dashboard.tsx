@@ -221,10 +221,12 @@ export default function CleanSeekerDashboard() {
             <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
               <Users className="h-4 w-4" />
               Mentorship
+              <ComingSoonBadge size="sm" variant="sparkle" />
             </TabsTrigger>
             <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs">
               <Gift className="h-4 w-4" />
               Referrals
+              <ComingSoonBadge size="sm" variant="star" />
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs">
               <TrendingUp className="h-4 w-4" />
@@ -233,6 +235,7 @@ export default function CleanSeekerDashboard() {
             <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs">
               <Bot className="h-4 w-4" />
               AI Match
+              <ComingSoonBadge size="sm" variant="default" />
             </TabsTrigger>
             <TabsTrigger value="tools" className="flex items-center gap-2 text-xs">
               <Target className="h-4 w-4" />
@@ -688,16 +691,52 @@ export default function CleanSeekerDashboard() {
           {/* AI Matching Tab */}
           <TabsContent value="ai-matching" className="space-y-6">
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">AI Job Matching</h2>
-                  <p className="text-gray-600">Personalized job recommendations from our platform's referrers</p>
-                </div>
-                <Badge variant="secondary" className="text-sm">
-                  <Brain className="h-4 w-4 mr-1" />
-                  AI Powered
-                </Badge>
-              </div>
+              {/* Coming Soon Section */}
+              <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Bot className="h-5 w-5 text-blue-600" />
+                        AI Job Matching
+                        <ComingSoonBadge feature="Coming Soon" variant="default" size="md" />
+                      </CardTitle>
+                      <CardDescription>Personalized job recommendations powered by artificial intelligence</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <Brain className="h-16 w-16 text-blue-500 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">Smart AI Matching Coming Soon!</h3>
+                    <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                      Our AI will analyze your profile, skills, and preferences to automatically match you 
+                      with the most relevant job opportunities from our referrer network.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Zap className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Smart Analysis</h4>
+                        <p className="text-sm text-gray-600">AI analyzes your skills & experience</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Target className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Perfect Matches</h4>
+                        <p className="text-sm text-gray-600">Get jobs that fit your profile</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <TrendingUp className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Success Scoring</h4>
+                        <p className="text-sm text-gray-600">See your match percentage</p>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="w-full max-w-md">
+                      <Bell className="h-4 w-4 mr-2" />
+                      Notify Me When Available
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Profile-Based Matching Card */}
               <Card className="border-2 border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50">
@@ -930,26 +969,51 @@ export default function CleanSeekerDashboard() {
           {/* Mentorship Tab */}
           <TabsContent value="mentorship" className="space-y-6">
             <div className="space-y-6">
-              {/* Mentorship Header */}
-              <Card>
+              {/* Coming Soon Section */}
+              <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-purple-600" />
                         Professional Mentorship
+                        <ComingSoonBadge feature="Coming Soon" variant="sparkle" size="md" />
                       </CardTitle>
                       <CardDescription>Get personalized career guidance from industry experts</CardDescription>
                     </div>
-                    <Badge className="bg-purple-100 text-purple-800">
-                      {activeMentors.length} Mentors Available
-                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600">
-                    Book one-on-one sessions with experienced professionals for career guidance, resume reviews, and interview preparation.
-                  </p>
+                  <div className="text-center py-8">
+                    <Sparkles className="h-16 w-16 text-purple-500 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">Mentorship Marketplace Coming Soon!</h3>
+                    <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                      Connect with industry experts for personalized career guidance, interview preparation, 
+                      and skill development. Our mentorship platform will launch with video calls, 
+                      scheduling, and secure payments.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Video className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">1-on-1 Video Sessions</h4>
+                        <p className="text-sm text-gray-600">Personal coaching calls</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Calendar className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Easy Scheduling</h4>
+                        <p className="text-sm text-gray-600">Book sessions that fit your schedule</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Shield className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Secure Payments</h4>
+                        <p className="text-sm text-gray-600">Safe transactions with mentors</p>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="w-full max-w-md">
+                      <Bell className="h-4 w-4 mr-2" />
+                      Notify Me When Available
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -1376,18 +1440,65 @@ export default function CleanSeekerDashboard() {
           {/* Referral Tab */}
           <TabsContent value="referrals" className="space-y-6">
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">Referral Program</h2>
-                  <p className="text-gray-600">Earn rewards by inviting friends to join ReferralMe</p>
-                </div>
-                <Badge variant="secondary" className="text-sm">
-                  Free Platform Phase
-                </Badge>
-              </div>
+              {/* Coming Soon Section */}
+              <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Gift className="h-5 w-5 text-green-600" />
+                        Referral Rewards Program
+                        <ComingSoonBadge feature="Enhanced Soon" variant="star" size="md" />
+                      </CardTitle>
+                      <CardDescription>Earn rewards and exclusive badges by growing our community</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <Trophy className="h-16 w-16 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">Advanced Referral System Coming Soon!</h3>
+                    <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                      Unlock exclusive referrer badges, premium features, and special rewards for bringing 
+                      talented job seekers and top companies to our platform.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Medal className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Exclusive Badges</h4>
+                        <p className="text-sm text-gray-600">Earn special referrer status badges</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Crown className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Premium Perks</h4>
+                        <p className="text-sm text-gray-600">Access advanced platform features</p>
+                      </div>
+                      <div className="p-4 bg-white rounded-lg border">
+                        <Gift className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <h4 className="font-medium mb-1">Reward Points</h4>
+                        <p className="text-sm text-gray-600">Redeem points for platform benefits</p>
+                      </div>
+                    </div>
 
-              {/* Referral System Component */}
-              <ReferralSystem user={user} userRole="seeker" />
+                    {/* Basic Referral Available Now */}
+                    <div className="bg-white rounded-lg border p-4 mb-6">
+                      <h4 className="font-medium text-gray-900 mb-2 flex items-center justify-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        Basic Referrals Available Now
+                      </h4>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Start inviting friends to join ReferralMe during our free platform phase
+                      </p>
+                      <ReferralSystem user={user} userRole="seeker" />
+                    </div>
+
+                    <Button variant="outline" className="w-full max-w-md">
+                      <Bell className="h-4 w-4 mr-2" />
+                      Notify Me About Premium Rewards
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
