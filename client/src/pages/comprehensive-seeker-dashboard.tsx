@@ -43,6 +43,10 @@ export default function ComprehensiveSeekerDashboard() {
     experience: "all"
   });
 
+  // Get real data from Firestore
+  const { data: jobPostings = [] } = useJobPostings();
+  const { data: referralRequests = [] } = useReferralRequests("seeker");
+
   // Mock data for comprehensive dashboard
   const mockStats = {
     totalApplications: 23,
@@ -328,7 +332,7 @@ export default function ComprehensiveSeekerDashboard() {
           <TabsContent value="overview" className="space-y-6">
             <OverviewSection stats={mockStats} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <RecentActivity applications={mockApplications} getStatusBadge={getStatusBadge} />
+              <RecentActivity applications={referralRequests.slice(0, 5)} getStatusBadge={getStatusBadge} />
               <QuickActions 
                 onEditProfile="navigate" 
                 onATSAnalyzer={() => setIsATSAnalyzerOpen(true)}
@@ -351,7 +355,14 @@ export default function ComprehensiveSeekerDashboard() {
 
           {/* My Applications Tab */}
           <TabsContent value="applications" className="space-y-6">
-            <ApplicationsSection applications={mockApplications} getStatusBadge={getStatusBadge} />
+            <ApplicationsSection 
+              applications={referralRequests} 
+              getStatusBadge={getStatusBadge}
+              onStatusUpdate={(application) => {
+                setSelectedApplication(application);
+                setIsStatusUpdateOpen(true);
+              }}
+            />
           </TabsContent>
 
           {/* Community Tab */}
@@ -693,7 +704,7 @@ function JobCard({ job, onApply, getMatchScoreBadge }: any) {
   );
 }
 
-function ApplicationsSection({ applications, getStatusBadge }: any) {
+function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: any) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -716,16 +727,16 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
             <CardContent className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{application.jobTitle}</h3>
-                  <p className="text-gray-600 dark:text-gray-400">{application.company}</p>
-                  <p className="text-sm text-gray-500">Applied on {application.appliedDate}</p>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{application.jobTitle || 'Job Title'}</h3>
+                  <p className="text-gray-600 dark:text-gray-400">Company Information</p>
+                  <p className="text-sm text-gray-500">Applied on {application.createdAt?.toDate ? application.createdAt.toDate().toLocaleDateString() : 'Date not available'}</p>
                 </div>
                 <div className="text-right">
                   {getStatusBadge(application.status)}
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="text-sm text-gray-500">ATS Score:</span>
-                    <Badge variant={application.atsScore >= 80 ? "default" : "secondary"}>
-                      {application.atsScore}%
+                    <span className="text-sm text-gray-500">Status:</span>
+                    <Badge variant="outline">
+                      {application.status?.replace('_', ' ')}
                     </Badge>
                   </div>
                 </div>
@@ -734,13 +745,13 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
               <div className="space-y-3">
                 <div>
                   <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Referrer:</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{application.referrerName}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{application.referrerName || 'Not specified'}</p>
                 </div>
 
-                {application.feedback && (
+                {application.coverLetter && (
                   <div>
-                    <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Latest Feedback:</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{application.feedback}</p>
+                    <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Cover Letter:</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{application.coverLetter}</p>
                   </div>
                 )}
 
@@ -754,11 +765,11 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
                     </div>
                     <ArrowRight className="h-3 w-3 text-gray-400" />
                     <div className={`flex items-center space-x-1 ${
-                      ['accepted', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                      ['accepted', 'referral_confirmed', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
                         ? 'text-green-600' : 'text-gray-400'
                     }`}>
                       <div className={`w-3 h-3 rounded-full ${
-                        ['accepted', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                        ['accepted', 'referral_confirmed', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
                           ? 'bg-green-500' : 'bg-gray-300'
                       }`}></div>
                       <span>Accepted</span>
@@ -798,8 +809,8 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
                 </div>
 
                 <div>
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Next Step:</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{application.nextStep}</p>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Resume:</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{application.resumeFileName || 'Resume uploaded'}</p>
                 </div>
               </div>
 
@@ -818,10 +829,7 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
                   <Button 
                     size="sm" 
                     className="bg-green-600 hover:bg-green-700"
-                    onClick={() => {
-                      setSelectedApplication(application);
-                      setIsStatusUpdateOpen(true);
-                    }}
+                    onClick={() => onStatusUpdate && onStatusUpdate(application)}
                   >
                     <CheckCircle className="h-4 w-4 mr-1" />
                     Got Email? Update Status
