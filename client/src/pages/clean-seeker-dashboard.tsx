@@ -20,8 +20,9 @@ import ATSAnalyzer from "@/components/ats-analyzer";
 import ApplicationTrendsChart from "@/components/application-trends-chart";
 import CommunityPosts from "@/components/community-posts";
 import AIJobMatcher from "@/components/ai-job-matcher";
-import MentorshipBookingModal from "@/components/mentorship-booking-modal";
+// import MentorshipBookingModal from "@/components/mentorship-booking-modal";
 import ReferralSystem from "@/components/referral-system";
+import ComingSoonBadge from "@/components/coming-soon-badge";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 

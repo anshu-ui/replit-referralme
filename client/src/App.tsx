@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { updateUser } from "@/lib/firestore";
+import { updateUser, isProfileComplete } from "@/lib/firestore";
 import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
@@ -71,7 +71,21 @@ function Router() {
     );
   }
 
-  // If authenticated with role, show appropriate dashboard
+  // Check if profile is complete
+  const profileIsComplete = isProfileComplete(user);
+  
+  // If profile is not complete, force profile completion
+  if (!profileIsComplete) {
+    return (
+      <Switch>
+        <Route path="/edit-profile" component={ProfileEditForm} />
+        <Route path="/profile-edit" component={ProfileEdit} />
+        <Route component={ProfileEdit} />
+      </Switch>
+    );
+  }
+
+  // If authenticated with role and profile complete, show appropriate dashboard
   return (
     <Switch>
       <Route path="/" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />

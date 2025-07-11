@@ -36,6 +36,8 @@ export interface FirestoreUser {
   githubUrl?: string;
   websiteUrl?: string;
   profileImageUrl?: string;
+  // Profile completion tracking
+  profileCompleted?: boolean;
   // Mentorship profile fields
   isMentorshipEnabled?: boolean;
   mentorshipServices?: MentorshipService[];
@@ -862,4 +864,37 @@ export const getUserReferralInvitations = async (userId: string) => {
     // Return empty array if collection doesn't exist yet
     return [];
   }
+};
+
+// Helper function to check if user profile is complete
+export const isProfileComplete = (user: FirestoreUser): boolean => {
+  if (!user.role) return false;
+  
+  // Basic required fields for both roles
+  const hasBasicInfo = !!(
+    user.firstName &&
+    user.lastName &&
+    user.phoneNumber &&
+    user.location &&
+    user.bio
+  );
+  
+  if (user.role === "seeker") {
+    // Additional requirements for seekers
+    return hasBasicInfo && !!(
+      user.skills && user.skills.length > 0 &&
+      user.experience &&
+      user.linkedinUrl
+    );
+  } else if (user.role === "referrer") {
+    // Additional requirements for referrers
+    return hasBasicInfo && !!(
+      user.company &&
+      user.designation &&
+      user.experience &&
+      user.linkedinUrl
+    );
+  }
+  
+  return false;
 };

@@ -28,8 +28,9 @@ import {
 import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import ReferralSystem from "@/components/referral-system";
-import MentorAccountSetup from "@/components/mentor-account-setup";
-import DualPaymentSetup from "@/components/dual-payment-setup";
+import ComingSoonBadge from "@/components/coming-soon-badge";
+// import MentorAccountSetup from "@/components/mentor-account-setup";
+// import DualPaymentSetup from "@/components/dual-payment-setup";
 import {
   LineChart,
   Line,
@@ -354,13 +355,52 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* Mentorship Tab */}
           <TabsContent value="mentorship" className="space-y-6">
-            <MentorshipSection 
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Platform</h2>
+                <ComingSoonBadge feature="Coming Soon" variant="sparkle" size="lg" />
+              </div>
+
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <div className="max-w-md mx-auto space-y-4">
+                    <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+                      <Users className="h-12 w-12 text-purple-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold">Mentorship Feature Coming Soon!</h3>
+                    <p className="text-gray-600 dark:text-gray-400">
+                      Offer paid mentorship sessions with video calls, payment integration, and scheduling. 
+                      Earn extra income by sharing your expertise!
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <Video className="h-4 w-4" />
+                        <span>Video Call Integration</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <CreditCard className="h-4 w-4" />
+                        <span>Payment Processing</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <Calendar className="h-4 w-4" />
+                        <span>Session Scheduling</span>
+                      </div>
+                    </div>
+                    <Button variant="outline" className="w-full">
+                      <Bell className="h-4 w-4 mr-2" />
+                      Notify Me When Available
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            {/* <MentorshipSection 
               user={user} 
               isMentorAccountSetupOpen={isMentorAccountSetupOpen}
               setIsMentorAccountSetupOpen={setIsMentorAccountSetupOpen}
               isDualPaymentSetupOpen={isDualPaymentSetupOpen}
               setIsDualPaymentSetupOpen={setIsDualPaymentSetupOpen}
-            />
+            /> */}
           </TabsContent>
         </Tabs>
 
@@ -1508,7 +1548,7 @@ function EarningsSection() {
   );
 }
 
-// Mentorship Section
+// Mentorship Section - Temporarily disabled for phased launch
 interface MentorshipSectionProps {
   user: any;
   isMentorAccountSetupOpen: boolean;
@@ -1518,610 +1558,45 @@ interface MentorshipSectionProps {
 }
 
 function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountSetupOpen, isDualPaymentSetupOpen, setIsDualPaymentSetupOpen }: MentorshipSectionProps) {
-  const { toast } = useToast();
-  const [isMentorshipEnabled, setIsMentorshipEnabled] = useState(false);
-  const [mentorshipServices, setMentorshipServices] = useState([]);
-  const [upcomingSessions, setUpcomingSessions] = useState([]);
-  const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
-  const [newService, setNewService] = useState({ title: '', description: '', duration: 60, price: 2500 });
-  const [editingService, setEditingService] = useState(null);
-  const [isEditServiceOpen, setIsEditServiceOpen] = useState(false);
-  const [mentorStats, setMentorStats] = useState({
-    totalSessions: 0,
-    averageRating: 0,
-    totalEarnings: 0,
-    activeStudents: 0
-  });
-
-  // Load user's mentorship data on component mount
-  useEffect(() => {
-    const loadMentorshipData = async () => {
-      if (user?.uid) {
-        try {
-          const { getUser, getMentorshipSessions, subscribeToMentorshipSessions } = await import("@/lib/firestore");
-          const userData = await getUser(user.uid);
-          
-          if (userData) {
-            setIsMentorshipEnabled(userData.isMentorshipEnabled || false);
-            setMentorshipServices(userData.mentorshipServices || []);
-          }
-          
-          // Subscribe to mentorship sessions for real-time updates
-          const unsubscribe = subscribeToMentorshipSessions(user.uid, "mentor", (sessions) => {
-            setUpcomingSessions(sessions.filter(s => s.status === "pending" || s.status === "confirmed").map(session => ({
-              id: session.id!,
-              seekerName: session.menteeDisplayName || session.menteeEmail || "Unknown",
-              sessionType: session.serviceTitle || "General Mentorship",
-              date: session.scheduledAt?.toDate().toLocaleDateString() || "",
-              time: session.scheduledAt?.toDate().toLocaleTimeString() || "",
-              status: session.status === "confirmed" ? "confirmed" : "pending"
-            })));
-            
-            // Calculate real stats
-            const totalSessions = sessions.filter(s => s.status === "completed").length;
-            const totalEarnings = sessions
-              .filter(s => s.status === "completed")
-              .reduce((sum, s) => sum + (s.price || 0), 0);
-            const activeStudents = new Set(sessions.map(s => s.menteeId)).size;
-            
-            setMentorStats({
-              totalSessions,
-              averageRating: userData?.mentorshipRating || 0,
-              totalEarnings,
-              activeStudents
-            });
-          });
-          
-          return unsubscribe;
-        } catch (error) {
-          console.error("Error loading mentorship data:", error);
-        }
-      }
-    };
-    
-    loadMentorshipData();
-  }, [user?.uid]);
-
-  const handleToggleMentorship = async () => {
-    try {
-      const newStatus = !isMentorshipEnabled;
-      const { updateMentorshipProfile } = await import("@/lib/firestore");
-      
-      await updateMentorshipProfile(user!.uid, {
-        isMentorshipEnabled: newStatus,
-        mentorshipServices: newStatus ? mentorshipServices : [],
-        mentorshipBio: newStatus ? "Experienced professional offering career guidance and mentorship." : ""
-      });
-      
-      setIsMentorshipEnabled(newStatus);
-      toast({
-        title: newStatus ? "Mentorship Enabled" : "Mentorship Disabled",
-        description: newStatus ? "You're now available for mentorship sessions" : "You won't receive new mentorship requests"
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update mentorship status",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleAddService = async () => {
-    if (newService.title && newService.description) {
-      try {
-        const serviceWithId = {
-          ...newService,
-          id: Date.now().toString(),
-          isActive: true
-        };
-        
-        const updatedServices = [...mentorshipServices, serviceWithId];
-        setMentorshipServices(updatedServices);
-        
-        const { updateMentorshipProfile } = await import("@/lib/firestore");
-        await updateMentorshipProfile(user!.uid, {
-          isMentorshipEnabled,
-          mentorshipServices: updatedServices
-        });
-        
-        setNewService({ title: '', description: '', duration: 60, price: 2500 });
-        setIsAddServiceOpen(false);
-        toast({
-          title: "Service Added",
-          description: "New mentorship service has been added to your profile"
-        });
-      } catch (error) {
-        toast({
-          title: "Error",
-          description: "Failed to add mentorship service",
-          variant: "destructive"
-        });
-      }
-    }
-  };
-
-  const handleEditService = (service: any) => {
-    setEditingService(service);
-    setNewService({
-      title: service.title,
-      description: service.description,
-      duration: service.duration,
-      price: service.price
-    });
-    setIsEditServiceOpen(true);
-  };
-
-  const handleDeleteService = async (serviceId: string) => {
-    if (!confirm("Are you sure you want to delete this service?")) return;
-
-    try {
-      const updatedServices = mentorshipServices.filter(s => s.id !== serviceId);
-      setMentorshipServices(updatedServices);
-      
-      const { updateMentorshipProfile } = await import("@/lib/firestore");
-      await updateMentorshipProfile(user!.uid, {
-        isMentorshipEnabled,
-        mentorshipServices: updatedServices
-      });
-      
-      toast({
-        title: "Service Deleted",
-        description: "Mentorship service has been removed successfully"
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete mentorship service",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleUpdateService = async () => {
-    if (!newService.title || !newService.description || !editingService) return;
-
-    try {
-      const updatedServices = mentorshipServices.map(s => 
-        s.id === editingService.id 
-          ? { ...s, ...newService }
-          : s
-      );
-      setMentorshipServices(updatedServices);
-      
-      const { updateMentorshipProfile } = await import("@/lib/firestore");
-      await updateMentorshipProfile(user!.uid, {
-        isMentorshipEnabled,
-        mentorshipServices: updatedServices
-      });
-      
-      setNewService({ title: '', description: '', duration: 60, price: 2500 });
-      setEditingService(null);
-      setIsEditServiceOpen(false);
-      toast({
-        title: "Service Updated",
-        description: "Mentorship service has been updated successfully"
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update mentorship service",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleSessionStatusUpdate = (sessionId: string, status: string) => {
-    setUpcomingSessions(sessions => 
-      sessions.map(session => 
-        session.id === sessionId ? { ...session, status } : session
-      )
-    );
-    toast({
-      title: "Session Updated",
-      description: `Session has been ${status}`
-    });
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Management</h2>
-        <div className="flex items-center gap-3">
-          <Badge className={isMentorshipEnabled ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-            {isMentorshipEnabled ? "Active" : "Inactive"}
-          </Badge>
-          {isMentorshipEnabled && (
-            <Badge variant={user?.paymentSetupCompleted ? "default" : "secondary"} className="flex items-center gap-1">
-              <CreditCard className="h-3 w-3" />
-              {user?.paymentSetupCompleted ? 
-                `${user?.paymentMethod === 'upi' ? 'UPI' : 'Razorpay'} Ready` : 
-                "Payment Setup Optional"
-              }
-            </Badge>
-          )}
-          <Button onClick={handleToggleMentorship} variant={isMentorshipEnabled ? "outline" : "default"}>
-            {isMentorshipEnabled ? "Disable Mentorship" : "Enable Mentorship"}
-          </Button>
-          {isMentorshipEnabled && (
-            <Button 
-              onClick={() => setIsDualPaymentSetupOpen(true)}
-              variant={user?.paymentSetupCompleted ? "outline" : "default"}
-              size="sm"
-            >
-              <CreditCard className="h-4 w-4 mr-2" />
-              {user?.paymentSetupCompleted ? "Change Payment Method" : "Setup Payments"}
-            </Button>
-          )}
-        </div>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Platform</h2>
+        <ComingSoonBadge feature="Coming Soon" variant="sparkle" size="lg" />
       </div>
 
-      {!isMentorshipEnabled ? (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="max-w-md mx-auto space-y-4">
-              <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-20 h-20 mx-auto flex items-center justify-center">
-                <Users2 className="h-10 w-10 text-purple-600" />
-              </div>
-              <h3 className="text-xl font-semibold">Start Your Mentorship Journey</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Share your expertise with job seekers and earn ₹2,500-₹5,000 per session
-              </p>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
-                <strong>Flexible Setup:</strong> Enable mentorship now, set up payments later when you receive your first booking!
-              </div>
-              <Button onClick={handleToggleMentorship} className="w-full">
-                <BookOpen className="h-4 w-4 mr-2" />
-                Enable Mentorship
-              </Button>
+      <Card>
+        <CardContent className="p-12 text-center">
+          <div className="max-w-md mx-auto space-y-4">
+            <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+              <Users className="h-12 w-12 text-purple-600" />
             </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {/* Payment Setup Info for Enabled Mentorship */}
-          {!user?.paymentSetupCompleted && (
-            <Card className="border-blue-200 bg-blue-50">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div className="bg-blue-100 p-2 rounded-lg">
-                    <CreditCard className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-medium text-blue-800 mb-1">Payment Setup Optional</h4>
-                    <p className="text-sm text-blue-700 mb-3">
-                      Your mentorship is now active! You can list services and receive booking requests. 
-                      Payment setup is only required when someone actually books a session with you.
-                    </p>
-                    <Button 
-                      size="sm" 
-                      onClick={() => setIsDualPaymentSetupOpen(true)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      Setup Payments Now (Optional)
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Mentorship Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Total Sessions</p>
-                    <p className="text-2xl font-bold">{mentorStats.totalSessions}</p>
-                  </div>
-                  <Users className="h-8 w-8 text-blue-600" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Average Rating</p>
-                    <p className="text-2xl font-bold flex items-center gap-1">
-                      {mentorStats.averageRating}
-                      <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                    </p>
-                  </div>
-                  <Award className="h-8 w-8 text-yellow-600" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Total Earnings</p>
-                    <p className="text-2xl font-bold">₹{mentorStats.totalEarnings.toLocaleString()}</p>
-                  </div>
-                  <DollarSign className="h-8 w-8 text-green-600" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Active Students</p>
-                    <p className="text-2xl font-bold">{mentorStats.activeStudents}</p>
-                  </div>
-                  <UserPlus className="h-8 w-8 text-purple-600" />
-                </div>
-              </CardContent>
-            </Card>
+            <h3 className="text-xl font-semibold">Mentorship Feature Coming Soon!</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Offer paid mentorship sessions with video calls, payment integration, and scheduling. 
+              Earn extra income by sharing your expertise!
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                <Video className="h-4 w-4" />
+                <span>Video Call Integration</span>
+              </div>
+              <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                <CreditCard className="h-4 w-4" />
+                <span>Payment Processing</span>
+              </div>
+              <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+                <Calendar className="h-4 w-4" />
+                <span>Session Scheduling</span>
+              </div>
+            </div>
+            <Button variant="outline" className="w-full">
+              <Bell className="h-4 w-4 mr-2" />
+              Notify Me When Available
+            </Button>
           </div>
-
-          {/* Mentorship Services */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Mentorship Services</CardTitle>
-                <CardDescription>Manage your mentorship offerings and pricing</CardDescription>
-              </div>
-              <Dialog open={isAddServiceOpen} onOpenChange={setIsAddServiceOpen}>
-                <DialogTrigger asChild>
-                  <Button>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Service
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Mentorship Service</DialogTitle>
-                    <DialogDescription>Create a new service offering for job seekers</DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="title">Service Title</Label>
-                      <Input
-                        id="title"
-                        value={newService.title}
-                        onChange={(e) => setNewService({...newService, title: e.target.value})}
-                        placeholder="e.g., Career Guidance Session"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="description">Description</Label>
-                      <Textarea
-                        id="description"
-                        value={newService.description}
-                        onChange={(e) => setNewService({...newService, description: e.target.value})}
-                        placeholder="Describe what this service includes..."
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="duration">Duration (minutes)</Label>
-                        <Input
-                          id="duration"
-                          type="number"
-                          value={newService.duration}
-                          onChange={(e) => setNewService({...newService, duration: parseInt(e.target.value)})}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="price">Price (₹)</Label>
-                        <Input
-                          id="price"
-                          type="number"
-                          value={newService.price}
-                          onChange={(e) => setNewService({...newService, price: parseInt(e.target.value)})}
-                        />
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" onClick={() => setIsAddServiceOpen(false)}>Cancel</Button>
-                      <Button onClick={handleAddService}>Add Service</Button>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
-
-              {/* Edit Service Dialog */}
-              <Dialog open={isEditServiceOpen} onOpenChange={setIsEditServiceOpen}>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Edit Mentorship Service</DialogTitle>
-                    <DialogDescription>Update your service offering details</DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="edit-title">Service Title</Label>
-                      <Input
-                        id="edit-title"
-                        value={newService.title}
-                        onChange={(e) => setNewService({...newService, title: e.target.value})}
-                        placeholder="e.g., Career Guidance Session"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="edit-description">Description</Label>
-                      <Textarea
-                        id="edit-description"
-                        value={newService.description}
-                        onChange={(e) => setNewService({...newService, description: e.target.value})}
-                        placeholder="Describe what this service includes..."
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="edit-duration">Duration (minutes)</Label>
-                        <Input
-                          id="edit-duration"
-                          type="number"
-                          value={newService.duration}
-                          onChange={(e) => setNewService({...newService, duration: parseInt(e.target.value)})}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-price">Price (₹)</Label>
-                        <Input
-                          id="edit-price"
-                          type="number"
-                          value={newService.price}
-                          onChange={(e) => setNewService({...newService, price: parseInt(e.target.value)})}
-                        />
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" onClick={() => setIsEditServiceOpen(false)}>Cancel</Button>
-                      <Button onClick={handleUpdateService}>Update Service</Button>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {mentorshipServices.map((service) => (
-                  <Card key={service.id} className="border-l-4 border-l-purple-500">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-semibold">{service.title}</h4>
-                          <p className="text-sm text-gray-600 mt-1">{service.description}</p>
-                          <div className="flex items-center gap-4 mt-2">
-                            <Badge variant="outline">{service.duration} mins</Badge>
-                            <Badge className="bg-green-100 text-green-800">₹{service.price}</Badge>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleEditService(service)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleDeleteService(service.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Upcoming Sessions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Sessions</CardTitle>
-              <CardDescription>Manage your scheduled mentorship sessions</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {upcomingSessions.length === 0 ? (
-                <div className="text-center py-8">
-                  <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming sessions</h3>
-                  <p className="text-gray-500">New session requests will appear here</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {upcomingSessions.map((session) => (
-                    <Card key={session.id} className="border-l-4 border-l-blue-500">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-semibold">{session.seekerName}</h4>
-                              <Badge className={session.status === 'confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
-                                {session.status}
-                              </Badge>
-                            </div>
-                            <p className="text-sm text-gray-600 mb-1">{session.sessionType}</p>
-                            <div className="flex items-center gap-4 text-sm text-gray-500">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4" />
-                                {session.date}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Clock className="h-4 w-4" />
-                                {session.time}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex gap-2">
-                            {session.status === 'pending' && (
-                              <>
-                                <Button 
-                                  size="sm" 
-                                  onClick={() => handleSessionStatusUpdate(session.id, 'confirmed')}
-                                >
-                                  <CheckCircle className="h-4 w-4 mr-1" />
-                                  Accept
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => handleSessionStatusUpdate(session.id, 'declined')}
-                                >
-                                  <XCircle className="h-4 w-4 mr-1" />
-                                  Decline
-                                </Button>
-                              </>
-                            )}
-                            {session.status === 'confirmed' && (
-                              <Button size="sm">
-                                <Video className="h-4 w-4 mr-1" />
-                                Join Call
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-      
-      {/* Dual Payment Setup Modal */}
-      {user && (
-        <DualPaymentSetup
-          isOpen={isDualPaymentSetupOpen}
-          onClose={() => setIsDualPaymentSetupOpen(false)}
-          user={user}
-          onPaymentSetup={(method, accountId) => {
-            toast({
-              title: `${method === 'upi' ? 'UPI' : 'Razorpay'} Connected!`,
-              description: `You can now receive payments via ${method === 'upi' ? 'UPI' : 'Razorpay marketplace'}`,
-            });
-            setIsDualPaymentSetupOpen(false);
-          }}
-        />
-      )}
-
-      {/* Fallback Mentor Account Setup Modal */}
-      {user && (
-        <MentorAccountSetup
-          isOpen={isMentorAccountSetupOpen}
-          onClose={() => setIsMentorAccountSetupOpen(false)}
-          user={user}
-          onAccountSetup={(accountId) => {
-            toast({
-              title: "Account Connected!",
-              description: "You can now receive mentorship payments directly",
-            });
-            setIsMentorAccountSetupOpen(false);
-          }}
-        />
-      )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

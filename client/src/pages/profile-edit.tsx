@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Upload, User, Save, Loader2 } from "lucide-react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { updateUserProfile, getUserProfile, type FirestoreUser } from "@/lib/firestore";
+import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 import FileUpload from "@/components/file-upload";
 
@@ -29,11 +29,14 @@ export default function ProfileEdit() {
     experience: "",
     location: "",
     bio: "",
+    skills: [] as string[],
     linkedinUrl: "",
     githubUrl: "",
     websiteUrl: "",
     profileImageUrl: ""
   });
+  
+  const [skillInput, setSkillInput] = useState("");
   
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -62,6 +65,7 @@ export default function ProfileEdit() {
           experience: profile.experience || "",
           location: profile.location || "",
           bio: profile.bio || "",
+          skills: profile.skills || [],
           linkedinUrl: profile.linkedinUrl || "",
           githubUrl: profile.githubUrl || "",
           websiteUrl: profile.websiteUrl || "",
@@ -74,6 +78,7 @@ export default function ProfileEdit() {
           firstName: user.displayName?.split(" ")[0] || "",
           lastName: user.displayName?.split(" ").slice(1).join(" ") || "",
           email: user.email || "",
+          skills: [],
           profileImageUrl: user.photoURL || ""
         }));
       }
@@ -122,6 +127,9 @@ export default function ProfileEdit() {
 
     setIsSaving(true);
     try {
+      // Get current user profile to include role and other fields
+      const currentProfile = await getUserProfile(user.uid);
+      
       const updateData: Partial<FirestoreUser> = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
@@ -132,12 +140,18 @@ export default function ProfileEdit() {
         experience: formData.experience.trim(),
         location: formData.location.trim(),
         bio: formData.bio.trim(),
+        skills: formData.skills,
         linkedinUrl: formData.linkedinUrl.trim(),
         githubUrl: formData.githubUrl.trim(),
         websiteUrl: formData.websiteUrl.trim(),
-        profileImageUrl: formData.profileImageUrl.trim(),
-        updatedAt: new Date()
+        profileImageUrl: formData.profileImageUrl.trim()
       };
+
+      // Check if profile will be complete after this update
+      const tempUser = { ...currentProfile, ...updateData } as FirestoreUser;
+      if (isProfileComplete(tempUser)) {
+        updateData.profileCompleted = true;
+      }
 
       await updateUserProfile(user.uid, updateData);
       
