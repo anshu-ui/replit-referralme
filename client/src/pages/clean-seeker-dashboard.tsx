@@ -106,6 +106,54 @@ export default function CleanSeekerDashboard() {
     setSelectedJob(null);
   };
 
+  // Mock mentors data for mentorship section
+  const mockMentors = [
+    {
+      id: 1,
+      name: "Sarah Johnson",
+      title: "Senior Software Engineer",
+      company: "Google",
+      rating: 4.9,
+      sessions: 47,
+      available: true,
+      nextSlot: "Tomorrow, 2:00 PM",
+      expertise: ["React", "Node.js", "System Design", "Career Growth"]
+    },
+    {
+      id: 2,
+      name: "Michael Chen",
+      title: "Product Manager",
+      company: "Microsoft",
+      rating: 4.8,
+      sessions: 32,
+      available: true,
+      nextSlot: "Friday, 10:00 AM",
+      expertise: ["Product Strategy", "Agile", "Leadership", "Data Analysis"]
+    },
+    {
+      id: 3,
+      name: "Emily Rodriguez",
+      title: "UX Designer",
+      company: "Adobe",
+      rating: 4.9,
+      sessions: 28,
+      available: false,
+      nextSlot: "Next week",
+      expertise: ["UI/UX Design", "Figma", "User Research", "Design Systems"]
+    },
+    {
+      id: 4,
+      name: "David Kumar",
+      title: "Data Scientist",
+      company: "Netflix",
+      rating: 4.7,
+      sessions: 19,
+      available: true,
+      nextSlot: "Monday, 4:00 PM",
+      expertise: ["Machine Learning", "Python", "SQL", "Statistics"]
+    }
+  ];
+
   const handleATSAnalysis = async () => {
     if (!resumeFile) {
       toast({
@@ -202,9 +250,9 @@ export default function CleanSeekerDashboard() {
               <Bot className="h-4 w-4" />
               AI Match
             </TabsTrigger>
-            <TabsTrigger value="tools" className="flex items-center gap-2 text-xs">
-              <Target className="h-4 w-4" />
-              Tools
+            <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
+              <BookOpen className="h-4 w-4" />
+              Mentorship
             </TabsTrigger>
           </TabsList>
 
@@ -1450,6 +1498,78 @@ export default function CleanSeekerDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Mentorship Tab */}
+          <TabsContent value="mentorship" className="space-y-6">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Find Mentors</h2>
+                <Button>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Become a Mentor
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {mockMentors.map((mentor: any) => (
+                  <Card key={mentor.id}>
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4 mb-4">
+                        <Avatar className="w-12 h-12">
+                          <AvatarFallback>{mentor.name[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900 dark:text-white">{mentor.name}</h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">{mentor.title}</p>
+                          <p className="text-sm text-gray-500">{mentor.company}</p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <div className="flex items-center gap-1">
+                              <Star className="h-4 w-4 text-yellow-500" />
+                              <span className="text-sm font-medium">{mentor.rating}</span>
+                            </div>
+                            <span className="text-sm text-gray-500">•</span>
+                            <span className="text-sm text-gray-500">{mentor.sessions} sessions</span>
+                          </div>
+                        </div>
+                        <Badge variant={mentor.available ? "default" : "secondary"}>
+                          {mentor.available ? "Available" : "Busy"}
+                        </Badge>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Expertise:</p>
+                          <div className="flex flex-wrap gap-1">
+                            {mentor.expertise.map((skill: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-xs">{skill}</Badge>
+                            ))}
+                          </div>
+                        </div>
+
+                        {mentor.available && (
+                          <div>
+                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Next Available:</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">{mentor.nextSlot}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex gap-2 pt-4 border-t mt-4">
+                        <Button size="sm" className="flex-1">
+                          <Calendar className="h-4 w-4 mr-1" />
+                          Book Session
+                        </Button>
+                        <Button variant="outline" size="sm">
+                          <MessageCircle className="h-4 w-4 mr-1" />
+                          Message
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

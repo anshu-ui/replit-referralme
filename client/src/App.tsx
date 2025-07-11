@@ -9,7 +9,7 @@ import FirebaseLanding from "@/pages/firebase-landing";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import ComprehensiveReferrerDashboard from "@/pages/comprehensive-referrer-dashboard";
-import ComprehensiveSeekerDashboard from "@/pages/comprehensive-seeker-dashboard";
+import CleanSeekerDashboard from "@/pages/clean-seeker-dashboard";
 import Demo from "@/pages/demo";
 import NewLanding from "@/pages/new-landing";
 import RoleSelection from "@/pages/role-selection";
@@ -73,18 +73,18 @@ function Router() {
   // If authenticated with role, show appropriate dashboard
   return (
     <Switch>
-      <Route path="/" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
-      <Route path="/dashboard" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
+      <Route path="/" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
+      <Route path="/dashboard" component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
       <Route path="/enhanced-referrer-dashboard" component={ComprehensiveReferrerDashboard} />
       <Route path="/referrer-dashboard" component={ComprehensiveReferrerDashboard} />
-      <Route path="/seeker-dashboard" component={ComprehensiveSeekerDashboard} />
+      <Route path="/seeker-dashboard" component={CleanSeekerDashboard} />
       <Route path="/post-job" component={JobPostingPage} />
       <Route path="/job-posting-form" component={CreateJobPosting} />
       <Route path="/create-job" component={CreateJobPosting} />
       <Route path="/job/:id" component={({ params }) => <JobDetails jobId={params.id} />} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
-      <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : ComprehensiveSeekerDashboard} />
+      <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );
 }
