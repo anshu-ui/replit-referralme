@@ -352,7 +352,11 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* Mentorship Tab */}
           <TabsContent value="mentorship" className="space-y-6">
-            <MentorshipSection />
+            <MentorshipSection 
+              user={user} 
+              isMentorAccountSetupOpen={isMentorAccountSetupOpen}
+              setIsMentorAccountSetupOpen={setIsMentorAccountSetupOpen}
+            />
           </TabsContent>
         </Tabs>
 
@@ -1501,8 +1505,13 @@ function EarningsSection() {
 }
 
 // Mentorship Section
-function MentorshipSection() {
-  const { user } = useFirebaseAuth();
+interface MentorshipSectionProps {
+  user: any;
+  isMentorAccountSetupOpen: boolean;
+  setIsMentorAccountSetupOpen: (open: boolean) => void;
+}
+
+function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountSetupOpen }: MentorshipSectionProps) {
   const { toast } = useToast();
   const [isMentorshipEnabled, setIsMentorshipEnabled] = useState(false);
   const [mentorshipServices, setMentorshipServices] = useState([]);
