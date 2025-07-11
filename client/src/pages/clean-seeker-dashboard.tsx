@@ -534,12 +534,12 @@ export default function CleanSeekerDashboard() {
               </Card>
 
               {/* Career Tools Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* ATS Resume Analyzer */}
-                <Card className="hover:shadow-md transition-shadow">
+                <Card className="hover:shadow-lg transition-all duration-200 border-2 hover:border-blue-200">
                   <CardHeader>
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-100 rounded-lg">
+                      <div className="p-3 bg-blue-100 rounded-xl">
                         <FileText className="h-6 w-6 text-blue-600" />
                       </div>
                       <div>
@@ -550,145 +550,68 @@ export default function CleanSeekerDashboard() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-gray-600 mb-4">
-                      Get instant feedback on your resume's ATS compatibility and receive personalized suggestions.
+                      Get instant feedback on your resume's ATS compatibility and receive personalized suggestions for improvement.
                     </p>
                     <Button 
-                      className="w-full"
+                      className="w-full mb-3"
                       onClick={() => setIsATSAnalyzerOpen(true)}
                     >
                       <Upload className="h-4 w-4 mr-2" />
                       Analyze Resume
                     </Button>
                     {atsAnalysisResult && (
-                      <div className="mt-3 p-3 bg-blue-50 rounded-lg">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium">Last ATS Score:</span>
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium">Overall Score:</span>
                           <Badge variant="secondary" className="text-blue-700">
                             {atsAnalysisResult.overallScore}/100
                           </Badge>
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          Last analyzed: Just now
                         </div>
                       </div>
                     )}
                   </CardContent>
                 </Card>
 
-                {/* Interview Preparation */}
-                <Card className="hover:shadow-md transition-shadow">
+                {/* Application Tracker */}
+                <Card className="hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200">
                   <CardHeader>
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-green-100 rounded-lg">
-                        <Users className="h-6 w-6 text-green-600" />
+                      <div className="p-3 bg-green-100 rounded-xl">
+                        <BarChart3 className="h-6 w-6 text-green-600" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg">Interview Preparation</CardTitle>
-                        <CardDescription>Practice with AI mock interviews</CardDescription>
+                        <CardTitle className="text-lg">Application Tracker</CardTitle>
+                        <CardDescription>Track your job applications</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-gray-600 mb-4">
-                      Practice common interview questions, behavioral scenarios, and technical challenges.
+                      Monitor all your applications, response rates, and interview progress in one place.
                     </p>
-                    <Button variant="outline" className="w-full" disabled>
-                      <Clock className="h-4 w-4 mr-2" />
-                      Coming Soon
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                {/* 1-on-1 Mentorship */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-purple-100 rounded-lg">
-                        <UserPlus className="h-6 w-6 text-purple-600" />
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Total Applications</span>
+                        <Badge variant="outline">{realStats.totalApplications}</Badge>
                       </div>
-                      <div>
-                        <CardTitle className="text-lg">1-on-1 Mentorship</CardTitle>
-                        <CardDescription>Connect with industry experts</CardDescription>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Pending</span>
+                        <Badge variant="outline">{realStats.pending}</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Interviews</span>
+                        <Badge variant="outline">{realStats.interviews}</Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">Success Rate</span>
+                        <Badge variant="outline" className="text-green-600">
+                          {realStats.totalApplications > 0 ? Math.round((realStats.interviews / realStats.totalApplications) * 100) : 0}%
+                        </Badge>
                       </div>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Book personalized career guidance sessions with experienced professionals in your field.
-                    </p>
-                    <Button variant="outline" className="w-full" disabled>
-                      <Clock className="h-4 w-4 mr-2" />
-                      Coming Soon
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                {/* Salary Negotiation */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-yellow-100 rounded-lg">
-                        <DollarSign className="h-6 w-6 text-yellow-600" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">Salary Negotiation</CardTitle>
-                        <CardDescription>Master the art of negotiation</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Learn proven strategies to negotiate better compensation packages and benefits.
-                    </p>
-                    <Button variant="outline" className="w-full" disabled>
-                      <Clock className="h-4 w-4 mr-2" />
-                      Coming Soon
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                {/* Career Path Planner */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-indigo-100 rounded-lg">
-                        <Target className="h-6 w-6 text-indigo-600" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">Career Path Planner</CardTitle>
-                        <CardDescription>AI-powered career roadmap</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Get personalized career recommendations based on your skills and goals.
-                    </p>
-                    <Button variant="outline" className="w-full" disabled>
-                      <Clock className="h-4 w-4 mr-2" />
-                      Coming Soon
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                {/* Skill Assessment */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-100 rounded-lg">
-                        <Award className="h-6 w-6 text-red-600" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">Skill Assessment</CardTitle>
-                        <CardDescription>Evaluate your technical skills</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Take comprehensive assessments to benchmark your skills against industry standards.
-                    </p>
-                    <Button variant="outline" className="w-full" disabled>
-                      <Clock className="h-4 w-4 mr-2" />
-                      Coming Soon
-                    </Button>
                   </CardContent>
                 </Card>
               </div>
