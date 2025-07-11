@@ -115,17 +115,18 @@ The application is designed to be easily deployable on Replit with minimal confi
 
 ## Recent Changes
 
-**January 11, 2025 - Complete Unified Dual Payment System Integration:**
+**January 11, 2025 - Complete Dual Payment System with Razorpay Fixes:**
 ✓ Built comprehensive dual payment system supporting both UPI and Razorpay payment methods
 ✓ Created unified dual-payment-setup component allowing mentors to choose preferred payment method
 ✓ Enhanced mentorship booking modal with intelligent payment method selection UI
-✓ Added detailed payment method comparison showing benefits and features of each option
-✓ Integrated seamless UPI direct payment flow with instant transfers and zero fees
-✓ Maintained secure Razorpay marketplace payment flow with multiple payment options
-✓ Fixed state management issues in referrer dashboard for dual payment setup
-✓ Created flexible payment architecture supporting individual mentors (UPI) and business users (Razorpay)
-✓ Enhanced user experience with clear payment method benefits and selection guidance
-→ Complete dual payment ecosystem maximizing mentor adoption and payment accessibility
+✓ Fixed Razorpay merchant ID configuration issues by simplifying to Key ID only setup
+✓ Removed Firebase Admin dependency from Razorpay payments for direct payment flow
+✓ Made Razorpay the primary recommended payment method with instant confirmation
+✓ Updated payment validation and error handling for better user experience
+✓ Integrated seamless UPI direct payment flow with manual confirmation process
+✓ Added clear setup instructions for Razorpay Key ID from dashboard
+✓ Enhanced payment method descriptions to show automatic vs manual confirmation
+→ Complete working dual payment system with Razorpay as primary, UPI as backup option
 
 **January 11, 2025 - Enhanced Flexible Mentorship Enablement System:**
 ✓ Decoupled mentorship activation from payment setup requirement
