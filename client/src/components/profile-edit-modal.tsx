@@ -66,6 +66,38 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
     console.log("Profile edit form submitted with data:", profileData);
     console.log("User UID:", user.uid);
     
+    // Validation - check all required fields
+    const requiredFields = [
+      { field: 'displayName', label: 'Name' },
+      { field: 'email', label: 'Email' },
+      { field: 'phoneNumber', label: 'Phone Number' },
+      { field: 'experience', label: 'Experience' },
+      { field: 'designation', label: 'Job Title' },
+      { field: 'company', label: 'Company' },
+      { field: 'location', label: 'Location' },
+      { field: 'bio', label: 'Bio' }
+    ];
+
+    const emptyFields = requiredFields.filter(({ field }) => !profileData[field]?.trim());
+    
+    if (emptyFields.length > 0) {
+      toast({
+        title: "Missing Required Fields",
+        description: `Please fill in: ${emptyFields.map(f => f.label).join(', ')}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (profileData.skills.length === 0) {
+      toast({
+        title: "Skills Required",
+        description: "Please add at least one skill to your profile",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsLoading(true);
     try {
       console.log("About to update user profile...");
@@ -79,10 +111,16 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       
       toast({
         title: "Profile Updated",
-        description: "Your profile has been successfully updated.",
+        description: "Your profile has been successfully updated. Redirecting to dashboard...",
       });
       
       onClose();
+      
+      // Redirect to dashboard after a short delay
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1000);
+      
     } catch (error) {
       console.error("Error updating profile:", error);
       toast({
@@ -135,43 +173,43 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
           {/* Basic Info */}
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="displayName">Full Name</Label>
+              <Label htmlFor="displayName">Full Name *</Label>
               <Input
                 id="displayName"
                 value={profileData.displayName}
                 onChange={(e) => handleInputChange("displayName", e.target.value)}
-                placeholder="Enter your full name"
+                placeholder="Enter your full name (required)"
               />
             </div>
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email *</Label>
               <Input
                 id="email"
                 type="email"
                 value={profileData.email}
                 onChange={(e) => handleInputChange("email", e.target.value)}
-                placeholder="your@email.com"
+                placeholder="your@email.com (required)"
               />
             </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="phoneNumber">Phone Number</Label>
+              <Label htmlFor="phoneNumber">Phone Number *</Label>
               <Input
                 id="phoneNumber"
                 value={profileData.phoneNumber}
                 onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
-                placeholder="+1 (555) 123-4567"
+                placeholder="+1 (555) 123-4567 (required)"
               />
             </div>
             <div>
-              <Label htmlFor="location">Location</Label>
+              <Label htmlFor="location">Location *</Label>
               <Input
                 id="location"
                 value={profileData.location}
                 onChange={(e) => handleInputChange("location", e.target.value)}
-                placeholder="City, Country"
+                placeholder="City, Country (required)"
               />
             </div>
           </div>
@@ -179,32 +217,32 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
           {/* Professional Info */}
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="designation">Current Designation</Label>
+              <Label htmlFor="designation">Current Designation *</Label>
               <Input
                 id="designation"
                 value={profileData.designation}
                 onChange={(e) => handleInputChange("designation", e.target.value)}
-                placeholder="e.g., Software Engineer"
+                placeholder="e.g., Software Engineer (required)"
               />
             </div>
             <div>
-              <Label htmlFor="company">Company</Label>
+              <Label htmlFor="company">Company *</Label>
               <Input
                 id="company"
                 value={profileData.company}
                 onChange={(e) => handleInputChange("company", e.target.value)}
-                placeholder="Current company name"
+                placeholder="Current company name (required)"
               />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="experience">Years of Experience</Label>
+            <Label htmlFor="experience">Years of Experience *</Label>
             <Input
               id="experience"
               value={profileData.experience}
               onChange={(e) => handleInputChange("experience", e.target.value)}
-              placeholder="e.g., 3-5 years"
+              placeholder="e.g., 3-5 years (required)"
             />
           </div>
 
@@ -220,7 +258,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
 
           {/* Bio */}
           <div>
-            <Label htmlFor="bio">Bio</Label>
+            <Label htmlFor="bio">Bio *</Label>
             <Textarea
               id="bio"
               value={profileData.bio}

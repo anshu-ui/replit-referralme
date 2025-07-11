@@ -115,11 +115,34 @@ export default function ProfileEdit() {
   const handleSave = async () => {
     if (!user) return;
 
-    // Basic validation
-    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+    // Comprehensive validation - check all required fields
+    const requiredFields = [
+      { field: 'firstName', label: 'First Name' },
+      { field: 'lastName', label: 'Last Name' },
+      { field: 'email', label: 'Email' },
+      { field: 'phoneNumber', label: 'Phone Number' },
+      { field: 'experience', label: 'Experience' },
+      { field: 'designation', label: 'Job Title' },
+      { field: 'company', label: 'Company' },
+      { field: 'location', label: 'Location' },
+      { field: 'bio', label: 'Bio' }
+    ];
+
+    const emptyFields = requiredFields.filter(({ field }) => !formData[field]?.trim());
+    
+    if (emptyFields.length > 0) {
       toast({
-        title: "Error",
-        description: "First name and last name are required",
+        title: "Missing Required Fields",
+        description: `Please fill in: ${emptyFields.map(f => f.label).join(', ')}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.skills.length === 0) {
+      toast({
+        title: "Skills Required",
+        description: "Please add at least one skill to your profile",
         variant: "destructive",
       });
       return;
@@ -157,16 +180,14 @@ export default function ProfileEdit() {
       
       toast({
         title: "Success",
-        description: "Profile updated successfully",
+        description: "Profile updated successfully. Redirecting to dashboard...",
       });
 
-      // Navigate back to dashboard based on user role
-      const profile = await getUserProfile(user.uid);
-      if (profile?.role === "referrer") {
-        setLocation("/referrer-dashboard");
-      } else {
-        setLocation("/seeker-dashboard");
-      }
+      // Navigate to dashboard after a short delay
+      setTimeout(() => {
+        setLocation("/");
+      }, 1000);
+      
     } catch (error) {
       console.error("Error updating profile:", error);
       toast({
@@ -280,7 +301,7 @@ export default function ProfileEdit() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email">Email Address *</Label>
                 <Input
                   id="email"
                   type="email"
@@ -293,12 +314,12 @@ export default function ProfileEdit() {
                 <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
               </div>
               <div>
-                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Label htmlFor="phoneNumber">Phone Number *</Label>
                 <Input
                   id="phoneNumber"
                   value={formData.phoneNumber}
                   onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="Enter your phone number (required)"
                   className="mt-1"
                 />
               </div>
@@ -310,22 +331,22 @@ export default function ProfileEdit() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="designation">Job Title / Designation</Label>
+                  <Label htmlFor="designation">Job Title / Designation *</Label>
                   <Input
                     id="designation"
                     value={formData.designation}
                     onChange={(e) => handleInputChange("designation", e.target.value)}
-                    placeholder="Software Engineer, Product Manager, etc."
+                    placeholder="Software Engineer, Product Manager, etc. (required)"
                     className="mt-1"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="company">Company</Label>
+                  <Label htmlFor="company">Company *</Label>
                   <Input
                     id="company"
                     value={formData.company}
                     onChange={(e) => handleInputChange("company", e.target.value)}
-                    placeholder="Google, Microsoft, Startup, etc."
+                    placeholder="Google, Microsoft, Startup, etc. (required)"
                     className="mt-1"
                   />
                 </div>
@@ -333,13 +354,13 @@ export default function ProfileEdit() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="experience">Years of Experience</Label>
+                  <Label htmlFor="experience">Years of Experience *</Label>
                   <Select 
                     value={formData.experience} 
                     onValueChange={(value) => handleInputChange("experience", value)}
                   >
                     <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Select experience level" />
+                      <SelectValue placeholder="Select experience level (required)" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="0-1">0-1 years</SelectItem>
@@ -351,24 +372,24 @@ export default function ProfileEdit() {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="location">Location</Label>
+                  <Label htmlFor="location">Location *</Label>
                   <Input
                     id="location"
                     value={formData.location}
                     onChange={(e) => handleInputChange("location", e.target.value)}
-                    placeholder="San Francisco, New York, Remote, etc."
+                    placeholder="San Francisco, New York, Remote, etc. (required)"
                     className="mt-1"
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="bio">Professional Bio</Label>
+                <Label htmlFor="bio">Professional Bio *</Label>
                 <Textarea
                   id="bio"
                   value={formData.bio}
                   onChange={(e) => handleInputChange("bio", e.target.value)}
-                  placeholder="Tell us about your professional background, skills, and interests..."
+                  placeholder="Tell us about your professional background, skills, and interests... (required)"
                   className="mt-1"
                   rows={4}
                 />
