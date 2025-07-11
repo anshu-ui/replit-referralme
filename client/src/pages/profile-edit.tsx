@@ -15,7 +15,7 @@ import FileUpload from "@/components/file-upload";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();
-  const { user } = useFirebaseAuth();
+  const { user, refreshUser } = useFirebaseAuth();
   const { toast } = useToast();
   
   // Form state
@@ -171,15 +171,29 @@ export default function ProfileEdit() {
 
       await updateUserProfile(user.uid, updateData);
       
+      // Refresh user data to ensure app routing sees updated profile
+      await refreshUser();
+      
       toast({
-        title: "Success",
+        title: "Success", 
         description: "Profile updated successfully. Redirecting to dashboard...",
       });
 
-      // Immediately navigate to dashboard
-      console.log("Attempting immediate redirect to dashboard from profile edit page...");
-      setLocation("/");
-      console.log("Immediate redirect command executed from profile edit page");
+      // Force redirect to dashboard using multiple methods
+      console.log("Attempting redirect to dashboard from profile edit page...");
+      try {
+        setLocation("/");
+        console.log("setLocation executed");
+        
+        // Fallback: force navigation if router doesn't work
+        setTimeout(() => {
+          console.log("Fallback redirect using window.location");
+          window.location.href = "/";
+        }, 500);
+      } catch (error) {
+        console.error("Redirect error:", error);
+        window.location.href = "/";
+      }
       
     } catch (error) {
       console.error("Error updating profile:", error);

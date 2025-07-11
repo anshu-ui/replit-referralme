@@ -111,10 +111,21 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       
       onClose();
       
-      // Immediately redirect to dashboard
-      console.log("Attempting immediate redirect to dashboard...");
-      setLocation('/');
-      console.log("Immediate redirect command executed");
+      // Force redirect to dashboard using multiple methods
+      console.log("Attempting redirect to dashboard from modal...");
+      try {
+        setLocation('/');
+        console.log("setLocation executed from modal");
+        
+        // Fallback: force navigation if router doesn't work
+        setTimeout(() => {
+          console.log("Fallback redirect using window.location from modal");
+          window.location.href = "/";
+        }, 500);
+      } catch (error) {
+        console.error("Redirect error from modal:", error);
+        window.location.href = "/";
+      }
       
     } catch (error) {
       console.error("Error updating profile:", error);
