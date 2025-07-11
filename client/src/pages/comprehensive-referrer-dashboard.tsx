@@ -1656,25 +1656,25 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
             {isMentorshipEnabled ? "Active" : "Inactive"}
           </Badge>
           {isMentorshipEnabled && (
-            <Badge variant={user?.paymentSetupCompleted ? "default" : "destructive"} className="flex items-center gap-1">
+            <Badge variant={user?.paymentSetupCompleted ? "default" : "secondary"} className="flex items-center gap-1">
               <CreditCard className="h-3 w-3" />
               {user?.paymentSetupCompleted ? 
                 `${user?.paymentMethod === 'upi' ? 'UPI' : 'Razorpay'} Ready` : 
-                "Setup Required"
+                "Payment Setup Optional"
               }
             </Badge>
           )}
           <Button onClick={handleToggleMentorship} variant={isMentorshipEnabled ? "outline" : "default"}>
             {isMentorshipEnabled ? "Disable Mentorship" : "Enable Mentorship"}
           </Button>
-          {isMentorshipEnabled && !user?.paymentSetupCompleted && (
+          {isMentorshipEnabled && (
             <Button 
               onClick={() => setIsDualPaymentSetupOpen(true)}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              variant={user?.paymentSetupCompleted ? "outline" : "default"}
               size="sm"
             >
               <CreditCard className="h-4 w-4 mr-2" />
-              Setup Payments
+              {user?.paymentSetupCompleted ? "Change Payment Method" : "Setup Payments"}
             </Button>
           )}
         </div>
@@ -1691,6 +1691,9 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
               <p className="text-gray-600 dark:text-gray-400">
                 Share your expertise with job seekers and earn ₹2,500-₹5,000 per session
               </p>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+                <strong>Flexible Setup:</strong> Enable mentorship now, set up payments later when you receive your first booking!
+              </div>
               <Button onClick={handleToggleMentorship} className="w-full">
                 <BookOpen className="h-4 w-4 mr-2" />
                 Enable Mentorship
@@ -1700,6 +1703,33 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
         </Card>
       ) : (
         <div className="space-y-6">
+          {/* Payment Setup Info for Enabled Mentorship */}
+          {!user?.paymentSetupCompleted && (
+            <Card className="border-blue-200 bg-blue-50">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <div className="bg-blue-100 p-2 rounded-lg">
+                    <CreditCard className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-medium text-blue-800 mb-1">Payment Setup Optional</h4>
+                    <p className="text-sm text-blue-700 mb-3">
+                      Your mentorship is now active! You can list services and receive booking requests. 
+                      Payment setup is only required when someone actually books a session with you.
+                    </p>
+                    <Button 
+                      size="sm" 
+                      onClick={() => setIsDualPaymentSetupOpen(true)}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Setup Payments Now (Optional)
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Mentorship Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card>

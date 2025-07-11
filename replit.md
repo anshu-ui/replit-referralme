@@ -127,17 +127,20 @@ The application is designed to be easily deployable on Replit with minimal confi
 ✓ Enhanced user experience with clear payment method benefits and selection guidance
 → Complete dual payment ecosystem maximizing mentor adoption and payment accessibility
 
-**January 11, 2025 - Flexible Mentorship Enablement System:**
+**January 11, 2025 - Enhanced Flexible Mentorship Enablement System:**
 ✓ Decoupled mentorship activation from payment setup requirement
-✓ Enabled mentors to list services immediately without Razorpay account
+✓ Enabled mentors to list services immediately without Razorpay/UPI account setup
 ✓ Added payment verification flow requiring setup before actual bookings
 ✓ Enhanced UI with conditional payment status indicators throughout platform
-✓ Modified referrer dashboard to show "Payment Setup Required" vs "Payment Ready" badges
+✓ Modified referrer dashboard to show "Payment Setup Optional" vs "Payment Ready" badges
 ✓ Updated seeker dashboard with payment status warnings on mentor cards
 ✓ Added booking prevention flow when mentor payment isn't configured
 ✓ Improved user experience allowing service advertising without immediate payment setup
 ✓ Created seamless transition from service listing to payment requirement for transactions
-→ Complete flexible mentorship system allowing immediate service listing with conditional payment verification
+✓ Added informational cards explaining flexible payment setup approach
+✓ Updated mentorship booking modal to prevent bookings when payment setup incomplete
+✓ Enhanced referrer dashboard with clear messaging about optional immediate payment setup
+→ Complete flexible mentorship system maximizing mentor adoption while ensuring payment integrity
 
 **January 11, 2025 - Complete Marketplace Payment System:**
 ✓ Implemented Razorpay marketplace payment architecture where payments go directly to mentors
