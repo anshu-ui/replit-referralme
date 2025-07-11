@@ -69,7 +69,7 @@ export default function ProfileEdit() {
           linkedinUrl: profile.linkedinUrl || "",
           githubUrl: profile.githubUrl || "",
           websiteUrl: profile.websiteUrl || "",
-          profileImageUrl: profile.profileImageUrl || user.photoURL || ""
+          profileImageUrl: profile.profileImageUrl || ""
         });
       } else {
         // Pre-fill with Firebase auth data
@@ -79,7 +79,7 @@ export default function ProfileEdit() {
           lastName: user.displayName?.split(" ").slice(1).join(" ") || "",
           email: user.email || "",
           skills: [],
-          profileImageUrl: user.photoURL || ""
+          profileImageUrl: ""
         }));
       }
     } catch (error) {

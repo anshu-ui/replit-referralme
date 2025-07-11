@@ -34,7 +34,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
     linkedin: user.linkedin || "",
     bio: user.bio || "",
     skills: user.skills || [],
-    photoURL: user.photoURL || "",
+    photoURL: "",
   });
   
   const [newSkill, setNewSkill] = useState("");

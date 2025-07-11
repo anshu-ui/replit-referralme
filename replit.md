@@ -117,12 +117,12 @@ The application is designed to be easily deployable on Replit with minimal confi
 
 **January 11, 2025 - Profile Picture Management:**
 ✓ Restored FileUpload functionality for custom profile pictures
-✓ Maintained Google profile image as default starting point
+✓ Changed profile image to start empty (no Google pre-fill)
 ✓ Added file upload options to both profile edit page and modal
 ✓ Configured proper file type validation (JPG, PNG, GIF)
 ✓ Set appropriate file size limits for profile pictures
-✓ Enhanced user choice between Google image and custom uploads
-→ Complete profile picture management system with Google default and custom upload options
+✓ Made profile picture field consistent with seeker dashboard behavior
+→ Complete profile picture management system with empty default and custom upload options
 
 **January 11, 2025 - Complete Dual Payment System with Razorpay Fixes:**
 ✓ Built comprehensive dual payment system supporting both UPI and Razorpay payment methods
