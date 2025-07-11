@@ -1524,6 +1524,8 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
   const [upcomingSessions, setUpcomingSessions] = useState([]);
   const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
   const [newService, setNewService] = useState({ title: '', description: '', duration: 60, price: 2500 });
+  const [editingService, setEditingService] = useState(null);
+  const [isEditServiceOpen, setIsEditServiceOpen] = useState(false);
   const [mentorStats, setMentorStats] = useState({
     totalSessions: 0,
     averageRating: 0,
@@ -1636,6 +1638,76 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
           variant: "destructive"
         });
       }
+    }
+  };
+
+  const handleEditService = (service: any) => {
+    setEditingService(service);
+    setNewService({
+      title: service.title,
+      description: service.description,
+      duration: service.duration,
+      price: service.price
+    });
+    setIsEditServiceOpen(true);
+  };
+
+  const handleDeleteService = async (serviceId: string) => {
+    if (!confirm("Are you sure you want to delete this service?")) return;
+
+    try {
+      const updatedServices = mentorshipServices.filter(s => s.id !== serviceId);
+      setMentorshipServices(updatedServices);
+      
+      const { updateMentorshipProfile } = await import("@/lib/firestore");
+      await updateMentorshipProfile(user!.uid, {
+        isMentorshipEnabled,
+        mentorshipServices: updatedServices
+      });
+      
+      toast({
+        title: "Service Deleted",
+        description: "Mentorship service has been removed successfully"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete mentorship service",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleUpdateService = async () => {
+    if (!newService.title || !newService.description || !editingService) return;
+
+    try {
+      const updatedServices = mentorshipServices.map(s => 
+        s.id === editingService.id 
+          ? { ...s, ...newService }
+          : s
+      );
+      setMentorshipServices(updatedServices);
+      
+      const { updateMentorshipProfile } = await import("@/lib/firestore");
+      await updateMentorshipProfile(user!.uid, {
+        isMentorshipEnabled,
+        mentorshipServices: updatedServices
+      });
+      
+      setNewService({ title: '', description: '', duration: 60, price: 2500 });
+      setEditingService(null);
+      setIsEditServiceOpen(false);
+      toast({
+        title: "Service Updated",
+        description: "Mentorship service has been updated successfully"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update mentorship service",
+        variant: "destructive"
+      });
     }
   };
 
@@ -1850,6 +1922,60 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
                   </div>
                 </DialogContent>
               </Dialog>
+
+              {/* Edit Service Dialog */}
+              <Dialog open={isEditServiceOpen} onOpenChange={setIsEditServiceOpen}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Edit Mentorship Service</DialogTitle>
+                    <DialogDescription>Update your service offering details</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="edit-title">Service Title</Label>
+                      <Input
+                        id="edit-title"
+                        value={newService.title}
+                        onChange={(e) => setNewService({...newService, title: e.target.value})}
+                        placeholder="e.g., Career Guidance Session"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-description">Description</Label>
+                      <Textarea
+                        id="edit-description"
+                        value={newService.description}
+                        onChange={(e) => setNewService({...newService, description: e.target.value})}
+                        placeholder="Describe what this service includes..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit-duration">Duration (minutes)</Label>
+                        <Input
+                          id="edit-duration"
+                          type="number"
+                          value={newService.duration}
+                          onChange={(e) => setNewService({...newService, duration: parseInt(e.target.value)})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="edit-price">Price (₹)</Label>
+                        <Input
+                          id="edit-price"
+                          type="number"
+                          value={newService.price}
+                          onChange={(e) => setNewService({...newService, price: parseInt(e.target.value)})}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" onClick={() => setIsEditServiceOpen(false)}>Cancel</Button>
+                      <Button onClick={handleUpdateService}>Update Service</Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -1866,10 +1992,18 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleEditService(service)}
+                          >
                             <Edit className="h-4 w-4" />
                           </Button>
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleDeleteService(service.id)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
