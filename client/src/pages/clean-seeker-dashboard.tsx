@@ -753,122 +753,393 @@ export default function CleanSeekerDashboard() {
 
           {/* Tools Tab */}
           <TabsContent value="tools" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* ATS Resume Analyzer */}
-              <Card className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <Brain className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">ATS Resume Analyzer</CardTitle>
-                      <CardDescription>Get instant feedback on your resume's ATS compatibility</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                      <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                      <div className="mt-4">
-                        <input
-                          type="file"
-                          accept=".pdf,.doc,.docx"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              setResumeFile(file);
-                              toast({
-                                title: "File uploaded",
-                                description: `${file.name} ready for analysis`
-                              });
-                            }
-                          }}
-                          className="hidden"
-                          id="resume-upload"
-                        />
-                        <label htmlFor="resume-upload" className="cursor-pointer">
-                          <div className="text-sm text-gray-600">
-                            {resumeFile ? resumeFile.name : "Drop your resume here or click to browse"}
-                          </div>
-                          <div className="text-xs text-gray-500 mt-1">PDF, DOC, DOCX up to 10MB</div>
-                        </label>
+            <div className="space-y-6">
+              {/* Career Tools Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* ATS Resume Analyzer */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <FileText className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">ATS Resume Analyzer</CardTitle>
+                        <CardDescription>AI-powered resume optimization</CardDescription>
                       </div>
                     </div>
-                    
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Get instant feedback on your resume's ATS compatibility and receive personalized suggestions.
+                    </p>
                     <Button 
-                      onClick={() => setIsATSAnalyzerOpen(true)}
                       className="w-full"
-                      disabled={!resumeFile}
+                      onClick={() => setIsATSAnalyzerOpen(true)}
                     >
-                      <Brain className="h-4 w-4 mr-2" />
+                      <Upload className="h-4 w-4 mr-2" />
                       Analyze Resume
                     </Button>
+                    {atsAnalysisResult && (
+                      <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Last ATS Score:</span>
+                          <Badge variant="secondary" className="text-blue-700">
+                            {atsAnalysisResult.overallScore}/100
+                          </Badge>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Interview Preparation */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-green-100 rounded-lg">
+                        <Users className="h-6 w-6 text-green-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Interview Preparation</CardTitle>
+                        <CardDescription>Practice with AI mock interviews</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Practice common interview questions, behavioral scenarios, and technical challenges.
+                    </p>
+                    <Button className="w-full" disabled>
+                      <Video className="h-4 w-4 mr-2" />
+                      Coming Soon
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* 1-on-1 Mentorship */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-purple-100 rounded-lg">
+                        <UserPlus className="h-6 w-6 text-purple-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">1-on-1 Mentorship</CardTitle>
+                        <CardDescription>Connect with industry experts</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Book personalized career guidance sessions with experienced professionals in your field.
+                    </p>
+                    <Button className="w-full" disabled>
+                      <Calendar className="h-4 w-4 mr-2" />
+                      Coming Soon
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Salary Negotiation */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-yellow-100 rounded-lg">
+                        <DollarSign className="h-6 w-6 text-yellow-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Salary Negotiation</CardTitle>
+                        <CardDescription>Master the art of negotiation</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Learn proven strategies to negotiate better compensation packages and benefits.
+                    </p>
+                    <Button className="w-full" disabled>
+                      <TrendingUp className="h-4 w-4 mr-2" />
+                      Coming Soon
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Career Path Planner */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-purple-100 rounded-lg">
+                        <TrendingUp className="h-6 w-6 text-purple-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Career Path Planner</CardTitle>
+                        <CardDescription>AI-powered career roadmap</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Get personalized career recommendations based on your skills and goals.
+                    </p>
+                    <Button className="w-full" disabled>
+                      <Target className="h-4 w-4 mr-2" />
+                      Coming Soon
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Skill Assessment */}
+                <Card className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-indigo-100 rounded-lg">
+                        <Award className="h-6 w-6 text-indigo-600" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Skill Assessment</CardTitle>
+                        <CardDescription>Evaluate your technical skills</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Take comprehensive assessments to benchmark your skills against industry standards.
+                    </p>
+                    <Button className="w-full" disabled>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Coming Soon
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* ATS Analyzer Modal */}
+              <Dialog open={isATSAnalyzerOpen} onOpenChange={setIsATSAnalyzerOpen}>
+                <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>ATS Resume Analyzer</DialogTitle>
+                    <DialogDescription>
+                      Upload your resume to get instant feedback and optimization suggestions
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-6">
+                    {!atsAnalysisResult ? (
+                      <div className="space-y-4">
+                        {/* File Upload */}
+                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                          <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              accept=".pdf,.doc,.docx"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setResumeFile(file);
+                                  toast({
+                                    title: "File uploaded",
+                                    description: `${file.name} ready for analysis`
+                                  });
+                                }
+                              }}
+                              className="hidden"
+                              id="ats-resume-upload"
+                            />
+                            <label htmlFor="ats-resume-upload" className="cursor-pointer">
+                              <div className="text-lg font-medium text-gray-900">
+                                {resumeFile ? resumeFile.name : "Drop your resume here or click to browse"}
+                              </div>
+                              <div className="text-sm text-gray-500 mt-1">PDF, DOC, DOCX up to 10MB</div>
+                            </label>
+                          </div>
+                        </div>
+
+                        {/* Analyze Button */}
+                        <Button 
+                          onClick={handleATSAnalysis}
+                          className="w-full" 
+                          size="lg"
+                          disabled={!resumeFile}
+                        >
+                          <Brain className="h-5 w-5 mr-2" />
+                          Analyze Resume
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        {/* Results Display */}
+                        <div className="text-center">
+                          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
+                            <span className="text-2xl font-bold text-blue-600">{atsAnalysisResult.overallScore}</span>
+                          </div>
+                          <h3 className="text-xl font-semibold text-gray-900">ATS Compatibility Score</h3>
+                          <p className="text-gray-600">Your resume scored {atsAnalysisResult.overallScore}/100 for ATS compatibility</p>
+                        </div>
+
+                        {/* Score Breakdown */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                          <div className="text-center p-4 bg-gray-50 rounded-lg">
+                            <div className="text-2xl font-bold text-blue-600">{atsAnalysisResult.skillsScore}</div>
+                            <div className="text-sm text-gray-600">Skills Match</div>
+                          </div>
+                          <div className="text-center p-4 bg-gray-50 rounded-lg">
+                            <div className="text-2xl font-bold text-green-600">{atsAnalysisResult.experienceScore}</div>
+                            <div className="text-sm text-gray-600">Experience</div>
+                          </div>
+                          <div className="text-center p-4 bg-gray-50 rounded-lg">
+                            <div className="text-2xl font-bold text-purple-600">{atsAnalysisResult.formatScore}</div>
+                            <div className="text-sm text-gray-600">Format</div>
+                          </div>
+                          <div className="text-center p-4 bg-gray-50 rounded-lg">
+                            <div className="text-2xl font-bold text-orange-600">{atsAnalysisResult.keywordsScore}</div>
+                            <div className="text-sm text-gray-600">Keywords</div>
+                          </div>
+                        </div>
+
+                        {/* Keywords Analysis */}
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="font-semibold mb-3 text-green-600 flex items-center">
+                              <CheckCircle className="h-5 w-5 mr-2" />
+                              Matched Keywords:
+                            </h4>
+                            <div className="flex flex-wrap gap-2">
+                              {atsAnalysisResult.matchedKeywords.map((keyword: string, index: number) => (
+                                <Badge key={index} className="bg-green-100 text-green-800">
+                                  {keyword}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold mb-3 text-red-600 flex items-center">
+                              <XCircle className="h-5 w-5 mr-2" />
+                              Missing Keywords:
+                            </h4>
+                            <div className="flex flex-wrap gap-2">
+                              {atsAnalysisResult.missingKeywords.map((keyword: string, index: number) => (
+                                <Badge key={index} className="bg-red-100 text-red-800">
+                                  {keyword}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-blue-50 p-4 rounded-lg">
+                          <h4 className="font-semibold mb-2 text-blue-800">Next Steps:</h4>
+                          <ul className="text-sm text-blue-700 space-y-1">
+                            <li>• Incorporate missing keywords naturally into your experience descriptions</li>
+                            <li>• Quantify your achievements with specific numbers and metrics</li>
+                            <li>• Use industry-standard job titles and terminology</li>
+                            <li>• Ensure your resume format is ATS-friendly (avoid tables, images, complex formatting)</li>
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Skill Development Tracking */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl">Skill Development Tracking</CardTitle>
+                  <CardDescription>Monitor your progress and identify areas for improvement</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h4 className="font-medium text-gray-900">Current Skills</h4>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">React.js</span>
+                          <Badge variant="default">Expert</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">JavaScript</span>
+                          <Badge variant="default">Expert</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">Node.js</span>
+                          <Badge variant="secondary">Intermediate</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">Python</span>
+                          <Badge variant="secondary">Intermediate</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">TypeScript</span>
+                          <Badge variant="outline">Growing</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm">AWS</span>
+                          <Badge variant="outline">Essential</Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <h4 className="font-medium text-gray-900">Career Path</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-sm">Senior Developer (Current)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm">Tech Lead (6-12 months)</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-sm">Engineering Manager (1-2 years)</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Interview Prep */}
-              <Card className="hover:shadow-md transition-shadow">
+              {/* Quick Tips Card */}
+              <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
                 <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Video className="h-6 w-6 text-green-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">Interview Prep Assistant</CardTitle>
-                      <CardDescription>Practice with AI-powered interview questions</CardDescription>
-                    </div>
-                  </div>
+                  <CardTitle className="flex items-center gap-2 text-blue-800">
+                    <Zap className="h-5 w-5" />
+                    Pro Tips for Job Seekers
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full" disabled>
-                    <Video className="h-4 w-4 mr-2" />
-                    Coming Soon
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Salary Insights */}
-              <Card className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-yellow-100 rounded-lg">
-                      <DollarSign className="h-6 w-6 text-yellow-600" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Tailor your resume for each application using relevant keywords</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Network actively and maintain professional relationships</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Follow up on applications with personalized messages</p>
+                      </div>
                     </div>
-                    <div>
-                      <CardTitle className="text-lg">Salary Insights</CardTitle>
-                      <CardDescription>Research market rates for your target roles</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Button className="w-full" disabled>
-                    <DollarSign className="h-4 w-4 mr-2" />
-                    Coming Soon
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Career Path Planner */}
-              <Card className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-100 rounded-lg">
-                      <TrendingUp className="h-6 w-6 text-purple-600" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-lg">Career Path Planner</CardTitle>
-                      <CardDescription>Map your career progression and skill development</CardDescription>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Research companies thoroughly before interviews</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Practice your elevator pitch and common interview questions</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <p>Keep learning new skills relevant to your target roles</p>
+                      </div>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <Button className="w-full" disabled>
-                    <TrendingUp className="h-4 w-4 mr-2" />
-                    Coming Soon
-                  </Button>
                 </CardContent>
               </Card>
             </div>
