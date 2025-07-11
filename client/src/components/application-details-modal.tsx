@@ -84,12 +84,35 @@ export default function ApplicationDetailsModal({
     }
   };
 
-  const downloadResume = () => {
+  const downloadResume = async () => {
     if (application.resumeUrl) {
-      // In a real app, this would download from Firebase Storage
+      try {
+        // Create a temporary anchor element to trigger download
+        const link = document.createElement('a');
+        link.href = application.resumeUrl;
+        link.download = application.resumeFileName || 'resume.pdf';
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        toast({
+          title: "Download Started",
+          description: `Downloading ${application.resumeFileName || 'resume'}`,
+        });
+      } catch (error) {
+        console.error("Error downloading resume:", error);
+        toast({
+          title: "Download Failed",
+          description: "Unable to download resume. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } else {
       toast({
-        title: "Download Started",
-        description: `Downloading ${application.resumeFileName || 'resume'}`,
+        title: "No Resume Available",
+        description: "This application doesn't have a resume attached.",
+        variant: "destructive",
       });
     }
   };
@@ -179,7 +202,17 @@ export default function ApplicationDetailsModal({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => toast({ title: "Preview", description: "Resume preview would open here" })}
+                    onClick={() => {
+                      if (application.resumeUrl) {
+                        window.open(application.resumeUrl, '_blank');
+                      } else {
+                        toast({ 
+                          title: "No Resume Available", 
+                          description: "This application doesn't have a resume attached.",
+                          variant: "destructive" 
+                        });
+                      }
+                    }}
                   >
                     <Eye className="h-4 w-4 mr-1" />
                     View
