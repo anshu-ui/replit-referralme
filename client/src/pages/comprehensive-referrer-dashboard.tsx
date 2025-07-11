@@ -1449,30 +1449,327 @@ function EarningsSection() {
 
 // Mentorship Section
 function MentorshipSection() {
+  const { user } = useFirebaseAuth();
+  const { toast } = useToast();
+  const [isMentorshipEnabled, setIsMentorshipEnabled] = useState(false);
+  const [mentorshipServices, setMentorshipServices] = useState([
+    { id: '1', title: 'Career Guidance Session', description: 'One-on-one career planning and guidance', duration: 60, price: 2500 },
+    { id: '2', title: 'Resume Review & Feedback', description: 'Detailed resume analysis and improvement suggestions', duration: 45, price: 1500 },
+    { id: '3', title: 'Mock Interview Practice', description: 'Practice interviews with real-time feedback', duration: 90, price: 3500 }
+  ]);
+  const [upcomingSessions, setUpcomingSessions] = useState([
+    { id: '1', seekerName: 'Priya Sharma', sessionType: 'Career Guidance Session', date: '2025-01-12', time: '10:00 AM', status: 'confirmed' },
+    { id: '2', seekerName: 'Rahul Gupta', sessionType: 'Resume Review & Feedback', date: '2025-01-14', time: '2:00 PM', status: 'pending' }
+  ]);
+  const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
+  const [newService, setNewService] = useState({ title: '', description: '', duration: 60, price: 2500 });
+  const [mentorStats, setMentorStats] = useState({
+    totalSessions: 24,
+    averageRating: 4.8,
+    totalEarnings: 48000,
+    activeStudents: 12
+  });
+
+  const handleToggleMentorship = async () => {
+    try {
+      // In a real app, this would update the user's mentorship status in Firestore
+      setIsMentorshipEnabled(!isMentorshipEnabled);
+      toast({
+        title: isMentorshipEnabled ? "Mentorship Disabled" : "Mentorship Enabled",
+        description: isMentorshipEnabled ? "You won't receive new mentorship requests" : "You're now available for mentorship sessions"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update mentorship status",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleAddService = () => {
+    if (newService.title && newService.description) {
+      setMentorshipServices([...mentorshipServices, {
+        ...newService,
+        id: Date.now().toString()
+      }]);
+      setNewService({ title: '', description: '', duration: 60, price: 2500 });
+      setIsAddServiceOpen(false);
+      toast({
+        title: "Service Added",
+        description: "New mentorship service has been added to your profile"
+      });
+    }
+  };
+
+  const handleSessionStatusUpdate = (sessionId: string, status: string) => {
+    setUpcomingSessions(sessions => 
+      sessions.map(session => 
+        session.id === sessionId ? { ...session, status } : session
+      )
+    );
+    toast({
+      title: "Session Updated",
+      description: `Session has been ${status}`
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Sessions</h2>
-        <Badge className="bg-purple-100 text-purple-800">Coming Soon</Badge>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Management</h2>
+        <div className="flex items-center gap-4">
+          <Badge className={isMentorshipEnabled ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
+            {isMentorshipEnabled ? "Active" : "Inactive"}
+          </Badge>
+          <Button onClick={handleToggleMentorship} variant={isMentorshipEnabled ? "outline" : "default"}>
+            {isMentorshipEnabled ? "Disable Mentorship" : "Enable Mentorship"}
+          </Button>
+        </div>
       </div>
 
-      <Card>
-        <CardContent className="p-12 text-center">
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
-              <Users2 className="h-12 w-12 text-purple-600" />
+      {!isMentorshipEnabled ? (
+        <Card>
+          <CardContent className="p-8 text-center">
+            <div className="max-w-md mx-auto space-y-4">
+              <div className="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-full w-20 h-20 mx-auto flex items-center justify-center">
+                <Users2 className="h-10 w-10 text-purple-600" />
+              </div>
+              <h3 className="text-xl font-semibold">Start Your Mentorship Journey</h3>
+              <p className="text-gray-600 dark:text-gray-400">
+                Share your expertise with job seekers and earn ₹2,500-₹5,000 per session
+              </p>
+              <Button onClick={handleToggleMentorship} className="w-full">
+                <BookOpen className="h-4 w-4 mr-2" />
+                Enable Mentorship
+              </Button>
             </div>
-            <h3 className="text-xl font-semibold">Mentorship Platform Coming Soon!</h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              Connect with job seekers for one-on-one mentorship sessions and career guidance.
-            </p>
-            <Button variant="outline" className="w-full">
-              <BookOpen className="h-4 w-4 mr-2" />
-              Register Interest
-            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {/* Mentorship Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Total Sessions</p>
+                    <p className="text-2xl font-bold">{mentorStats.totalSessions}</p>
+                  </div>
+                  <Users className="h-8 w-8 text-blue-600" />
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Average Rating</p>
+                    <p className="text-2xl font-bold flex items-center gap-1">
+                      {mentorStats.averageRating}
+                      <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                    </p>
+                  </div>
+                  <Award className="h-8 w-8 text-yellow-600" />
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Total Earnings</p>
+                    <p className="text-2xl font-bold">₹{mentorStats.totalEarnings.toLocaleString()}</p>
+                  </div>
+                  <DollarSign className="h-8 w-8 text-green-600" />
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Active Students</p>
+                    <p className="text-2xl font-bold">{mentorStats.activeStudents}</p>
+                  </div>
+                  <UserPlus className="h-8 w-8 text-purple-600" />
+                </div>
+              </CardContent>
+            </Card>
           </div>
-        </CardContent>
-      </Card>
+
+          {/* Mentorship Services */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Mentorship Services</CardTitle>
+                <CardDescription>Manage your mentorship offerings and pricing</CardDescription>
+              </div>
+              <Dialog open={isAddServiceOpen} onOpenChange={setIsAddServiceOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Service
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Mentorship Service</DialogTitle>
+                    <DialogDescription>Create a new service offering for job seekers</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="title">Service Title</Label>
+                      <Input
+                        id="title"
+                        value={newService.title}
+                        onChange={(e) => setNewService({...newService, title: e.target.value})}
+                        placeholder="e.g., Career Guidance Session"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="description">Description</Label>
+                      <Textarea
+                        id="description"
+                        value={newService.description}
+                        onChange={(e) => setNewService({...newService, description: e.target.value})}
+                        placeholder="Describe what this service includes..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="duration">Duration (minutes)</Label>
+                        <Input
+                          id="duration"
+                          type="number"
+                          value={newService.duration}
+                          onChange={(e) => setNewService({...newService, duration: parseInt(e.target.value)})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="price">Price (₹)</Label>
+                        <Input
+                          id="price"
+                          type="number"
+                          value={newService.price}
+                          onChange={(e) => setNewService({...newService, price: parseInt(e.target.value)})}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" onClick={() => setIsAddServiceOpen(false)}>Cancel</Button>
+                      <Button onClick={handleAddService}>Add Service</Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {mentorshipServices.map((service) => (
+                  <Card key={service.id} className="border-l-4 border-l-purple-500">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <h4 className="font-semibold">{service.title}</h4>
+                          <p className="text-sm text-gray-600 mt-1">{service.description}</p>
+                          <div className="flex items-center gap-4 mt-2">
+                            <Badge variant="outline">{service.duration} mins</Badge>
+                            <Badge className="bg-green-100 text-green-800">₹{service.price}</Badge>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Upcoming Sessions */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Upcoming Sessions</CardTitle>
+              <CardDescription>Manage your scheduled mentorship sessions</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {upcomingSessions.length === 0 ? (
+                <div className="text-center py-8">
+                  <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming sessions</h3>
+                  <p className="text-gray-500">New session requests will appear here</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {upcomingSessions.map((session) => (
+                    <Card key={session.id} className="border-l-4 border-l-blue-500">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h4 className="font-semibold">{session.seekerName}</h4>
+                              <Badge className={session.status === 'confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                                {session.status}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-1">{session.sessionType}</p>
+                            <div className="flex items-center gap-4 text-sm text-gray-500">
+                              <span className="flex items-center gap-1">
+                                <Calendar className="h-4 w-4" />
+                                {session.date}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-4 w-4" />
+                                {session.time}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            {session.status === 'pending' && (
+                              <>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => handleSessionStatusUpdate(session.id, 'confirmed')}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-1" />
+                                  Accept
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => handleSessionStatusUpdate(session.id, 'declined')}
+                                >
+                                  <XCircle className="h-4 w-4 mr-1" />
+                                  Decline
+                                </Button>
+                              </>
+                            )}
+                            {session.status === 'confirmed' && (
+                              <Button size="sm">
+                                <Video className="h-4 w-4 mr-1" />
+                                Join Call
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
