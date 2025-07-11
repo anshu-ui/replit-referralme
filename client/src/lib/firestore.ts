@@ -77,6 +77,30 @@ export interface ReferralRequest {
   updatedAt: Timestamp;
 }
 
+export interface MentorshipSession {
+  id?: string;
+  mentorId: string;
+  mentorName: string;
+  mentorEmail: string;
+  menteeId: string;
+  menteeName: string;
+  menteeEmail: string;
+  title: string;
+  description?: string;
+  duration: number; // minutes
+  price: number; // in USD
+  scheduledAt: Timestamp;
+  status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled";
+  meetingUrl?: string;
+  paymentStatus: "pending" | "paid" | "refunded";
+  stripePaymentIntentId?: string;
+  notes?: string;
+  rating?: number; // 1-5 stars
+  feedback?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
 // User operations
 export const createUser = async (userData: Omit<FirestoreUser, "createdAt" | "updatedAt">) => {
   const userDoc = {
@@ -443,6 +467,89 @@ export const subscribeToSeekerRequests = (seekerId: string, callback: (requests:
     });
   } catch (error) {
     console.error("Error setting up seeker requests subscription:", error);
+    throw error;
+  }
+};
+
+// Mentorship Session operations
+export const createMentorshipSession = async (sessionData: Omit<MentorshipSession, "id" | "createdAt" | "updatedAt">) => {
+  try {
+    const sessionDoc = {
+      ...sessionData,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    
+    const docRef = await addDoc(collection(db, "mentorshipSessions"), sessionDoc);
+    return docRef.id;
+  } catch (error) {
+    console.error("Error creating mentorship session:", error);
+    throw error;
+  }
+};
+
+export const updateMentorshipSession = async (sessionId: string, updates: Partial<MentorshipSession>) => {
+  try {
+    const sessionRef = doc(db, "mentorshipSessions", sessionId);
+    await updateDoc(sessionRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error("Error updating mentorship session:", error);
+    throw error;
+  }
+};
+
+export const getMentorshipSessions = async (userId: string, role: "mentor" | "mentee") => {
+  try {
+    const fieldName = role === "mentor" ? "mentorId" : "menteeId";
+    const q = query(
+      collection(db, "mentorshipSessions"),
+      where(fieldName, "==", userId)
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const sessions = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as MentorshipSession[];
+    
+    return sessions.sort((a, b) => {
+      const aTime = a.scheduledAt?.toDate?.() || new Date(0);
+      const bTime = b.scheduledAt?.toDate?.() || new Date(0);
+      return bTime.getTime() - aTime.getTime();
+    });
+  } catch (error) {
+    console.error("Error getting mentorship sessions:", error);
+    throw error;
+  }
+};
+
+export const subscribeToMentorshipSessions = (userId: string, role: "mentor" | "mentee", callback: (sessions: MentorshipSession[]) => void) => {
+  try {
+    const fieldName = role === "mentor" ? "mentorId" : "menteeId";
+    const q = query(
+      collection(db, "mentorshipSessions"),
+      where(fieldName, "==", userId)
+    );
+    
+    return onSnapshot(q, (querySnapshot) => {
+      const sessions = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as MentorshipSession[];
+      
+      sessions.sort((a, b) => {
+        const aTime = a.scheduledAt?.toDate?.() || new Date(0);
+        const bTime = b.scheduledAt?.toDate?.() || new Date(0);
+        return bTime.getTime() - aTime.getTime();
+      });
+      
+      callback(sessions);
+    });
+  } catch (error) {
+    console.error("Error setting up mentorship sessions subscription:", error);
     throw error;
   }
 };

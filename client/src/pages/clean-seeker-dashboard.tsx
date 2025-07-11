@@ -20,6 +20,7 @@ import ATSAnalyzer from "@/components/ats-analyzer";
 import ApplicationTrendsChart from "@/components/application-trends-chart";
 import CommunityPosts from "@/components/community-posts";
 import AIJobMatcher from "@/components/ai-job-matcher";
+import MentorshipBookingModal from "@/components/mentorship-booking-modal";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -53,6 +54,8 @@ export default function CleanSeekerDashboard() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [atsAnalysisResult, setAtsAnalysisResult] = useState<any>(null);
   const [showCommunity, setShowCommunity] = useState(false);
+  const [isMentorshipModalOpen, setIsMentorshipModalOpen] = useState(false);
+  const [selectedMentor, setSelectedMentor] = useState<any>(null);
 
   // Real-time data from Firestore
   const { jobs: jobPostings, loading: jobsLoading } = useJobPostings();
@@ -973,6 +976,210 @@ export default function CleanSeekerDashboard() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* 1-on-1 Mentorship Section */}
+              <Card className="border-2 border-gradient-to-r from-purple-200 to-blue-200 bg-gradient-to-r from-purple-50 to-blue-50">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Video className="h-5 w-5 text-purple-600" />
+                        1-on-1 Mentorship Sessions
+                        <Badge variant="secondary" className="text-purple-700 bg-purple-100">New</Badge>
+                      </CardTitle>
+                      <CardDescription>
+                        Book personalized video sessions with industry experts and referrers
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-purple-100 rounded-lg">
+                          <Video className="h-5 w-5 text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Free Video Calls</p>
+                          <p className="text-xs text-gray-600">Powered by Daily.co</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-green-100 rounded-lg">
+                          <DollarSign className="h-5 w-5 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Secure Payments</p>
+                          <p className="text-xs text-gray-600">Stripe integration</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-blue-100 rounded-lg">
+                          <Clock className="h-5 w-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">30-60 min sessions</p>
+                          <p className="text-xs text-gray-600">Flexible scheduling</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Available Mentors */}
+                    <div className="space-y-4">
+                      <h4 className="font-semibold text-gray-900">Featured Mentors</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {[
+                          {
+                            id: "mentor1",
+                            name: "Sarah Chen",
+                            role: "Senior Software Engineer",
+                            company: "Google",
+                            rating: 4.9,
+                            sessions: 127,
+                            specialties: ["System Design", "Career Growth", "Tech Interviews"],
+                            hourlyRate: 80
+                          },
+                          {
+                            id: "mentor2", 
+                            name: "Alex Rodriguez",
+                            role: "Product Manager",
+                            company: "Meta",
+                            rating: 4.8,
+                            sessions: 89,
+                            specialties: ["Product Strategy", "Resume Review", "Leadership"],
+                            hourlyRate: 75
+                          }
+                        ].map((mentor) => (
+                          <Card key={mentor.id} className="hover:shadow-md transition-all duration-200">
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-12 w-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                    {mentor.name.split(' ').map(n => n[0]).join('')}
+                                  </div>
+                                  <div>
+                                    <h5 className="font-semibold">{mentor.name}</h5>
+                                    <p className="text-sm text-gray-600">{mentor.role}</p>
+                                    <p className="text-xs text-gray-500">{mentor.company}</p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                      <div className="flex items-center gap-1">
+                                        {[...Array(5)].map((_, i) => (
+                                          <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                        ))}
+                                      </div>
+                                      <span className="text-xs text-gray-500">{mentor.rating} ({mentor.sessions} sessions)</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-sm font-semibold text-green-600">${mentor.hourlyRate}/hour</p>
+                                  <Button 
+                                    size="sm" 
+                                    className="mt-2"
+                                    onClick={() => {
+                                      setSelectedMentor({
+                                        uid: mentor.id,
+                                        displayName: mentor.name,
+                                        email: `${mentor.name.toLowerCase().replace(' ', '.')}@example.com`,
+                                        designation: mentor.role,
+                                        company: mentor.company
+                                      });
+                                      setIsMentorshipModalOpen(true);
+                                    }}
+                                  >
+                                    Book Session
+                                  </Button>
+                                </div>
+                              </div>
+                              <div className="mt-3">
+                                <div className="flex flex-wrap gap-1">
+                                  {mentor.specialties.map((specialty) => (
+                                    <Badge key={specialty} variant="outline" className="text-xs">
+                                      {specialty}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Session Types */}
+                    <div className="bg-white p-4 rounded-lg border">
+                      <h4 className="font-semibold text-gray-900 mb-3">Available Session Types</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-blue-100 rounded-lg">
+                            <User className="h-4 w-4 text-blue-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">Career Guidance</p>
+                            <p className="text-xs text-gray-600">30 min • $50</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-green-100 rounded-lg">
+                            <FileText className="h-4 w-4 text-green-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">Resume Review</p>
+                            <p className="text-xs text-gray-600">45 min • $75</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-purple-100 rounded-lg">
+                            <Video className="h-4 w-4 text-purple-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">Interview Prep</p>
+                            <p className="text-xs text-gray-600">60 min • $100</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-orange-100 rounded-lg">
+                            <Lightbulb className="h-4 w-4 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium">Industry Insights</p>
+                            <p className="text-xs text-gray-600">45 min • $80</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Call to Action */}
+                    <div className="bg-gradient-to-r from-purple-500 to-blue-600 text-white p-4 rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-semibold">Ready to accelerate your career?</h4>
+                          <p className="text-sm text-purple-100 mt-1">
+                            Connect with industry experts who can guide your journey to success
+                          </p>
+                        </div>
+                        <Button 
+                          variant="secondary" 
+                          className="bg-white text-purple-600 hover:bg-gray-50"
+                          onClick={() => {
+                            setSelectedMentor({
+                              uid: "mentor1",
+                              displayName: "Sarah Chen",
+                              email: "sarah.chen@example.com",
+                              designation: "Senior Software Engineer",
+                              company: "Google"
+                            });
+                            setIsMentorshipModalOpen(true);
+                          }}
+                        >
+                          Browse All Mentors
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
@@ -1278,6 +1485,23 @@ export default function CleanSeekerDashboard() {
             </div>
           </DialogContent>
         </Dialog>
+      )}
+
+      {/* Mentorship Booking Modal */}
+      {selectedMentor && user && (
+        <MentorshipBookingModal
+          isOpen={isMentorshipModalOpen}
+          onClose={() => {
+            setIsMentorshipModalOpen(false);
+            setSelectedMentor(null);
+          }}
+          mentor={selectedMentor}
+          user={user}
+          onSessionBooked={(session) => {
+            console.log("Session booked:", session);
+            // Optionally refresh data or show success message
+          }}
+        />
       )}
     </div>
   );
