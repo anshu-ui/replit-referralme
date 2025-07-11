@@ -707,6 +707,18 @@ function JobCard({ job, onApply, getMatchScoreBadge }: any) {
 
 function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: any) {
   console.log("Applications data:", applications);
+  console.log("Applications count:", applications?.length);
+  
+  // Check each application status
+  applications?.forEach((app: any, index: number) => {
+    console.log(`Application ${index}:`, {
+      id: app.id,
+      jobTitle: app.jobTitle,
+      status: app.status,
+      hasStatus: app.hasOwnProperty('status'),
+      allKeys: Object.keys(app)
+    });
+  });
   
   return (
     <div className="space-y-4">
@@ -725,9 +737,16 @@ function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: a
       </div>
 
       <div className="grid gap-4">
-        {applications.map((application: any) => (
-          <Card key={application.id} className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
+        {applications.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 text-center">
+              <p className="text-gray-500">No applications found.</p>
+            </CardContent>
+          </Card>
+        ) : (
+          applications.map((application: any) => (
+            <Card key={application.id} className="hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{application.jobTitle || 'Job Title'}</h3>
@@ -852,7 +871,8 @@ function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: a
               </div>
             </CardContent>
           </Card>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );
