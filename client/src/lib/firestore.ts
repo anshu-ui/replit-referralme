@@ -880,11 +880,9 @@ export const isProfileComplete = (user: FirestoreUser): boolean => {
     user.bio
   );
   
-  if (user.role === "seeker") {
+  if (user.role === "job_seeker" || user.role === "seeker") {
     // Additional requirements for seekers
-    return hasBasicInfo && !!(
-      user.experience
-    );
+    return hasBasicInfo && !!user.experience;
   } else if (user.role === "referrer") {
     // Additional requirements for referrers
     return hasBasicInfo && !!(

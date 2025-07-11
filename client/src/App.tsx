@@ -73,7 +73,6 @@ function Router() {
 
   // Check if profile is complete
   const profileIsComplete = isProfileComplete(user);
-  console.log("Profile complete check:", profileIsComplete, "for user:", user.uid);
   
   // If profile is not complete, force profile completion
   if (!profileIsComplete) {
