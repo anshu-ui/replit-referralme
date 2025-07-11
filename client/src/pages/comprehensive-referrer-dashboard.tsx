@@ -74,7 +74,7 @@ export default function ComprehensiveReferrerDashboard() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
-  const [isMentorAccountSetupOpen, setIsMentorAccountSetupOpen] = useState(false);
+  const [isMentorAccountSetupOpen, setIsMentorAccountSetupOpen] = useState<boolean>(false);
 
   // Real data from Firebase using the subscription-based hooks
   const { jobs: allJobPostings, loading: jobsLoading, createJob, updateJob, deleteJob } = useJobPostings();
