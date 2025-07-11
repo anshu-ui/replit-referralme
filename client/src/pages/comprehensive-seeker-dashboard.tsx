@@ -299,6 +299,13 @@ export default function ComprehensiveSeekerDashboard() {
         </div>
       </header>
 
+      {/* Debug Info */}
+      <div className="max-w-7xl mx-auto px-4 py-2">
+        <div className="bg-blue-100 p-2 rounded text-sm">
+          Debug: Current tab = {activeTab} | Applications count = {referralRequests?.length || 0}
+        </div>
+      </div>
+
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -313,7 +320,7 @@ export default function ComprehensiveSeekerDashboard() {
             </TabsTrigger>
             <TabsTrigger value="applications" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
-              My Applications
+              My Applications ({referralRequests?.length || 0})
             </TabsTrigger>
             <TabsTrigger value="community" className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4" />
@@ -356,19 +363,29 @@ export default function ComprehensiveSeekerDashboard() {
 
           {/* My Applications Tab */}
           <TabsContent value="applications" className="space-y-6">
-            <div className="bg-yellow-100 p-4 rounded mb-4">
-              <p>Debug: Applications tab loaded. Data count: {referralRequests?.length || 0}</p>
-              <p>Sample data: {JSON.stringify(referralRequests?.[0]?.status || "no status")}</p>
+            <div className="bg-yellow-100 p-4 rounded mb-4 border-2 border-yellow-500">
+              <h3 className="font-bold text-lg">🟡 DEBUG: Applications Tab</h3>
+              <p>✓ Tab content loaded successfully</p>
+              <p>✓ Applications count: {referralRequests?.length || 0}</p>
+              <p>✓ Sample status: {JSON.stringify(referralRequests?.[0]?.status || "no status")}</p>
+              <p>✓ Active tab: {activeTab}</p>
             </div>
-            <ApplicationsSection 
-              applications={referralRequests} 
-              getStatusBadge={getStatusBadge}
-              onStatusUpdate={(application) => {
-                console.log("onStatusUpdate called with:", application);
-                setSelectedApplication(application);
-                setIsStatusUpdateOpen(true);
-              }}
-            />
+            
+            {referralRequests && referralRequests.length > 0 ? (
+              <ApplicationsSection 
+                applications={referralRequests} 
+                getStatusBadge={getStatusBadge}
+                onStatusUpdate={(application) => {
+                  console.log("🔵 Status update button clicked:", application);
+                  setSelectedApplication(application);
+                  setIsStatusUpdateOpen(true);
+                }}
+              />
+            ) : (
+              <div className="bg-red-100 p-4 rounded border-2 border-red-500">
+                <p className="text-red-700">❌ No applications data available</p>
+              </div>
+            )}
           </TabsContent>
 
           {/* Community Tab */}
