@@ -43,15 +43,23 @@ export const initiatePayment = async (
   onSuccess: (response: any) => void,
   onFailure: (error: any) => void
 ) => {
+  // Check if API keys are configured
+  const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID || localStorage.getItem('razorpay_key_id');
+  
+  if (!razorpayKeyId) {
+    onFailure(new Error('Razorpay API keys not configured. Please set up your Razorpay credentials in Payment Setup.'));
+    return;
+  }
+
   const isLoaded = await loadRazorpayScript();
   
   if (!isLoaded) {
-    onFailure(new Error('Razorpay SDK failed to load'));
+    onFailure(new Error('Razorpay SDK failed to load. Please check your internet connection.'));
     return;
   }
 
   const razorpayOptions = {
-    key: import.meta.env.VITE_RAZORPAY_KEY_ID, // This will be your Razorpay Key ID
+    key: razorpayKeyId,
     amount: options.amount,
     currency: options.currency,
     name: options.name,

@@ -19,6 +19,7 @@ import ProfileEdit from "@/pages/profile-edit";
 import CreateJobPosting from "@/pages/create-job-posting";
 import JobDetails from "@/pages/job-details";
 import JobPostingPage from "@/pages/job-posting-page";
+import PaymentSetup from "@/pages/payment-setup";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -84,6 +85,7 @@ function Router() {
       <Route path="/job/:id" component={({ params }) => <JobDetails jobId={params.id} />} />
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
+      <Route path="/payment-setup" component={PaymentSetup} />
       <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );

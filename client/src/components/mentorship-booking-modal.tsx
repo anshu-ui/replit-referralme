@@ -83,32 +83,85 @@ export default function MentorshipBookingModal({
 
     setIsBooking(true);
     try {
-      // Generate order ID
-      const orderId = `mentorship_${Date.now()}_${user.uid.slice(0, 8)}`;
+      // Create order on backend first
+      const orderResponse = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: selectedService.price,
+          currency: 'INR',
+          receipt: `mentorship_${Date.now()}_${user.uid.slice(0, 8)}`
+        }),
+      });
+
+      if (!orderResponse.ok) {
+        throw new Error('Failed to create payment order');
+      }
+
+      const order = await orderResponse.json();
       
-      // Create payment options
-      const paymentOptions = createMentorshipPayment(
-        user,
-        mentor.displayName || "Mentor",
-        selectedService.title,
-        selectedService.price,
-        orderId
-      );
+      // Create payment options with backend order
+      const paymentOptions = {
+        amount: order.amount,
+        currency: order.currency,
+        orderId: order.id,
+        name: "ReferralMe Mentorship",
+        description: `${selectedService.title} - ${selectedService.duration} minutes`,
+        prefill: {
+          name: user.displayName || 'User',
+          email: user.email || '',
+          contact: user.phone || ''
+        },
+        theme: {
+          color: '#3B82F6'
+        }
+      };
 
       // Initiate Razorpay payment
       await initiatePayment(
         paymentOptions,
         async (response: any) => {
-          // Payment successful
+          // Payment successful - verify on backend
           console.log("Payment successful:", response);
-          await handleBookSession(response.razorpay_payment_id, orderId);
+          
+          try {
+            const verifyResponse = await fetch('/api/razorpay/verify-payment', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              }),
+            });
+
+            const verification = await verifyResponse.json();
+            
+            if (verification.verified) {
+              await handleBookSession(response.razorpay_payment_id, order.id);
+            } else {
+              throw new Error('Payment verification failed');
+            }
+          } catch (verifyError) {
+            console.error("Payment verification error:", verifyError);
+            toast({
+              title: "Payment Verification Failed",
+              description: "Payment was processed but verification failed. Please contact support.",
+              variant: "destructive",
+            });
+            setIsBooking(false);
+          }
         },
         (error: any) => {
           // Payment failed
           console.error("Payment failed:", error);
           toast({
             title: "Payment Failed",
-            description: "Payment was cancelled or failed. Please try again.",
+            description: error.message || "Payment was cancelled or failed. Please try again.",
             variant: "destructive",
           });
           setIsBooking(false);
@@ -411,19 +464,41 @@ export default function MentorshipBookingModal({
                 </CardContent>
               </Card>
 
-              <Card className="border-green-200 bg-green-50">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <CreditCard className="h-5 w-5 text-green-600 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-green-800">Secure Payment with Razorpay</h4>
-                      <p className="text-sm text-green-700 mt-1">
-                        Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets. Your payment is protected.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+{(() => {
+                const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID || localStorage.getItem('razorpay_key_id');
+                return razorpayKeyId ? (
+                  <Card className="border-green-200 bg-green-50">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <CreditCard className="h-5 w-5 text-green-600 mt-0.5" />
+                        <div>
+                          <h4 className="font-medium text-green-800">Secure Payment with Razorpay</h4>
+                          <p className="text-sm text-green-700 mt-1">
+                            Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets. Your payment is protected.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <Card className="border-amber-200 bg-amber-50">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+                        <div>
+                          <h4 className="font-medium text-amber-800">Razorpay Setup Required</h4>
+                          <p className="text-sm text-amber-700 mt-1">
+                            To process real payments, you need to configure your Razorpay API keys. 
+                            <a href="/payment-setup" className="underline ml-1" target="_blank">
+                              Set up payment gateway
+                            </a>
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })()}
 
               <Card className="border-blue-200 bg-blue-50">
                 <CardContent className="p-4">

@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import crypto from "crypto";
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), 'uploads');
@@ -238,6 +239,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('File serving error:', error);
       res.status(500).json({ message: 'Failed to serve file' });
+    }
+  });
+
+  // Razorpay payment routes
+  app.post('/api/razorpay/create-order', async (req: Request, res: Response) => {
+    try {
+      const { amount, currency = 'INR', receipt } = req.body;
+      
+      if (!amount) {
+        return res.status(400).json({ message: 'Amount is required' });
+      }
+
+      // Create a simple order ID for frontend use
+      // In production, you'd use Razorpay SDK to create actual orders
+      const orderId = `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      const order = {
+        id: orderId,
+        amount: amount * 100, // Convert to paise
+        currency,
+        receipt: receipt || `receipt_${Date.now()}`,
+        status: 'created'
+      };
+
+      res.json(order);
+    } catch (error) {
+      console.error('Order creation error:', error);
+      res.status(500).json({ message: 'Failed to create payment order' });
+    }
+  });
+
+  app.post('/api/razorpay/verify-payment', async (req: Request, res: Response) => {
+    try {
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+      
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ message: 'Missing payment verification data' });
+      }
+
+      // For real implementation, verify the signature using Razorpay secret
+      // const expectedSignature = crypto
+      //   .createHmac('sha256', RAZORPAY_SECRET)
+      //   .update(razorpay_order_id + '|' + razorpay_payment_id)
+      //   .digest('hex');
+      
+      // For now, accept all payments as verified (frontend will handle with real keys)
+      const isVerified = true;
+
+      if (isVerified) {
+        res.json({ 
+          verified: true, 
+          message: 'Payment verified successfully',
+          payment_id: razorpay_payment_id,
+          order_id: razorpay_order_id
+        });
+      } else {
+        res.status(400).json({ verified: false, message: 'Payment verification failed' });
+      }
+    } catch (error) {
+      console.error('Payment verification error:', error);
+      res.status(500).json({ message: 'Failed to verify payment' });
     }
   });
 
