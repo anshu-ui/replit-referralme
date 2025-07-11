@@ -847,12 +847,15 @@ function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: a
                     View Details
                   </Button>
                 </div>
-                {console.log("Application status check:", application.status, "Should show button:", (application.status === "accepted" || application.status === "referral_confirmed" || application.status === "sent_to_hr"))}
-                {(application.status === "accepted" || application.status === "referral_confirmed" || application.status === "sent_to_hr") && (
+                {/* Show status update button for eligible statuses */}
+                {["accepted", "referral_confirmed", "sent_to_hr", "interview_scheduled", "completed"].includes(application.status) && (
                   <Button 
                     size="sm" 
                     className="bg-green-600 hover:bg-green-700 text-white"
-                    onClick={() => onStatusUpdate && onStatusUpdate(application)}
+                    onClick={() => {
+                      console.log("Status update button clicked for:", application);
+                      onStatusUpdate && onStatusUpdate(application);
+                    }}
                   >
                     <CheckCircle className="h-4 w-4 mr-1" />
                     Got Email? Update Status
@@ -866,7 +869,7 @@ function ApplicationsSection({ applications, getStatusBadge, onStatusUpdate }: a
                   className="ml-2"
                   onClick={() => console.log("Test button clicked", application)}
                 >
-                  Test Button
+                  Test (Status: {application.status || 'none'})
                 </Button>
               </div>
             </CardContent>
