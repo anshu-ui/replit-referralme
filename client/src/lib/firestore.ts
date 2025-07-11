@@ -51,6 +51,8 @@ export interface FirestoreUser {
     rewardPointsEarned: number;
     premiumDaysEarned: number;
   };
+  // Payment system fields
+  razorpayAccountId?: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
