@@ -170,30 +170,26 @@ export default function ProfileEdit() {
       }
 
       await updateUserProfile(user.uid, updateData);
+      console.log("Profile updated in Firestore");
       
       // Refresh user data to ensure app routing sees updated profile
       await refreshUser();
+      console.log("User data refreshed");
       
       toast({
         title: "Success", 
         description: "Profile updated successfully. Redirecting to dashboard...",
       });
 
-      // Force redirect to dashboard using multiple methods
-      console.log("Attempting redirect to dashboard from profile edit page...");
-      try {
-        setLocation("/");
-        console.log("setLocation executed");
-        
-        // Fallback: force navigation if router doesn't work
-        setTimeout(() => {
-          console.log("Fallback redirect using window.location");
-          window.location.href = "/";
-        }, 500);
-      } catch (error) {
-        console.error("Redirect error:", error);
-        window.location.href = "/";
-      }
+      // Wait for state to update then redirect
+      setTimeout(() => {
+        console.log("Attempting redirect to dashboard from profile edit page...");
+        // Use window.location for reliable redirect
+        console.log("User role:", user.role);
+        const dashboardPath = user.role === "referrer" ? "/" : "/";
+        console.log("Redirecting to:", dashboardPath);
+        window.location.href = dashboardPath;
+      }, 1000);
       
     } catch (error) {
       console.error("Error updating profile:", error);
