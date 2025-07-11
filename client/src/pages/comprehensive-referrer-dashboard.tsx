@@ -206,27 +206,27 @@ export default function ComprehensiveReferrerDashboard() {
       </header>
 
       {/* Payment Account Setup Notification */}
-      {user && !user.razorpayAccountId && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
+      {user && !user.razorpayAccountId && user.isMentorshipEnabled && (
+        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
-                  <DollarSign className="h-5 w-5 text-blue-600" />
+                <div className="h-10 w-10 bg-amber-100 rounded-full flex items-center justify-center">
+                  <AlertCircle className="h-5 w-5 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-blue-900">Set up your payment account</h3>
-                  <p className="text-sm text-blue-700">
-                    Connect your Razorpay account to receive mentorship payments directly
+                  <h3 className="font-semibold text-amber-900">Complete payment setup to receive bookings</h3>
+                  <p className="text-sm text-amber-700">
+                    Your mentorship is enabled, but you need to connect your Razorpay account to receive payments
                   </p>
                 </div>
               </div>
               <Button 
                 onClick={() => setIsMentorAccountSetupOpen(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-amber-600 hover:bg-amber-700 text-white"
               >
                 <CreditCard className="h-4 w-4 mr-2" />
-                Set up Account
+                Set up Payments
               </Button>
             </div>
           </div>
@@ -1640,13 +1640,29 @@ function MentorshipSection() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mentorship Management</h2>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Badge className={isMentorshipEnabled ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
             {isMentorshipEnabled ? "Active" : "Inactive"}
           </Badge>
+          {isMentorshipEnabled && (
+            <Badge variant={user?.razorpayAccountId ? "default" : "destructive"} className="flex items-center gap-1">
+              <CreditCard className="h-3 w-3" />
+              {user?.razorpayAccountId ? "Payment Ready" : "Setup Required"}
+            </Badge>
+          )}
           <Button onClick={handleToggleMentorship} variant={isMentorshipEnabled ? "outline" : "default"}>
             {isMentorshipEnabled ? "Disable Mentorship" : "Enable Mentorship"}
           </Button>
+          {isMentorshipEnabled && !user?.razorpayAccountId && (
+            <Button 
+              onClick={() => setIsMentorAccountSetupOpen(true)}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+              size="sm"
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              Setup Payments
+            </Button>
+          )}
         </div>
       </div>
 

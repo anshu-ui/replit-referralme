@@ -75,6 +75,17 @@ export default function MentorshipBookingModal({
       });
       return;
     }
+
+    // Check if mentor has payment setup
+    if (!mentor.razorpayAccountId) {
+      toast({
+        title: "Payment Setup Incomplete",
+        description: "This mentor hasn't completed their payment setup yet. They cannot receive bookings at this time.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setStep("payment");
   };
 

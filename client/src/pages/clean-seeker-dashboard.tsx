@@ -1020,21 +1020,31 @@ export default function CleanSeekerDashboard() {
                                 </div>
                               )}
                               
-                              <div className="mt-4 flex gap-2">
-                                <Button 
-                                  size="sm" 
-                                  onClick={() => {
-                                    setSelectedMentor(mentor);
-                                    setIsMentorshipBookingOpen(true);
-                                  }}
-                                  className="flex-1"
-                                >
-                                  <Calendar className="h-4 w-4 mr-1" />
-                                  Book Session
-                                </Button>
-                                <Button variant="outline" size="sm">
-                                  <MessageCircle className="h-4 w-4" />
-                                </Button>
+                              <div className="mt-4 space-y-2">
+                                {!mentor.razorpayAccountId && (
+                                  <div className="p-2 bg-amber-50 border border-amber-200 rounded-md">
+                                    <p className="text-xs text-amber-700 font-medium">
+                                      Payment setup incomplete - cannot book sessions yet
+                                    </p>
+                                  </div>
+                                )}
+                                <div className="flex gap-2">
+                                  <Button 
+                                    size="sm" 
+                                    onClick={() => {
+                                      setSelectedMentor(mentor);
+                                      setIsMentorshipBookingOpen(true);
+                                    }}
+                                    className="flex-1"
+                                    disabled={!mentor.razorpayAccountId}
+                                  >
+                                    <Calendar className="h-4 w-4 mr-1" />
+                                    {mentor.razorpayAccountId ? "Book Session" : "Setup Required"}
+                                  </Button>
+                                  <Button variant="outline" size="sm">
+                                    <MessageCircle className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </div>
                             </div>
                           </div>
