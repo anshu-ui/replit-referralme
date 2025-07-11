@@ -69,7 +69,7 @@ export interface ReferralRequest {
   resumeFileName?: string;
   linkedinUrl?: string;
   coverLetter?: string;
-  status: "pending" | "accepted" | "rejected" | "sent_to_hr" | "interview_scheduled" | "completed";
+  status: "pending" | "accepted" | "rejected" | "referral_confirmed" | "sent_to_hr" | "interview_scheduled" | "completed";
   referrerId: string;
   referrerName: string;
   referrerEmail: string;

@@ -24,6 +24,7 @@ import {
   Users, Trophy, Zap, Brain, TrendingDown, ArrowRight
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
+import StatusUpdateModal from "@/components/status-update-modal";
 
 export default function ComprehensiveSeekerDashboard() {
   const { user, signOut } = useFirebaseAuth();
@@ -32,7 +33,9 @@ export default function ComprehensiveSeekerDashboard() {
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false);
   const [isATSAnalyzerOpen, setIsATSAnalyzerOpen] = useState(false);
+  const [isStatusUpdateOpen, setIsStatusUpdateOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [selectedApplication, setSelectedApplication] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState({
     company: "all",
@@ -400,6 +403,20 @@ export default function ComprehensiveSeekerDashboard() {
             <ATSAnalyzerForm onClose={() => setIsATSAnalyzerOpen(false)} />
           </DialogContent>
         </Dialog>
+
+        {/* Status Update Modal */}
+        <StatusUpdateModal
+          isOpen={isStatusUpdateOpen}
+          onClose={() => setIsStatusUpdateOpen(false)}
+          application={selectedApplication}
+          onStatusUpdate={(requestId, status) => {
+            console.log("Status updated:", requestId, status);
+            toast({
+              title: "Status Updated Successfully!",
+              description: "Your application progress has been updated and referrer has been notified.",
+            });
+          }}
+        />
       </main>
     </div>
   );
@@ -797,10 +814,17 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
                     View Details
                   </Button>
                 </div>
-                {application.status === "accepted" && (
-                  <Button size="sm">
+                {(application.status === "accepted" || application.status === "referral_confirmed" || application.status === "sent_to_hr") && (
+                  <Button 
+                    size="sm" 
+                    className="bg-green-600 hover:bg-green-700"
+                    onClick={() => {
+                      setSelectedApplication(application);
+                      setIsStatusUpdateOpen(true);
+                    }}
+                  >
                     <CheckCircle className="h-4 w-4 mr-1" />
-                    Complete Application
+                    Got Email? Update Status
                   </Button>
                 )}
               </div>

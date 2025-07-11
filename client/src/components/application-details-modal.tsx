@@ -272,23 +272,7 @@ export default function ApplicationDetailsModal({
                   Accept for Referral
                 </Button>
                 
-                <Button
-                  onClick={() => handleStatusUpdate("sent_to_hr")}
-                  disabled={isUpdating}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  <Building className="h-4 w-4 mr-2" />
-                  Send to HR
-                </Button>
-                
-                <Button
-                  onClick={() => handleStatusUpdate("interview_scheduled")}
-                  disabled={isUpdating}
-                  className="bg-purple-600 hover:bg-purple-700"
-                >
-                  <Calendar className="h-4 w-4 mr-2" />
-                  Schedule Interview
-                </Button>
+
                 
                 <Button
                   onClick={() => handleStatusUpdate("rejected")}
@@ -305,30 +289,11 @@ export default function ApplicationDetailsModal({
               <div className="space-y-4">
                 <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
                   <p className="text-green-700 dark:text-green-300 font-medium">
-                    ✅ Application Accepted
+                    ✅ Application Accepted for Referral
                   </p>
                   <p className="text-sm text-green-600 dark:text-green-400 mt-1">
-                    Take the next step in the referral process
+                    The seeker has been notified and will update their progress when they receive emails from the company
                   </p>
-                </div>
-                
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button
-                    onClick={() => handleStatusUpdate("sent_to_hr")}
-                    disabled={isUpdating}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700"
-                  >
-                    <Building className="mr-2 h-4 w-4" />
-                    Send to HR
-                  </Button>
-                  <Button
-                    onClick={() => handleStatusUpdate("interview_scheduled")}
-                    disabled={isUpdating}
-                    className="flex-1 bg-purple-600 hover:bg-purple-700"
-                  >
-                    <Calendar className="mr-2 h-4 w-4" />
-                    Interview Scheduled
-                  </Button>
                 </div>
               </div>
             )}
@@ -337,30 +302,11 @@ export default function ApplicationDetailsModal({
               <div className="space-y-4">
                 <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                   <p className="text-blue-700 dark:text-blue-300 font-medium">
-                    📋 Sent to HR Department
+                    📋 Forwarded to HR Department
                   </p>
                   <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
-                    HR team has received the application for review
+                    Seeker confirmed receiving HR contact - awaiting further updates
                   </p>
-                </div>
-                
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button
-                    onClick={() => handleStatusUpdate("interview_scheduled")}
-                    disabled={isUpdating}
-                    className="flex-1 bg-purple-600 hover:bg-purple-700"
-                  >
-                    <Calendar className="mr-2 h-4 w-4" />
-                    Interview Scheduled
-                  </Button>
-                  <Button
-                    onClick={() => handleStatusUpdate("completed")}
-                    disabled={isUpdating}
-                    className="flex-1 bg-gray-600 hover:bg-gray-700"
-                  >
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Mark Complete
-                  </Button>
                 </div>
               </div>
             )}
@@ -372,28 +318,8 @@ export default function ApplicationDetailsModal({
                     📅 Interview Scheduled
                   </p>
                   <p className="text-sm text-purple-600 dark:text-purple-400 mt-1">
-                    Candidate has been scheduled for an interview
+                    Seeker confirmed receiving interview invitation
                   </p>
-                </div>
-                
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button
-                    onClick={() => handleStatusUpdate("completed")}
-                    disabled={isUpdating}
-                    className="flex-1 bg-green-600 hover:bg-green-700"
-                  >
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Mark Complete
-                  </Button>
-                  <Button
-                    onClick={() => handleStatusUpdate("rejected")}
-                    disabled={isUpdating}
-                    variant="destructive"
-                    className="flex-1"
-                  >
-                    <XCircle className="mr-2 h-4 w-4" />
-                    Mark Rejected
-                  </Button>
                 </div>
               </div>
             )}
