@@ -358,6 +358,8 @@ export default function ComprehensiveReferrerDashboard() {
               user={user} 
               isMentorAccountSetupOpen={isMentorAccountSetupOpen}
               setIsMentorAccountSetupOpen={setIsMentorAccountSetupOpen}
+              isDualPaymentSetupOpen={isDualPaymentSetupOpen}
+              setIsDualPaymentSetupOpen={setIsDualPaymentSetupOpen}
             />
           </TabsContent>
         </Tabs>
@@ -1511,9 +1513,11 @@ interface MentorshipSectionProps {
   user: any;
   isMentorAccountSetupOpen: boolean;
   setIsMentorAccountSetupOpen: (open: boolean) => void;
+  isDualPaymentSetupOpen: boolean;
+  setIsDualPaymentSetupOpen: (open: boolean) => void;
 }
 
-function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountSetupOpen }: MentorshipSectionProps) {
+function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountSetupOpen, isDualPaymentSetupOpen, setIsDualPaymentSetupOpen }: MentorshipSectionProps) {
   const { toast } = useToast();
   const [isMentorshipEnabled, setIsMentorshipEnabled] = useState(false);
   const [mentorshipServices, setMentorshipServices] = useState([]);
