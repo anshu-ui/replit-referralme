@@ -13,13 +13,15 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { 
   CalendarIcon, Clock, DollarSign, Video, User, Star, 
-  CreditCard, CheckCircle, AlertCircle
+  CreditCard, CheckCircle, AlertCircle, Phone
 } from "lucide-react";
 import { format, addDays, setHours, setMinutes } from "date-fns";
 import { cn } from "@/lib/utils";
 import { createMentorshipSession, MentorshipSession } from "@/lib/firestore";
 import { FirestoreUser } from "@/lib/firestore";
 import { Timestamp } from "firebase/firestore";
+import { initiatePayment, createMentorshipPayment } from "@/lib/razorpay";
+import { videoCallManager } from "@/lib/videoCall";
 
 interface MentorshipBookingModalProps {
   isOpen: boolean;
@@ -76,14 +78,63 @@ export default function MentorshipBookingModal({
     setStep("payment");
   };
 
-  const handleBookSession = async () => {
+  const handlePayment = async () => {
     if (!selectedService || !selectedDate || !selectedTime) return;
 
     setIsBooking(true);
     try {
+      // Generate order ID
+      const orderId = `mentorship_${Date.now()}_${user.uid.slice(0, 8)}`;
+      
+      // Create payment options
+      const paymentOptions = createMentorshipPayment(
+        user,
+        mentor.displayName || "Mentor",
+        selectedService.title,
+        selectedService.price,
+        orderId
+      );
+
+      // Initiate Razorpay payment
+      await initiatePayment(
+        paymentOptions,
+        async (response: any) => {
+          // Payment successful
+          console.log("Payment successful:", response);
+          await handleBookSession(response.razorpay_payment_id, orderId);
+        },
+        (error: any) => {
+          // Payment failed
+          console.error("Payment failed:", error);
+          toast({
+            title: "Payment Failed",
+            description: "Payment was cancelled or failed. Please try again.",
+            variant: "destructive",
+          });
+          setIsBooking(false);
+        }
+      );
+    } catch (error) {
+      console.error("Error initiating payment:", error);
+      toast({
+        title: "Payment Error",
+        description: "There was an error processing your payment. Please try again.",
+        variant: "destructive",
+      });
+      setIsBooking(false);
+    }
+  };
+
+  const handleBookSession = async (paymentId: string, orderId: string) => {
+    if (!selectedService || !selectedDate || !selectedTime) return;
+
+    try {
       // Create scheduled date with time
       const [hours, minutes] = selectedTime.split(':').map(Number);
       const scheduledDateTime = setMinutes(setHours(selectedDate, hours), minutes);
+      
+      // Create video call room
+      const videoRoom = await videoCallManager.createRoom(orderId, selectedService.duration);
       
       const sessionData = {
         mentorId: mentor.uid,
@@ -97,8 +148,10 @@ export default function MentorshipBookingModal({
         duration: selectedService.duration,
         price: selectedService.price,
         scheduledAt: Timestamp.fromDate(scheduledDateTime),
-        status: "pending" as const,
-        paymentStatus: "pending" as const,
+        status: "confirmed" as const,
+        paymentStatus: "paid" as const,
+        stripePaymentIntentId: paymentId,
+        meetingUrl: videoRoom.url,
         notes: notes.trim() || undefined,
       };
 
@@ -358,14 +411,28 @@ export default function MentorshipBookingModal({
                 </CardContent>
               </Card>
 
-              <Card className="border-yellow-200 bg-yellow-50">
+              <Card className="border-green-200 bg-green-50">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                    <CreditCard className="h-5 w-5 text-green-600 mt-0.5" />
                     <div>
-                      <h4 className="font-medium text-yellow-800">Payment Integration Coming Soon</h4>
-                      <p className="text-sm text-yellow-700 mt-1">
-                        For now, your session will be booked as pending. Payment integration with Stripe will be available soon.
+                      <h4 className="font-medium text-green-800">Secure Payment with Razorpay</h4>
+                      <p className="text-sm text-green-700 mt-1">
+                        Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets. Your payment is protected.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-blue-200 bg-blue-50">
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <Video className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <div>
+                      <h4 className="font-medium text-blue-800">Video Call Included</h4>
+                      <p className="text-sm text-blue-700 mt-1">
+                        A private video call room will be created for your session. You'll receive the meeting link after payment.
                       </p>
                     </div>
                   </div>
@@ -376,8 +443,9 @@ export default function MentorshipBookingModal({
                 <Button variant="outline" onClick={() => setStep("schedule")} className="flex-1">
                   Back to Schedule
                 </Button>
-                <Button onClick={handleBookSession} disabled={isBooking} className="flex-1">
-                  {isBooking ? "Booking..." : "Book Session"}
+                <Button onClick={handlePayment} disabled={isBooking} className="flex-1">
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  {isBooking ? "Processing..." : `Pay ₹${selectedService.price}`}
                 </Button>
               </div>
             </div>
@@ -414,20 +482,46 @@ export default function MentorshipBookingModal({
                   </div>
                   <div className="flex justify-between">
                     <span>Status:</span>
-                    <Badge variant="outline">Pending Confirmation</Badge>
+                    <Badge variant="default" className="bg-green-600">Confirmed & Paid</Badge>
                   </div>
+                  {bookedSession.meetingUrl && (
+                    <div className="flex justify-between">
+                      <span>Video Call:</span>
+                      <span className="text-blue-600 font-medium">Link Ready</span>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
               <div className="bg-blue-50 p-4 rounded-lg">
                 <h4 className="font-medium text-blue-800 mb-2">What's Next?</h4>
                 <ul className="text-sm text-blue-700 space-y-1 text-left">
-                  <li>• You'll receive a confirmation email shortly</li>
-                  <li>• The mentor will confirm your session request</li>
-                  <li>• A video call link will be sent before the session</li>
-                  <li>• You can reschedule up to 24 hours before the session</li>
+                  <li>• Payment confirmed - Your session is booked!</li>
+                  <li>• Video call room has been created</li>
+                  <li>• You'll receive email notifications with session details</li>
+                  <li>• Join the video call 5 minutes before your scheduled time</li>
                 </ul>
               </div>
+
+              {bookedSession.meetingUrl && (
+                <div className="space-y-2">
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => {
+                      if (bookedSession.meetingUrl) {
+                        window.open(bookedSession.meetingUrl, '_blank');
+                      }
+                    }}
+                  >
+                    <Video className="h-4 w-4 mr-2" />
+                    Open Video Call Link
+                  </Button>
+                  <p className="text-xs text-gray-500 text-center">
+                    Save this link - you'll need it for your session
+                  </p>
+                </div>
+              )}
 
               <Button onClick={handleClose} className="w-full">
                 Done
