@@ -48,7 +48,7 @@ export default function MentorshipBookingModal({
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [step, setStep] = useState<"select" | "schedule" | "payment" | "confirmation">("select");
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "upi">("upi");
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "upi">("razorpay");
   const [isUPIPaymentOpen, setIsUPIPaymentOpen] = useState(false);
   const [upiPaymentData, setUpiPaymentData] = useState<UPIPaymentData | null>(null);
 
@@ -117,7 +117,25 @@ export default function MentorshipBookingModal({
   const handleUPIPaymentComplete = async (transactionId: string) => {
     console.log("UPI Payment completed:", transactionId);
     setIsUPIPaymentOpen(false);
-    await handleBookSession(transactionId, `upi_${Date.now()}`);
+    setIsBooking(true);
+    
+    try {
+      await handleBookSession(transactionId, `upi_${Date.now()}`);
+      
+      // Force page refresh to show updated data
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+      
+    } catch (error) {
+      console.error("Error booking session after UPI payment:", error);
+      toast({
+        title: "Booking Error",
+        description: "Payment completed but session booking failed. Please contact support.",
+        variant: "destructive",
+      });
+      setIsBooking(false);
+    }
   };
 
   const handleUPIPaymentFailed = (error: string) => {
@@ -207,6 +225,11 @@ export default function MentorshipBookingModal({
             
             if (verification.verified) {
               await handleBookSession(response.razorpay_payment_id, order.id);
+              toast({
+                title: "Payment Successful!",
+                description: "Your mentorship session has been booked successfully.",
+                variant: "default"
+              });
             } else {
               throw new Error('Payment verification failed');
             }
@@ -318,7 +341,7 @@ export default function MentorshipBookingModal({
     setStep("select");
     setBookedSession(null);
     setIsBooking(false);
-    setPaymentMethod("upi");
+    setPaymentMethod("razorpay");
     setIsUPIPaymentOpen(false);
     setUpiPaymentData(null);
   };
@@ -561,8 +584,8 @@ export default function MentorshipBookingModal({
                       />
                       <Label htmlFor="upi" className="flex items-center gap-2 cursor-pointer">
                         <Phone className="h-4 w-4 text-green-600" />
-                        <span>UPI Payment (Instant)</span>
-                        <Badge variant="outline" className="text-xs">Recommended</Badge>
+                        <span>UPI Payment (Direct)</span>
+                        <Badge variant="outline" className="text-xs text-amber-700">Manual Confirmation</Badge>
                       </Label>
                     </div>
                   ) : null}
@@ -581,6 +604,7 @@ export default function MentorshipBookingModal({
                       <Label htmlFor="razorpay" className="flex items-center gap-2 cursor-pointer">
                         <CreditCard className="h-4 w-4 text-blue-600" />
                         <span>Razorpay (Cards, UPI, Net Banking)</span>
+                        <Badge variant="default" className="text-xs bg-blue-600">Recommended</Badge>
                       </Label>
                     </div>
                   )}
@@ -596,7 +620,7 @@ export default function MentorshipBookingModal({
                       <div>
                         <h4 className="font-medium text-green-800">UPI Direct Payment</h4>
                         <p className="text-sm text-green-700 mt-1">
-                          Pay directly to mentor's UPI ID. Instant transfer, zero fees.
+                          Pay directly to mentor's UPI ID. Instant transfer, zero fees, but requires manual confirmation.
                         </p>
                       </div>
                     </div>
@@ -610,7 +634,7 @@ export default function MentorshipBookingModal({
                       <div>
                         <h4 className="font-medium text-blue-800">Razorpay Secure Payment</h4>
                         <p className="text-sm text-blue-700 mt-1">
-                          Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets.
+                          Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets. Instant confirmation and automatic booking.
                         </p>
                       </div>
                     </div>

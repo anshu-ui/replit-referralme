@@ -134,10 +134,26 @@ export default function UPIPaymentModal({
   };
 
   const handlePaymentConfirmation = () => {
-    // In a real implementation, this would verify the payment server-side
-    const transactionId = `upi_manual_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    setPaymentStatus('completed');
-    onPaymentComplete(transactionId);
+    // Ask user to confirm they made the payment
+    const confirmed = window.confirm(
+      "⚠️ IMPORTANT: Please confirm only if you have successfully completed the UPI payment and money has been deducted from your account.\n\nHave you completed the payment?"
+    );
+    
+    if (confirmed) {
+      setPaymentStatus('completed');
+      const transactionId = `upi_manual_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      toast({
+        title: "Payment Confirmed!",
+        description: "Your mentorship session has been booked successfully.",
+        variant: "default"
+      });
+      
+      // Close the modal after a short delay to show the success message
+      setTimeout(() => {
+        onPaymentComplete(transactionId);
+      }, 1500);
+    }
   };
 
   return (
@@ -272,8 +288,17 @@ export default function UPIPaymentModal({
             </div>
           )}
 
+          {/* Payment Instructions */}
+          {paymentStatus === 'pending' && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <p className="text-blue-800 font-medium text-sm mb-1">After completing payment:</p>
+              <p className="text-blue-600 text-xs">1. Check that money is deducted from your account</p>
+              <p className="text-blue-600 text-xs">2. Click "I've Completed Payment" below</p>
+            </div>
+          )}
+
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             {paymentStatus === 'pending' && (
               <>
                 <Button variant="outline" onClick={onClose} className="flex-1">
@@ -281,9 +306,10 @@ export default function UPIPaymentModal({
                 </Button>
                 <Button 
                   onClick={handlePaymentConfirmation}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
+                  className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium"
                 >
-                  I've Paid
+                  <CheckCircle className="h-4 w-4 mr-1" />
+                  I've Completed Payment
                 </Button>
               </>
             )}
