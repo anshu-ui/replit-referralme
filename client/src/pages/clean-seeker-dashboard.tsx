@@ -30,7 +30,8 @@ import {
   Video, Phone, UserPlus, Tag, BookOpen, Plus, Eye,
   Users, Trophy, Zap, Brain, TrendingDown, LogOut, Bot,
   PieChart, LineChart, ArrowUp, ArrowDown, Percent, 
-  Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2
+  Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
+  Lightbulb
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 
