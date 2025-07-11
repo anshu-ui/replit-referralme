@@ -21,7 +21,7 @@ import {
   Briefcase, Globe, Linkedin, Github, Camera, Edit3,
   ThumbsUp, ThumbsDown, AlertCircle, ChevronRight, ExternalLink,
   Video, Phone, UserPlus, Tag, BookOpen, Plus, Eye,
-  Users, Trophy, Zap, Brain, TrendingDown
+  Users, Trophy, Zap, Brain, TrendingDown, ArrowRight
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 
@@ -112,9 +112,9 @@ export default function ComprehensiveSeekerDashboard() {
       jobTitle: "Senior Frontend Developer",
       company: "TechCorp Inc",
       appliedDate: "2024-01-08",
-      status: "under_review",
+      status: "interview_scheduled",
       referrerName: "Alex Johnson",
-      feedback: "Strong technical background, moving to final round",
+      feedback: "Strong technical background, interview scheduled for next week",
       nextStep: "Technical interview scheduled for Jan 15",
       atsScore: 92
     },
@@ -123,10 +123,10 @@ export default function ComprehensiveSeekerDashboard() {
       jobTitle: "Product Manager",
       company: "StartupXYZ",
       appliedDate: "2024-01-05",
-      status: "accepted",
+      status: "sent_to_hr",
       referrerName: "Sarah Chen",
-      feedback: "Excellent product sense and communication skills",
-      nextStep: "Offer negotiation in progress",
+      feedback: "Excellent product sense, forwarded to HR team",
+      nextStep: "HR will schedule initial screening",
       atsScore: 88
     },
     {
@@ -190,16 +190,18 @@ export default function ComprehensiveSeekerDashboard() {
 
   const getStatusBadge = (status: string) => {
     const variants = {
-      pending: { variant: "secondary" as const, icon: <Clock className="h-3 w-3 mr-1" />, color: "text-yellow-600" },
-      under_review: { variant: "outline" as const, icon: <Eye className="h-3 w-3 mr-1" />, color: "text-blue-600" },
-      accepted: { variant: "default" as const, icon: <CheckCircle className="h-3 w-3 mr-1" />, color: "text-green-600" },
-      rejected: { variant: "destructive" as const, icon: <XCircle className="h-3 w-3 mr-1" />, color: "text-red-600" },
-      completed: { variant: "outline" as const, icon: <Award className="h-3 w-3 mr-1" />, color: "text-purple-600" }
+      pending: { variant: "secondary" as const, icon: <Clock className="h-3 w-3 mr-1" />, color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200" },
+      under_review: { variant: "outline" as const, icon: <Eye className="h-3 w-3 mr-1" />, color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" },
+      accepted: { variant: "default" as const, icon: <CheckCircle className="h-3 w-3 mr-1" />, color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" },
+      sent_to_hr: { variant: "outline" as const, icon: <Building className="h-3 w-3 mr-1" />, color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" },
+      interview_scheduled: { variant: "outline" as const, icon: <Calendar className="h-3 w-3 mr-1" />, color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200" },
+      rejected: { variant: "destructive" as const, icon: <XCircle className="h-3 w-3 mr-1" />, color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" },
+      completed: { variant: "outline" as const, icon: <Award className="h-3 w-3 mr-1" />, color: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200" }
     };
     
     const config = variants[status as keyof typeof variants] || variants.pending;
     return (
-      <Badge variant={config.variant} className={`flex items-center ${config.color}`}>
+      <Badge className={`flex items-center ${config.color}`}>
         {config.icon}
         {status.replace('_', ' ')}
       </Badge>
@@ -724,6 +726,59 @@ function ApplicationsSection({ applications, getStatusBadge }: any) {
                     <p className="text-sm text-gray-600 dark:text-gray-400">{application.feedback}</p>
                   </div>
                 )}
+
+                {/* Progress Timeline */}
+                <div>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Application Progress:</p>
+                  <div className="flex items-center space-x-2 text-xs">
+                    <div className="flex items-center space-x-1">
+                      <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                      <span>Applied</span>
+                    </div>
+                    <ArrowRight className="h-3 w-3 text-gray-400" />
+                    <div className={`flex items-center space-x-1 ${
+                      ['accepted', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                        ? 'text-green-600' : 'text-gray-400'
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full ${
+                        ['accepted', 'sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                          ? 'bg-green-500' : 'bg-gray-300'
+                      }`}></div>
+                      <span>Accepted</span>
+                    </div>
+                    <ArrowRight className="h-3 w-3 text-gray-400" />
+                    <div className={`flex items-center space-x-1 ${
+                      ['sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                        ? 'text-blue-600' : 'text-gray-400'
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full ${
+                        ['sent_to_hr', 'interview_scheduled', 'completed'].includes(application.status) 
+                          ? 'bg-blue-500' : 'bg-gray-300'
+                      }`}></div>
+                      <span>Sent to HR</span>
+                    </div>
+                    <ArrowRight className="h-3 w-3 text-gray-400" />
+                    <div className={`flex items-center space-x-1 ${
+                      ['interview_scheduled', 'completed'].includes(application.status) 
+                        ? 'text-purple-600' : 'text-gray-400'
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full ${
+                        ['interview_scheduled', 'completed'].includes(application.status) 
+                          ? 'bg-purple-500' : 'bg-gray-300'
+                      }`}></div>
+                      <span>Interview</span>
+                    </div>
+                    <ArrowRight className="h-3 w-3 text-gray-400" />
+                    <div className={`flex items-center space-x-1 ${
+                      application.status === 'completed' ? 'text-green-600' : 'text-gray-400'
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full ${
+                        application.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
+                      }`}></div>
+                      <span>Complete</span>
+                    </div>
+                  </div>
+                </div>
 
                 <div>
                   <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Next Step:</p>
