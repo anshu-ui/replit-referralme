@@ -1413,107 +1413,44 @@ function CompanyProfileSection({ user }: { user: any }) {
 
 
 
-// Achievements Section
+// Achievements Section - Coming Soon
 function AchievementsSection({ stats }: { stats: any }) {
-  const achievements = [
-    {
-      id: 1,
-      title: "First Referral",
-      description: "Successfully referred your first candidate",
-      icon: <Star className="h-6 w-6" />,
-      completed: true,
-      date: "2 weeks ago",
-      rarity: "common"
-    },
-    {
-      id: 2,
-      title: "Top Performer",
-      description: "Achieved 90%+ success rate",
-      icon: <Trophy className="h-6 w-6" />,
-      completed: stats.responseRate >= 90,
-      rarity: "rare"
-    },
-    {
-      id: 3,
-      title: "Quick Responder",
-      description: "Average response time under 24 hours",
-      icon: <Zap className="h-6 w-6" />,
-      completed: true,
-      date: "1 week ago",
-      rarity: "uncommon"
-    },
-    {
-      id: 4,
-      title: "Milestone Master",
-      description: "Completed 50+ successful referrals",
-      icon: <Medal className="h-6 w-6" />,
-      completed: false,
-      progress: stats.successfulReferrals || 0,
-      target: 50,
-      rarity: "legendary"
-    }
-  ];
-
-  const getRarityColor = (rarity: string) => {
-    switch(rarity) {
-      case 'common': return 'bg-gray-100 text-gray-800';
-      case 'uncommon': return 'bg-green-100 text-green-800';
-      case 'rare': return 'bg-blue-100 text-blue-800';
-      case 'legendary': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Achievements & Badges</h2>
-        <Badge className="bg-blue-100 text-blue-800">
-          {achievements.filter(a => a.completed).length}/{achievements.length} Earned
-        </Badge>
+        <ComingSoonBadge variant="default" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {achievements.map((achievement) => (
-          <Card key={achievement.id} className={`${achievement.completed ? 'border-green-200 bg-green-50' : 'border-gray-200'}`}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className={`p-2 rounded-lg ${achievement.completed ? 'bg-green-100' : 'bg-gray-100'}`}>
-                  {achievement.icon}
-                </div>
-                <Badge className={getRarityColor(achievement.rarity)} variant="secondary">
-                  {achievement.rarity}
-                </Badge>
+      <Card>
+        <CardContent className="p-12 text-center">
+          <div className="max-w-md mx-auto space-y-4">
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
+              <Trophy className="h-12 w-12 text-yellow-600" />
+            </div>
+            <h3 className="text-xl font-semibold">Achievement System Coming Soon!</h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              Earn badges for referral milestones, track your achievements, and unlock special rewards for your performance.
+            </p>
+            <div className="grid grid-cols-2 gap-4 mt-6">
+              <div className="p-4 bg-white rounded-lg border">
+                <Medal className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                <h4 className="font-medium mb-1">Progress Badges</h4>
+                <p className="text-sm text-gray-600">Milestone achievements</p>
               </div>
-              
-              <h3 className="font-medium mb-1">{achievement.title}</h3>
-              <p className="text-sm text-gray-600 mb-3">{achievement.description}</p>
-              
-              {achievement.completed ? (
-                <div className="flex items-center gap-2 text-green-600 text-sm">
-                  <CheckCircle className="h-4 w-4" />
-                  <span>Completed {achievement.date}</span>
-                </div>
-              ) : achievement.progress !== undefined ? (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Progress</span>
-                    <span>{achievement.progress}/{achievement.target}</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${Math.min((achievement.progress / achievement.target) * 100, 100)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-sm text-gray-500">Not completed</div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              <div className="p-4 bg-white rounded-lg border">
+                <Star className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                <h4 className="font-medium mb-1">Performance Awards</h4>
+                <p className="text-sm text-gray-600">Excellence recognition</p>
+              </div>
+            </div>
+            <Button variant="outline" className="w-full max-w-md">
+              <Bell className="h-4 w-4 mr-2" />
+              Notify Me When Available
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
