@@ -26,7 +26,6 @@ import {
   CheckCircle2, BadgeCheck, Flame, Crown, Bot, Brain, Users2
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
-import JobPostingForm from "@/components/job-posting-form";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import {
   LineChart,
@@ -49,10 +48,11 @@ import {
 export default function ComprehensiveReferrerDashboard() {
   const { user, signOut } = useFirebaseAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
-  const [isJobPostingOpen, setIsJobPostingOpen] = useState(false);
+
   const [isMyJobsOpen, setIsMyJobsOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -233,7 +233,7 @@ export default function ComprehensiveReferrerDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <RecentActivity jobs={myJobPostings} requests={requests} />
               <QuickActions 
-                onCreateJob={() => setIsJobPostingOpen(true)}
+                onCreateJob={() => navigate("/post-job")}
               />
             </div>
           </TabsContent>
@@ -242,7 +242,7 @@ export default function ComprehensiveReferrerDashboard() {
           <TabsContent value="jobs" className="space-y-6">
             <MyJobsSection 
               jobPostings={myJobPostings} 
-              onCreateJob={() => setIsJobPostingOpen(true)}
+              onCreateJob={() => navigate("/post-job")}
               onViewJob={handleViewJob}
               onEditJob={handleEditJob}
               onDeleteJob={handleDeleteJob}
@@ -290,33 +290,7 @@ export default function ComprehensiveReferrerDashboard() {
           </TabsContent>
         </Tabs>
 
-        {/* Job Posting Form Dialog */}
-        {isJobPostingOpen && (
-          <Dialog open={isJobPostingOpen} onOpenChange={setIsJobPostingOpen}>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Plus className="h-5 w-5" />
-                  Create Job Posting
-                </DialogTitle>
-                <DialogDescription>
-                  Post a new job opportunity for candidates to apply
-                </DialogDescription>
-              </DialogHeader>
-              <JobPostingForm 
-                isOpen={isJobPostingOpen}
-                onClose={() => setIsJobPostingOpen(false)}
-                onJobPosted={(job) => {
-                  setIsJobPostingOpen(false);
-                  toast({
-                    title: "Success", 
-                    description: "Job posting created successfully",
-                  });
-                }}
-              />
-            </DialogContent>
-          </Dialog>
-        )}
+
 
         {/* View Job Modal */}
         <Dialog open={isViewModalOpen} onOpenChange={setIsViewModalOpen}>
