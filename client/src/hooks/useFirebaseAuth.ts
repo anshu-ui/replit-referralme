@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { User, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
-import { FirestoreUser, getUser, createUser } from "@/lib/firestore";
+import { FirestoreUser, getUser, createUser, acceptReferralInvitation, initializeReferralCode } from "@/lib/firestore";
 
 export function useFirebaseAuth() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -26,6 +26,23 @@ export function useFirebaseAuth() {
               photoURL: user.photoURL || undefined,
             };
             await createUser(newUserData);
+            
+            // Initialize referral code
+            await initializeReferralCode(user.uid, user.displayName || user.email || "User");
+            
+            // Check for referral code in URL params
+            const urlParams = new URLSearchParams(window.location.search);
+            const referralCode = urlParams.get('ref');
+            
+            if (referralCode) {
+              try {
+                await acceptReferralInvitation(referralCode, user.uid);
+                console.log("Referral accepted successfully");
+              } catch (error) {
+                console.error("Error accepting referral:", error);
+              }
+            }
+            
             userData = await getUser(user.uid);
           }
           

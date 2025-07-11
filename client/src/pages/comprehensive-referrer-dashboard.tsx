@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
+import ReferralSystem from "@/components/referral-system";
 import {
   LineChart,
   Line,
@@ -205,7 +206,7 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -233,6 +234,10 @@ export default function ComprehensiveReferrerDashboard() {
             <TabsTrigger value="earnings" className="flex items-center gap-2 text-xs">
               <DollarSign className="h-4 w-4" />
               Earnings
+            </TabsTrigger>
+            <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs">
+              <Gift className="h-4 w-4" />
+              Referrals
             </TabsTrigger>
             <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
               <BookOpen className="h-4 w-4" />
@@ -295,6 +300,24 @@ export default function ComprehensiveReferrerDashboard() {
           {/* Earnings Tab */}
           <TabsContent value="earnings" className="space-y-6">
             <EarningsSection />
+          </TabsContent>
+
+          {/* Referral Tab */}
+          <TabsContent value="referrals" className="space-y-6">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Referral Program</h2>
+                  <p className="text-gray-600">Grow your network and earn rewards by inviting others to join ReferralMe</p>
+                </div>
+                <Badge variant="secondary" className="text-sm">
+                  Free Platform Phase
+                </Badge>
+              </div>
+
+              {/* Referral System Component */}
+              <ReferralSystem user={user} userRole="referrer" />
+            </div>
           </TabsContent>
 
           {/* Mentorship Tab */}

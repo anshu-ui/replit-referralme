@@ -21,6 +21,7 @@ import ApplicationTrendsChart from "@/components/application-trends-chart";
 import CommunityPosts from "@/components/community-posts";
 import AIJobMatcher from "@/components/ai-job-matcher";
 import MentorshipBookingModal from "@/components/mentorship-booking-modal";
+import ReferralSystem from "@/components/referral-system";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -203,7 +204,7 @@ export default function CleanSeekerDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -219,6 +220,10 @@ export default function CleanSeekerDashboard() {
             <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
               <Users className="h-4 w-4" />
               Mentorship
+            </TabsTrigger>
+            <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs">
+              <Gift className="h-4 w-4" />
+              Referrals
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs">
               <TrendingUp className="h-4 w-4" />
@@ -1347,6 +1352,24 @@ export default function CleanSeekerDashboard() {
                   </div>
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          {/* Referral Tab */}
+          <TabsContent value="referrals" className="space-y-6">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Referral Program</h2>
+                  <p className="text-gray-600">Earn rewards by inviting friends to join ReferralMe</p>
+                </div>
+                <Badge variant="secondary" className="text-sm">
+                  Free Platform Phase
+                </Badge>
+              </div>
+
+              {/* Referral System Component */}
+              <ReferralSystem user={user} userRole="seeker" />
             </div>
           </TabsContent>
 

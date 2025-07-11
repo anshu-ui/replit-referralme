@@ -42,6 +42,15 @@ export interface FirestoreUser {
   mentorshipBio?: string;
   mentorshipRating?: number;
   totalMentorshipSessions?: number;
+  // Referral system fields
+  referralCode?: string;
+  referredBy?: string; // referral code of referrer
+  referralStats?: {
+    totalReferred: number;
+    successfulReferrals: number;
+    rewardPointsEarned: number;
+    premiumDaysEarned: number;
+  };
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
@@ -114,6 +123,22 @@ export interface MentorshipSession {
   feedback?: string;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface ReferralInvite {
+  id?: string;
+  referrerUserId: string;
+  referrerName: string;
+  referrerEmail: string;
+  inviteeEmail: string;
+  inviteeName?: string;
+  referralCode: string;
+  status: "pending" | "accepted" | "expired";
+  rewardType: "premium_days" | "points" | "features";
+  rewardAmount: number;
+  expiresAt: Timestamp;
+  acceptedAt?: Timestamp;
+  createdAt: Timestamp;
 }
 
 // User operations
@@ -634,6 +659,205 @@ export const subscribeToActiveMentors = (callback: (mentors: FirestoreUser[]) =>
     });
   } catch (error) {
     console.error("Error setting up active mentors subscription:", error);
+    throw error;
+  }
+};
+
+// ===== REFERRAL SYSTEM FUNCTIONS =====
+
+// Generate a unique referral code
+export const generateReferralCode = (userName: string): string => {
+  const cleanName = userName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  const randomSuffix = Math.random().toString(36).substr(2, 4).toUpperCase();
+  return `${cleanName.slice(0, 4)}${randomSuffix}`;
+};
+
+// Initialize user's referral code when they first sign up
+export const initializeReferralCode = async (userId: string, userName: string) => {
+  try {
+    const userRef = doc(db, "users", userId);
+    const userDoc = await getDoc(userRef);
+    
+    if (userDoc.exists() && !userDoc.data().referralCode) {
+      const referralCode = generateReferralCode(userName);
+      await updateDoc(userRef, {
+        referralCode,
+        referralStats: {
+          totalReferred: 0,
+          successfulReferrals: 0,
+          rewardPointsEarned: 0,
+          premiumDaysEarned: 0,
+        },
+        updatedAt: serverTimestamp(),
+      });
+      return referralCode;
+    }
+    
+    return userDoc.data()?.referralCode;
+  } catch (error) {
+    console.error("Error initializing referral code:", error);
+    throw error;
+  }
+};
+
+// Send referral invitation
+export const sendReferralInvitation = async (
+  referrerUserId: string,
+  referrerName: string,
+  referrerEmail: string,
+  inviteeEmail: string,
+  inviteeName?: string
+) => {
+  try {
+    const referrerRef = doc(db, "users", referrerUserId);
+    const referrerDoc = await getDoc(referrerRef);
+    
+    if (!referrerDoc.exists()) {
+      throw new Error("Referrer not found");
+    }
+    
+    const referrerData = referrerDoc.data();
+    let referralCode = referrerData.referralCode;
+    
+    // Generate referral code if not exists
+    if (!referralCode) {
+      referralCode = await initializeReferralCode(referrerUserId, referrerName);
+    }
+    
+    const inviteData: Omit<ReferralInvite, "id"> = {
+      referrerUserId,
+      referrerName,
+      referrerEmail,
+      inviteeEmail,
+      inviteeName,
+      referralCode,
+      status: "pending",
+      rewardType: "premium_days",
+      rewardAmount: 7, // 7 days premium access
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)), // 30 days
+      createdAt: serverTimestamp() as Timestamp,
+    };
+    
+    const inviteRef = await addDoc(collection(db, "referralInvites"), inviteData);
+    return inviteRef.id;
+  } catch (error) {
+    console.error("Error sending referral invitation:", error);
+    throw error;
+  }
+};
+
+// Accept referral invitation (called when new user signs up with referral code)
+export const acceptReferralInvitation = async (referralCode: string, newUserId: string) => {
+  try {
+    // Find pending invitation with this referral code
+    const q = query(
+      collection(db, "referralInvites"),
+      where("referralCode", "==", referralCode),
+      where("status", "==", "pending")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    
+    if (querySnapshot.empty) {
+      throw new Error("Invalid or expired referral code");
+    }
+    
+    const inviteDoc = querySnapshot.docs[0];
+    const inviteData = inviteDoc.data() as ReferralInvite;
+    
+    // Check if invitation expired
+    if (inviteData.expiresAt.toDate() < new Date()) {
+      await updateDoc(doc(db, "referralInvites", inviteDoc.id), {
+        status: "expired"
+      });
+      throw new Error("Referral invitation has expired");
+    }
+    
+    // Update invitation status
+    await updateDoc(doc(db, "referralInvites", inviteDoc.id), {
+      status: "accepted",
+      acceptedAt: serverTimestamp(),
+    });
+    
+    // Update new user with referral info
+    await updateDoc(doc(db, "users", newUserId), {
+      referredBy: referralCode,
+    });
+    
+    // Update referrer's stats
+    const referrerRef = doc(db, "users", inviteData.referrerUserId);
+    const referrerDoc = await getDoc(referrerRef);
+    
+    if (referrerDoc.exists()) {
+      const referrerData = referrerDoc.data();
+      const currentStats = referrerData.referralStats || {
+        totalReferred: 0,
+        successfulReferrals: 0,
+        rewardPointsEarned: 0,
+        premiumDaysEarned: 0,
+      };
+      
+      await updateDoc(referrerRef, {
+        referralStats: {
+          ...currentStats,
+          totalReferred: currentStats.totalReferred + 1,
+          successfulReferrals: currentStats.successfulReferrals + 1,
+          premiumDaysEarned: currentStats.premiumDaysEarned + inviteData.rewardAmount,
+        },
+        updatedAt: serverTimestamp(),
+      });
+    }
+    
+    return inviteData;
+  } catch (error) {
+    console.error("Error accepting referral invitation:", error);
+    throw error;
+  }
+};
+
+// Get user's referral stats
+export const getUserReferralStats = async (userId: string) => {
+  try {
+    const userRef = doc(db, "users", userId);
+    const userDoc = await getDoc(userRef);
+    
+    if (userDoc.exists()) {
+      const userData = userDoc.data();
+      return {
+        referralCode: userData.referralCode,
+        stats: userData.referralStats || {
+          totalReferred: 0,
+          successfulReferrals: 0,
+          rewardPointsEarned: 0,
+          premiumDaysEarned: 0,
+        },
+        referredBy: userData.referredBy,
+      };
+    }
+    
+    return null;
+  } catch (error) {
+    console.error("Error getting user referral stats:", error);
+    throw error;
+  }
+};
+
+// Get user's sent referral invitations
+export const getUserReferralInvitations = async (userId: string) => {
+  try {
+    const q = query(
+      collection(db, "referralInvites"),
+      where("referrerUserId", "==", userId),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as ReferralInvite[];
+  } catch (error) {
+    console.error("Error getting user referral invitations:", error);
     throw error;
   }
 };
