@@ -11,7 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useFirestoreUser } from "@/hooks/useFirestore";
-import { Briefcase, FileText, Target, ArrowLeft, Send, AlertCircle, MapPin, DollarSign } from "lucide-react";
+import { Briefcase, FileText, Target, ArrowLeft, Send, AlertCircle, MapPin, DollarSign, Upload } from "lucide-react";
+import FileUpload from "@/components/file-upload";
 import { addDoc, collection } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -22,6 +23,7 @@ const jobPostingSchema = z.object({
   salary: z.string().optional(),
   description: z.string().min(50, "Description must be at least 50 characters"),
   requirements: z.string().min(30, "Requirements must be at least 30 characters"),
+  jobDescriptionFile: z.string().optional(),
 });
 
 type JobPostingFormData = z.infer<typeof jobPostingSchema>;
@@ -32,6 +34,8 @@ export default function JobPostingPage() {
   const { user: authUser } = useFirebaseAuth();
   const { user: firestoreUser } = useFirestoreUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
+  const [uploadedFileName, setUploadedFileName] = useState<string>("");
 
   const form = useForm<JobPostingFormData>({
     resolver: zodResolver(jobPostingSchema),
@@ -42,6 +46,7 @@ export default function JobPostingPage() {
       salary: "",
       description: "",
       requirements: "",
+      jobDescriptionFile: "",
     },
   });
 
@@ -63,6 +68,8 @@ export default function JobPostingPage() {
         referrerId: authUser.uid,
         referrerName: firestoreUser.name || firestoreUser.email || "Unknown",
         referrerEmail: firestoreUser.email,
+        jobDescriptionFile: uploadedFileUrl,
+        jobDescriptionFileName: uploadedFileName,
         isActive: true,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -75,6 +82,9 @@ export default function JobPostingPage() {
         description: "Your job posting is now live and visible to job seekers.",
       });
 
+      form.reset();
+      setUploadedFileUrl("");
+      setUploadedFileName("");
       navigate("/referrer-dashboard");
     } catch (error) {
       console.error("Error creating job posting:", error);
@@ -252,6 +262,32 @@ export default function JobPostingPage() {
                   </p>
                 )}
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Job Description File Upload Card */}
+          <Card className="shadow-md border bg-white">
+            <CardHeader className="p-4 md:p-6">
+              <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                <Upload className="h-5 w-5 text-orange-600" />
+                Job Description File (Optional)
+              </CardTitle>
+              <CardDescription className="text-sm md:text-base">
+                Upload a detailed job description document (PDF, DOC, DOCX)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 md:p-6">
+              <FileUpload
+                onFileUploaded={(fileUrl, fileName) => {
+                  setUploadedFileUrl(fileUrl);
+                  setUploadedFileName(fileName);
+                }}
+                acceptedTypes=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                maxSizeMB={10}
+                label="Upload Job Description"
+                description="Accepted formats: PDF, DOC, DOCX (Max 10MB)"
+                currentFile={uploadedFileName}
+              />
             </CardContent>
           </Card>
 
