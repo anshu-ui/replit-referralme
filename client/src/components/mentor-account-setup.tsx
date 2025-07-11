@@ -5,13 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { 
   CreditCard, ExternalLink, CheckCircle, AlertCircle, 
-  IndianRupee, Shield, Users, TrendingUp 
+  IndianRupee, Shield, Users, TrendingUp, Smartphone, Zap 
 } from "lucide-react";
 import { updateUser } from "@/lib/firestore";
 import { FirestoreUser } from "@/lib/firestore";
+import { validateUPIId } from "@/lib/upi";
 
 interface MentorAccountSetupProps {
   isOpen: boolean;
@@ -28,8 +30,11 @@ export default function MentorAccountSetup({
 }: MentorAccountSetupProps) {
   const { toast } = useToast();
   const [razorpayAccountId, setRazorpayAccountId] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [selectedMethod, setSelectedMethod] = useState<"razorpay" | "upi">("upi");
   const [isLoading, setIsLoading] = useState(false);
-  const [step, setStep] = useState<"info" | "setup" | "success">("info");
+  const [step, setStep] = useState<"select" | "setup" | "success">("select");
+  const [validationError, setValidationError] = useState("");
 
   const handleSetupAccount = async () => {
     if (!razorpayAccountId.trim()) {

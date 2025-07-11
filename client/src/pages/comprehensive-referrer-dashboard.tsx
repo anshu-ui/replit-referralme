@@ -29,6 +29,7 @@ import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import ReferralSystem from "@/components/referral-system";
 import MentorAccountSetup from "@/components/mentor-account-setup";
+import DualPaymentSetup from "@/components/dual-payment-setup";
 import {
   LineChart,
   Line,
@@ -75,6 +76,7 @@ export default function ComprehensiveReferrerDashboard() {
   const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
   const [isMentorAccountSetupOpen, setIsMentorAccountSetupOpen] = useState<boolean>(false);
+  const [isDualPaymentSetupOpen, setIsDualPaymentSetupOpen] = useState<boolean>(false);
 
   // Real data from Firebase using the subscription-based hooks
   const { jobs: allJobPostings, loading: jobsLoading, createJob, updateJob, deleteJob } = useJobPostings();
@@ -206,7 +208,7 @@ export default function ComprehensiveReferrerDashboard() {
       </header>
 
       {/* Payment Account Setup Notification */}
-      {user && !user.razorpayAccountId && user.isMentorshipEnabled && (
+      {user && !user.paymentSetupCompleted && user.isMentorshipEnabled && (
         <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
@@ -217,12 +219,12 @@ export default function ComprehensiveReferrerDashboard() {
                 <div>
                   <h3 className="font-semibold text-amber-900">Complete payment setup to receive bookings</h3>
                   <p className="text-sm text-amber-700">
-                    Your mentorship is enabled, but you need to connect your Razorpay account to receive payments
+                    Choose between UPI (instant payments) or Razorpay (business accounts) to start receiving payments
                   </p>
                 </div>
               </div>
               <Button 
-                onClick={() => setIsMentorAccountSetupOpen(true)}
+                onClick={() => setIsDualPaymentSetupOpen(true)}
                 className="bg-amber-600 hover:bg-amber-700 text-white"
               >
                 <CreditCard className="h-4 w-4 mr-2" />
@@ -1654,17 +1656,20 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
             {isMentorshipEnabled ? "Active" : "Inactive"}
           </Badge>
           {isMentorshipEnabled && (
-            <Badge variant={user?.razorpayAccountId ? "default" : "destructive"} className="flex items-center gap-1">
+            <Badge variant={user?.paymentSetupCompleted ? "default" : "destructive"} className="flex items-center gap-1">
               <CreditCard className="h-3 w-3" />
-              {user?.razorpayAccountId ? "Payment Ready" : "Setup Required"}
+              {user?.paymentSetupCompleted ? 
+                `${user?.paymentMethod === 'upi' ? 'UPI' : 'Razorpay'} Ready` : 
+                "Setup Required"
+              }
             </Badge>
           )}
           <Button onClick={handleToggleMentorship} variant={isMentorshipEnabled ? "outline" : "default"}>
             {isMentorshipEnabled ? "Disable Mentorship" : "Enable Mentorship"}
           </Button>
-          {isMentorshipEnabled && !user?.razorpayAccountId && (
+          {isMentorshipEnabled && !user?.paymentSetupCompleted && (
             <Button 
-              onClick={() => setIsMentorAccountSetupOpen(true)}
+              onClick={() => setIsDualPaymentSetupOpen(true)}
               className="bg-amber-600 hover:bg-amber-700 text-white"
               size="sm"
             >
@@ -1918,7 +1923,23 @@ function MentorshipSection({ user, isMentorAccountSetupOpen, setIsMentorAccountS
         </div>
       )}
       
-      {/* Mentor Account Setup Modal */}
+      {/* Dual Payment Setup Modal */}
+      {user && (
+        <DualPaymentSetup
+          isOpen={isDualPaymentSetupOpen}
+          onClose={() => setIsDualPaymentSetupOpen(false)}
+          user={user}
+          onPaymentSetup={(method, accountId) => {
+            toast({
+              title: `${method === 'upi' ? 'UPI' : 'Razorpay'} Connected!`,
+              description: `You can now receive payments via ${method === 'upi' ? 'UPI' : 'Razorpay marketplace'}`,
+            });
+            setIsDualPaymentSetupOpen(false);
+          }}
+        />
+      )}
+
+      {/* Fallback Mentor Account Setup Modal */}
       {user && (
         <MentorAccountSetup
           isOpen={isMentorAccountSetupOpen}

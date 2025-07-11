@@ -22,6 +22,8 @@ import { FirestoreUser } from "@/lib/firestore";
 import { Timestamp } from "firebase/firestore";
 import { initiatePayment, createMentorshipPayment } from "@/lib/razorpay";
 import { videoCallManager } from "@/lib/videoCall";
+import { generateUPILink, UPIPaymentData } from "@/lib/upi";
+import UPIPaymentModal from "./upi-payment-modal";
 
 interface MentorshipBookingModalProps {
   isOpen: boolean;
@@ -46,6 +48,9 @@ export default function MentorshipBookingModal({
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [step, setStep] = useState<"select" | "schedule" | "payment" | "confirmation">("select");
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "upi">("upi");
+  const [isUPIPaymentOpen, setIsUPIPaymentOpen] = useState(false);
+  const [upiPaymentData, setUpiPaymentData] = useState<UPIPaymentData | null>(null);
 
   // Get available services from mentor's profile
   const availableServices = mentor.mentorshipServices?.filter(service => service.isActive) || [];
@@ -77,7 +82,7 @@ export default function MentorshipBookingModal({
     }
 
     // Check if mentor has payment setup
-    if (!mentor.razorpayAccountId) {
+    if (!mentor.paymentSetupCompleted) {
       toast({
         title: "Payment Setup Incomplete",
         description: "This mentor hasn't completed their payment setup yet. They cannot receive bookings at this time.",
@@ -86,15 +91,52 @@ export default function MentorshipBookingModal({
       return;
     }
 
+    // Set default payment method based on mentor's preference
+    if (mentor.paymentMethod) {
+      setPaymentMethod(mentor.paymentMethod as "razorpay" | "upi");
+    }
+
     setStep("payment");
   };
 
-  const handlePayment = async () => {
+  const handleUPIPayment = async () => {
+    if (!selectedService || !selectedDate || !selectedTime || !mentor.upiId) return;
+
+    const paymentData: UPIPaymentData = {
+      upiId: mentor.upiId,
+      amount: selectedService.price,
+      merchantName: mentor.displayName || "Mentor",
+      transactionNote: `${selectedService.title} session booking`,
+      merchantCode: "EDUCATION"
+    };
+
+    setUpiPaymentData(paymentData);
+    setIsUPIPaymentOpen(true);
+  };
+
+  const handleUPIPaymentComplete = async (transactionId: string) => {
+    console.log("UPI Payment completed:", transactionId);
+    setIsUPIPaymentOpen(false);
+    await handleBookSession(transactionId, `upi_${Date.now()}`);
+  };
+
+  const handleUPIPaymentFailed = (error: string) => {
+    console.error("UPI Payment failed:", error);
+    setIsUPIPaymentOpen(false);
+    toast({
+      title: "Payment Failed",
+      description: error,
+      variant: "destructive",
+    });
+    setIsBooking(false);
+  };
+
+  const handleRazorpayPayment = async () => {
     if (!selectedService || !selectedDate || !selectedTime) return;
 
     setIsBooking(true);
     try {
-      // Create order on backend first
+      // Handle Razorpay payment flow
       const orderResponse = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: {
@@ -260,6 +302,14 @@ export default function MentorshipBookingModal({
     }
   };
 
+  const handlePayment = async () => {
+    if (paymentMethod === "upi") {
+      await handleUPIPayment();
+    } else {
+      await handleRazorpayPayment();
+    }
+  };
+
   const resetModal = () => {
     setSelectedServiceId("");
     setSelectedDate(undefined);
@@ -268,6 +318,9 @@ export default function MentorshipBookingModal({
     setStep("select");
     setBookedSession(null);
     setIsBooking(false);
+    setPaymentMethod("upi");
+    setIsUPIPaymentOpen(false);
+    setUpiPaymentData(null);
   };
 
   const handleClose = () => {
@@ -486,41 +539,84 @@ export default function MentorshipBookingModal({
                 </CardContent>
               </Card>
 
-{(() => {
-                const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID || localStorage.getItem('razorpay_key_id');
-                return razorpayKeyId ? (
-                  <Card className="border-green-200 bg-green-50">
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <CreditCard className="h-5 w-5 text-green-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-medium text-green-800">Secure Payment with Razorpay</h4>
-                          <p className="text-sm text-green-700 mt-1">
-                            Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets. Your payment is protected.
-                          </p>
-                        </div>
+              {/* Payment Method Selection */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Payment Method</CardTitle>
+                  <CardDescription>
+                    This mentor accepts {mentor.paymentMethod === 'upi' ? 'UPI' : mentor.paymentMethod === 'razorpay' ? 'Razorpay' : 'multiple'} payment{mentor.paymentMethod === 'both' ? 's' : ''}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {mentor.paymentMethod === 'upi' || !mentor.paymentMethod ? (
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="upi"
+                        name="payment"
+                        value="upi"
+                        checked={paymentMethod === "upi"}
+                        onChange={(e) => setPaymentMethod(e.target.value as "upi")}
+                        className="h-4 w-4"
+                      />
+                      <Label htmlFor="upi" className="flex items-center gap-2 cursor-pointer">
+                        <Phone className="h-4 w-4 text-green-600" />
+                        <span>UPI Payment (Instant)</span>
+                        <Badge variant="outline" className="text-xs">Recommended</Badge>
+                      </Label>
+                    </div>
+                  ) : null}
+                  
+                  {(mentor.paymentMethod === 'razorpay' || !mentor.paymentMethod) && (
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="razorpay"
+                        name="payment"
+                        value="razorpay"
+                        checked={paymentMethod === "razorpay"}
+                        onChange={(e) => setPaymentMethod(e.target.value as "razorpay")}
+                        className="h-4 w-4"
+                      />
+                      <Label htmlFor="razorpay" className="flex items-center gap-2 cursor-pointer">
+                        <CreditCard className="h-4 w-4 text-blue-600" />
+                        <span>Razorpay (Cards, UPI, Net Banking)</span>
+                      </Label>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Payment Method Info */}
+              {paymentMethod === "upi" ? (
+                <Card className="border-green-200 bg-green-50">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3">
+                      <Phone className="h-5 w-5 text-green-600 mt-0.5" />
+                      <div>
+                        <h4 className="font-medium text-green-800">UPI Direct Payment</h4>
+                        <p className="text-sm text-green-700 mt-1">
+                          Pay directly to mentor's UPI ID. Instant transfer, zero fees.
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card className="border-amber-200 bg-amber-50">
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-medium text-amber-800">Razorpay Setup Required</h4>
-                          <p className="text-sm text-amber-700 mt-1">
-                            To process real payments, you need to configure your Razorpay API keys. 
-                            <a href="/payment-setup" className="underline ml-1" target="_blank">
-                              Set up payment gateway
-                            </a>
-                          </p>
-                        </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card className="border-blue-200 bg-blue-50">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3">
+                      <CreditCard className="h-5 w-5 text-blue-600 mt-0.5" />
+                      <div>
+                        <h4 className="font-medium text-blue-800">Razorpay Secure Payment</h4>
+                        <p className="text-sm text-blue-700 mt-1">
+                          Pay securely using UPI, Credit/Debit Cards, Net Banking, or Wallets.
+                        </p>
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              })()}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               <Card className="border-blue-200 bg-blue-50">
                 <CardContent className="p-4">
@@ -627,6 +723,34 @@ export default function MentorshipBookingModal({
           )}
         </div>
       </DialogContent>
+
+      {/* UPI Payment Modal */}
+      {isUPIPaymentOpen && upiPaymentData && (
+        <UPIPaymentModal
+          isOpen={isUPIPaymentOpen}
+          onClose={() => {
+            setIsUPIPaymentOpen(false);
+            setUpiPaymentData(null);
+            setIsBooking(false);
+          }}
+          paymentData={upiPaymentData}
+          onPaymentComplete={async (transactionId: string) => {
+            await handleBookSession(transactionId, `upi_${Date.now()}`);
+            setIsUPIPaymentOpen(false);
+            setUpiPaymentData(null);
+          }}
+          onPaymentFailed={(error: string) => {
+            toast({
+              title: "Payment Failed",
+              description: error,
+              variant: "destructive",
+            });
+            setIsUPIPaymentOpen(false);
+            setUpiPaymentData(null);
+            setIsBooking(false);
+          }}
+        />
+      )}
     </Dialog>
   );
 }
