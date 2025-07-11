@@ -63,7 +63,7 @@ const getStatusBadgeClass = (status: string) => {
 };
 
 export default function ComprehensiveReferrerDashboard() {
-  const { user, signOut } = useFirebaseAuth();
+  const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
@@ -131,7 +131,7 @@ export default function ComprehensiveReferrerDashboard() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    await logout();
     toast({
       title: "Signed Out",
       description: "You have been successfully signed out.",

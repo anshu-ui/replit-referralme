@@ -28,7 +28,7 @@ import StatusUpdateModal from "@/components/status-update-modal";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 
 export default function ComprehensiveSeekerDashboard() {
-  const { user, signOut } = useFirebaseAuth();
+  const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
@@ -224,7 +224,7 @@ export default function ComprehensiveSeekerDashboard() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    await logout();
     toast({
       title: "Signed Out",
       description: "You have been successfully signed out.",

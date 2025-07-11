@@ -27,7 +27,7 @@ import logoUrl from "@assets/logo1_1752126827834.png";
 import JobPostingForm from "@/components/job-posting-form";
 
 export default function ComprehensiveReferrerDashboard() {
-  const { user, signOut } = useFirebaseAuth();
+  const { user, logout } = useFirebaseAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
@@ -185,7 +185,7 @@ export default function ComprehensiveReferrerDashboard() {
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    await logout();
     toast({
       title: "Signed Out",
       description: "You have been successfully signed out.",
