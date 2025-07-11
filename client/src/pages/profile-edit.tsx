@@ -139,14 +139,7 @@ export default function ProfileEdit() {
       return;
     }
 
-    if (formData.skills.length === 0) {
-      toast({
-        title: "Skills Required",
-        description: "Please add at least one skill to your profile",
-        variant: "destructive",
-      });
-      return;
-    }
+
 
     setIsSaving(true);
     try {

@@ -89,14 +89,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       return;
     }
 
-    if (profileData.skills.length === 0) {
-      toast({
-        title: "Skills Required",
-        description: "Please add at least one skill to your profile",
-        variant: "destructive",
-      });
-      return;
-    }
+
     
     setIsLoading(true);
     try {
