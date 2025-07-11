@@ -36,8 +36,23 @@ export interface FirestoreUser {
   githubUrl?: string;
   websiteUrl?: string;
   profileImageUrl?: string;
+  // Mentorship profile fields
+  isMentorshipEnabled?: boolean;
+  mentorshipServices?: MentorshipService[];
+  mentorshipBio?: string;
+  mentorshipRating?: number;
+  totalMentorshipSessions?: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface MentorshipService {
+  id: string;
+  title: string;
+  description: string;
+  duration: number; // in minutes
+  price: number; // in INR
+  isActive: boolean;
 }
 
 export interface JobPosting {
@@ -550,6 +565,75 @@ export const subscribeToMentorshipSessions = (userId: string, role: "mentor" | "
     });
   } catch (error) {
     console.error("Error setting up mentorship sessions subscription:", error);
+    throw error;
+  }
+};
+
+// Mentorship Profile operations
+export const updateMentorshipProfile = async (userId: string, mentorshipData: {
+  isMentorshipEnabled: boolean;
+  mentorshipServices?: MentorshipService[];
+  mentorshipBio?: string;
+}) => {
+  try {
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, {
+      ...mentorshipData,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error("Error updating mentorship profile:", error);
+    throw error;
+  }
+};
+
+export const getMentorsWithActiveProfiles = async (): Promise<FirestoreUser[]> => {
+  try {
+    const q = query(
+      collection(db, "users"),
+      where("isMentorshipEnabled", "==", true),
+      where("role", "==", "referrer")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const mentors = querySnapshot.docs.map(doc => ({
+      uid: doc.id,
+      ...doc.data()
+    })) as FirestoreUser[];
+    
+    return mentors.filter(mentor => 
+      mentor.mentorshipServices && 
+      mentor.mentorshipServices.some(service => service.isActive)
+    );
+  } catch (error) {
+    console.error("Error getting mentors with active profiles:", error);
+    throw error;
+  }
+};
+
+export const subscribeToActiveMentors = (callback: (mentors: FirestoreUser[]) => void) => {
+  try {
+    const q = query(
+      collection(db, "users"),
+      where("isMentorshipEnabled", "==", true),
+      where("role", "==", "referrer")
+    );
+    
+    return onSnapshot(q, (querySnapshot) => {
+      const mentors = querySnapshot.docs.map(doc => ({
+        uid: doc.id,
+        ...doc.data()
+      })) as FirestoreUser[];
+      
+      const activeMentors = mentors.filter(mentor => 
+        mentor.mentorshipServices && 
+        mentor.mentorshipServices.some(service => service.isActive)
+      );
+      
+      callback(activeMentors);
+    });
+  } catch (error) {
+    console.error("Error setting up active mentors subscription:", error);
     throw error;
   }
 };

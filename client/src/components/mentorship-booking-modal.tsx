@@ -29,36 +29,7 @@ interface MentorshipBookingModalProps {
   onSessionBooked?: (session: MentorshipSession) => void;
 }
 
-const sessionTypes = [
-  {
-    id: "career-guidance",
-    title: "Career Guidance",
-    duration: 30,
-    price: 50,
-    description: "Get personalized advice on your career path and growth opportunities"
-  },
-  {
-    id: "resume-review",
-    title: "Resume Review & Feedback",
-    duration: 45,
-    price: 75,
-    description: "Detailed review of your resume with actionable improvement suggestions"
-  },
-  {
-    id: "interview-prep",
-    title: "Interview Preparation",
-    duration: 60,
-    price: 100,
-    description: "Mock interviews and preparation for specific company roles"
-  },
-  {
-    id: "industry-insights",
-    title: "Industry Insights",
-    duration: 45,
-    price: 80,
-    description: "Learn about industry trends, requirements, and insider knowledge"
-  }
-];
+// Default session types for reference (removed - using mentor's actual services)
 
 export default function MentorshipBookingModal({ 
   isOpen, 
@@ -68,15 +39,18 @@ export default function MentorshipBookingModal({
   onSessionBooked 
 }: MentorshipBookingModalProps) {
   const { toast } = useToast();
-  const [selectedSessionType, setSelectedSessionType] = useState<string>("");
+  const [selectedServiceId, setSelectedServiceId] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [step, setStep] = useState<"select" | "schedule" | "payment" | "confirmation">("select");
+
+  // Get available services from mentor's profile
+  const availableServices = mentor.mentorshipServices?.filter(service => service.isActive) || [];
   const [isBooking, setIsBooking] = useState(false);
   const [bookedSession, setBookedSession] = useState<MentorshipSession | null>(null);
 
-  const selectedType = sessionTypes.find(type => type.id === selectedSessionType);
+  const selectedService = availableServices.find(service => service.id === selectedServiceId);
 
   // Generate available time slots
   const timeSlots = [
@@ -85,8 +59,8 @@ export default function MentorshipBookingModal({
     "17:00", "17:30", "18:00", "18:30"
   ];
 
-  const handleSessionTypeSelect = (typeId: string) => {
-    setSelectedSessionType(typeId);
+  const handleServiceSelect = (serviceId: string) => {
+    setSelectedServiceId(serviceId);
     setStep("schedule");
   };
 
@@ -103,7 +77,7 @@ export default function MentorshipBookingModal({
   };
 
   const handleBookSession = async () => {
-    if (!selectedType || !selectedDate || !selectedTime) return;
+    if (!selectedService || !selectedDate || !selectedTime) return;
 
     setIsBooking(true);
     try {
@@ -113,15 +87,15 @@ export default function MentorshipBookingModal({
       
       const sessionData = {
         mentorId: mentor.uid,
-        mentorName: mentor.displayName,
+        mentorName: mentor.displayName || "Mentor",
         mentorEmail: mentor.email,
         menteeId: user.uid,
-        menteeName: user.displayName,
+        menteeName: user.displayName || "User",
         menteeEmail: user.email,
-        title: selectedType.title,
-        description: selectedType.description,
-        duration: selectedType.duration,
-        price: selectedType.price,
+        title: selectedService.title,
+        description: selectedService.description,
+        duration: selectedService.duration,
+        price: selectedService.price,
         scheduledAt: Timestamp.fromDate(scheduledDateTime),
         status: "pending" as const,
         paymentStatus: "pending" as const,
@@ -142,7 +116,7 @@ export default function MentorshipBookingModal({
       
       toast({
         title: "Session Booked Successfully!",
-        description: `Your ${selectedType.title} session has been scheduled with ${mentor.displayName}.`,
+        description: `Your ${selectedService.title} session has been scheduled with ${mentor.displayName}.`,
       });
 
       onSessionBooked?.(newSession);
@@ -159,7 +133,7 @@ export default function MentorshipBookingModal({
   };
 
   const resetModal = () => {
-    setSelectedSessionType("");
+    setSelectedServiceId("");
     setSelectedDate(undefined);
     setSelectedTime("");
     setNotes("");
@@ -200,10 +174,19 @@ export default function MentorshipBookingModal({
                   <div className="flex items-center gap-2 mt-1">
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                        <Star 
+                          key={i} 
+                          className={`h-3 w-3 ${
+                            i < Math.floor(mentor.mentorshipRating || 5) 
+                              ? 'fill-yellow-400 text-yellow-400' 
+                              : 'text-gray-300'
+                          }`} 
+                        />
                       ))}
                     </div>
-                    <span className="text-xs text-gray-500">4.9 (127 reviews)</span>
+                    <span className="text-xs text-gray-500">
+                      {mentor.mentorshipRating || 5.0} ({mentor.totalMentorshipSessions || 0} sessions)
+                    </span>
                   </div>
                 </div>
                 <Badge variant="secondary">Verified Mentor</Badge>
@@ -215,44 +198,51 @@ export default function MentorshipBookingModal({
           {step === "select" && (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Choose Session Type</h3>
-              <div className="grid gap-4">
-                {sessionTypes.map((type) => (
-                  <Card 
-                    key={type.id} 
-                    className={cn(
-                      "cursor-pointer transition-all hover:shadow-md border-2",
-                      selectedSessionType === type.id ? "border-blue-500 bg-blue-50" : "border-gray-200"
-                    )}
-                    onClick={() => handleSessionTypeSelect(type.id)}
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-medium">{type.title}</h4>
-                          <p className="text-sm text-gray-600 mt-1">{type.description}</p>
-                          <div className="flex items-center gap-4 mt-2">
-                            <div className="flex items-center gap-1 text-sm text-gray-600">
-                              <Clock className="h-4 w-4" />
-                              {type.duration} mins
-                            </div>
-                            <div className="flex items-center gap-1 text-sm font-medium text-green-600">
-                              <DollarSign className="h-4 w-4" />
-                              ${type.price}
+              {availableServices.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">No services available</p>
+                  <p className="text-sm text-gray-400 mt-1">This mentor hasn't set up any services yet</p>
+                </div>
+              ) : (
+                <div className="grid gap-4">
+                  {availableServices.map((service) => (
+                    <Card 
+                      key={service.id} 
+                      className={cn(
+                        "cursor-pointer transition-all hover:shadow-md border-2",
+                        selectedServiceId === service.id ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                      )}
+                      onClick={() => handleServiceSelect(service.id)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium">{service.title}</h4>
+                            <p className="text-sm text-gray-600 mt-1">{service.description}</p>
+                            <div className="flex items-center gap-4 mt-2">
+                              <div className="flex items-center gap-1 text-sm text-gray-600">
+                                <Clock className="h-4 w-4" />
+                                {service.duration} mins
+                              </div>
+                              <div className="flex items-center gap-1 text-sm font-medium text-green-600">
+                                <DollarSign className="h-4 w-4" />
+                                ₹{service.price}
+                              </div>
                             </div>
                           </div>
+                          <Button variant="outline" size="sm">
+                            Select
+                          </Button>
                         </div>
-                        <Button variant="outline" size="sm">
-                          Select
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
-          {step === "schedule" && selectedType && (
+          {step === "schedule" && selectedService && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold">Schedule Your Session</h3>
@@ -266,10 +256,10 @@ export default function MentorshipBookingModal({
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-500" />
-                      <span className="font-medium">{selectedType.title}</span>
+                      <span className="font-medium">{selectedService.title}</span>
                     </div>
-                    <Badge variant="outline">{selectedType.duration} mins</Badge>
-                    <Badge variant="outline">${selectedType.price}</Badge>
+                    <Badge variant="outline">{selectedService.duration} mins</Badge>
+                    <Badge variant="outline">₹{selectedService.price}</Badge>
                   </div>
                 </CardContent>
               </Card>
@@ -335,7 +325,7 @@ export default function MentorshipBookingModal({
             </div>
           )}
 
-          {step === "payment" && selectedType && selectedDate && (
+          {step === "payment" && selectedService && selectedDate && (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Payment & Confirmation</h3>
               
@@ -346,11 +336,11 @@ export default function MentorshipBookingModal({
                 <CardContent className="space-y-3">
                   <div className="flex justify-between">
                     <span>Session Type:</span>
-                    <span className="font-medium">{selectedType.title}</span>
+                    <span className="font-medium">{selectedService.title}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Duration:</span>
-                    <span>{selectedType.duration} minutes</span>
+                    <span>{selectedService.duration} minutes</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Date & Time:</span>
@@ -363,7 +353,7 @@ export default function MentorshipBookingModal({
                   <Separator />
                   <div className="flex justify-between text-lg font-semibold">
                     <span>Total:</span>
-                    <span>${selectedType.price}</span>
+                    <span>₹{selectedService.price}</span>
                   </div>
                 </CardContent>
               </Card>

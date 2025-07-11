@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
-import { createReferralRequest } from "@/lib/firestore";
+import { createReferralRequest, subscribeToActiveMentors, FirestoreUser } from "@/lib/firestore";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +56,7 @@ export default function CleanSeekerDashboard() {
   const [showCommunity, setShowCommunity] = useState(false);
   const [isMentorshipModalOpen, setIsMentorshipModalOpen] = useState(false);
   const [selectedMentor, setSelectedMentor] = useState<any>(null);
+  const [activeMentors, setActiveMentors] = useState<FirestoreUser[]>([]);
 
   // Real-time data from Firestore
   const { jobs: jobPostings, loading: jobsLoading } = useJobPostings();
@@ -109,6 +110,21 @@ export default function CleanSeekerDashboard() {
     setIsApplicationModalOpen(false);
     setSelectedJob(null);
   };
+
+  // Subscribe to active mentors
+  useEffect(() => {
+    console.log("Setting up active mentors subscription...");
+    const unsubscribe = subscribeToActiveMentors((mentors) => {
+      console.log("Active mentors subscription update:", mentors.length);
+      setActiveMentors(mentors);
+    });
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, []);
 
 
 
@@ -1027,89 +1043,95 @@ export default function CleanSeekerDashboard() {
 
                     {/* Available Mentors */}
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900">Featured Mentors</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {[
-                          {
-                            id: "mentor1",
-                            name: "Sarah Chen",
-                            role: "Senior Software Engineer",
-                            company: "Google",
-                            rating: 4.9,
-                            sessions: 127,
-                            specialties: ["System Design", "Career Growth", "Tech Interviews"],
-                            hourlyRate: 80
-                          },
-                          {
-                            id: "mentor2", 
-                            name: "Alex Rodriguez",
-                            role: "Product Manager",
-                            company: "Meta",
-                            rating: 4.8,
-                            sessions: 89,
-                            specialties: ["Product Strategy", "Resume Review", "Leadership"],
-                            hourlyRate: 75
-                          }
-                        ].map((mentor) => (
-                          <Card key={mentor.id} className="hover:shadow-md transition-all duration-200">
-                            <CardContent className="p-4">
-                              <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-3">
-                                  <div className="h-12 w-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
-                                    {mentor.name.split(' ').map(n => n[0]).join('')}
-                                  </div>
-                                  <div>
-                                    <h5 className="font-semibold">{mentor.name}</h5>
-                                    <p className="text-sm text-gray-600">{mentor.role}</p>
-                                    <p className="text-xs text-gray-500">{mentor.company}</p>
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <div className="flex items-center gap-1">
-                                        {[...Array(5)].map((_, i) => (
-                                          <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                        ))}
+                      <h4 className="font-semibold text-gray-900">Available Mentors</h4>
+                      {activeMentors.length === 0 ? (
+                        <div className="text-center py-8">
+                          <div className="mx-auto h-12 w-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                            <Users className="h-6 w-6 text-gray-400" />
+                          </div>
+                          <p className="text-gray-500">No mentors available yet</p>
+                          <p className="text-sm text-gray-400 mt-1">
+                            Referrers can enable mentorship to appear here
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {activeMentors.map((mentor) => (
+                            <Card key={mentor.uid} className="hover:shadow-md transition-all duration-200">
+                              <CardContent className="p-4">
+                                <div className="flex items-start justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <div className="h-12 w-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                      {mentor.displayName?.split(' ').map(n => n[0]).join('') || 'M'}
+                                    </div>
+                                    <div>
+                                      <h5 className="font-semibold">{mentor.displayName || 'Anonymous'}</h5>
+                                      <p className="text-sm text-gray-600">{mentor.designation || 'Professional'}</p>
+                                      <p className="text-xs text-gray-500">{mentor.company || 'Company'}</p>
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <div className="flex items-center gap-1">
+                                          {[...Array(5)].map((_, i) => (
+                                            <Star 
+                                              key={i} 
+                                              className={`h-3 w-3 ${
+                                                i < Math.floor(mentor.mentorshipRating || 5) 
+                                                  ? 'fill-yellow-400 text-yellow-400' 
+                                                  : 'text-gray-300'
+                                              }`} 
+                                            />
+                                          ))}
+                                        </div>
+                                        <span className="text-xs text-gray-500">
+                                          {mentor.mentorshipRating || 5.0} ({mentor.totalMentorshipSessions || 0} sessions)
+                                        </span>
                                       </div>
-                                      <span className="text-xs text-gray-500">{mentor.rating} ({mentor.sessions} sessions)</span>
                                     </div>
                                   </div>
+                                  <div className="text-right">
+                                    <div className="space-y-1">
+                                      {mentor.mentorshipServices?.filter(service => service.isActive).slice(0, 2).map((service) => (
+                                        <div key={service.id} className="text-right">
+                                          <p className="text-xs text-gray-500">{service.title}</p>
+                                          <p className="text-sm font-semibold text-green-600">₹{service.price}/{service.duration}min</p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <Button 
+                                      size="sm" 
+                                      className="mt-2"
+                                      onClick={() => {
+                                        setSelectedMentor(mentor);
+                                        setIsMentorshipModalOpen(true);
+                                      }}
+                                    >
+                                      Book Session
+                                    </Button>
+                                  </div>
                                 </div>
-                                <div className="text-right">
-                                  <p className="text-sm font-semibold text-green-600">${mentor.hourlyRate}/hour</p>
-                                  <Button 
-                                    size="sm" 
-                                    className="mt-2"
-                                    onClick={() => {
-                                      setSelectedMentor({
-                                        uid: mentor.id,
-                                        displayName: mentor.name,
-                                        email: `${mentor.name.toLowerCase().replace(' ', '.')}@example.com`,
-                                        designation: mentor.role,
-                                        company: mentor.company
-                                      });
-                                      setIsMentorshipModalOpen(true);
-                                    }}
-                                  >
-                                    Book Session
-                                  </Button>
+                                <div className="mt-3">
+                                  <div className="flex flex-wrap gap-1">
+                                    {mentor.mentorshipServices?.filter(service => service.isActive).map((service) => (
+                                      <Badge key={service.id} variant="outline" className="text-xs">
+                                        {service.title}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                  {mentor.mentorshipBio && (
+                                    <p className="text-xs text-gray-600 mt-2 line-clamp-2">
+                                      {mentor.mentorshipBio}
+                                    </p>
+                                  )}
                                 </div>
-                              </div>
-                              <div className="mt-3">
-                                <div className="flex flex-wrap gap-1">
-                                  {mentor.specialties.map((specialty) => (
-                                    <Badge key={specialty} variant="outline" className="text-xs">
-                                      {specialty}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Session Types */}
                     <div className="bg-white p-4 rounded-lg border">
-                      <h4 className="font-semibold text-gray-900 mb-3">Available Session Types</h4>
+                      <h4 className="font-semibold text-gray-900 mb-3">Popular Session Types</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="flex items-center gap-3">
                           <div className="p-2 bg-blue-100 rounded-lg">
@@ -1117,7 +1139,7 @@ export default function CleanSeekerDashboard() {
                           </div>
                           <div>
                             <p className="text-sm font-medium">Career Guidance</p>
-                            <p className="text-xs text-gray-600">30 min • $50</p>
+                            <p className="text-xs text-gray-600">30 min • ₹2,500</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -1126,7 +1148,7 @@ export default function CleanSeekerDashboard() {
                           </div>
                           <div>
                             <p className="text-sm font-medium">Resume Review</p>
-                            <p className="text-xs text-gray-600">45 min • $75</p>
+                            <p className="text-xs text-gray-600">45 min • ₹3,500</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -1135,7 +1157,7 @@ export default function CleanSeekerDashboard() {
                           </div>
                           <div>
                             <p className="text-sm font-medium">Interview Prep</p>
-                            <p className="text-xs text-gray-600">60 min • $100</p>
+                            <p className="text-xs text-gray-600">60 min • ₹5,000</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -1144,7 +1166,7 @@ export default function CleanSeekerDashboard() {
                           </div>
                           <div>
                             <p className="text-sm font-medium">Industry Insights</p>
-                            <p className="text-xs text-gray-600">45 min • $80</p>
+                            <p className="text-xs text-gray-600">45 min • ₹4,000</p>
                           </div>
                         </div>
                       </div>
@@ -1163,14 +1185,16 @@ export default function CleanSeekerDashboard() {
                           variant="secondary" 
                           className="bg-white text-purple-600 hover:bg-gray-50"
                           onClick={() => {
-                            setSelectedMentor({
-                              uid: "mentor1",
-                              displayName: "Sarah Chen",
-                              email: "sarah.chen@example.com",
-                              designation: "Senior Software Engineer",
-                              company: "Google"
-                            });
-                            setIsMentorshipModalOpen(true);
+                            if (activeMentors.length > 0) {
+                              setSelectedMentor(activeMentors[0]);
+                              setIsMentorshipModalOpen(true);
+                            } else {
+                              toast({
+                                title: "No Mentors Available",
+                                description: "Please check back later when referrers have enabled mentorship profiles.",
+                                variant: "destructive"
+                              });
+                            }
                           }}
                         >
                           Browse All Mentors

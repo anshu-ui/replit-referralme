@@ -115,6 +115,17 @@ The application is designed to be easily deployable on Replit with minimal confi
 
 ## Recent Changes
 
+**January 11, 2025 - Mentorship System with Indian Rupees:**
+✓ Converted mentorship pricing from USD to Indian Rupees (₹) throughout platform
+✓ Updated seeker dashboard to show only real mentors instead of mock data
+✓ Modified mentorship booking modal to use mentor's actual services and pricing
+✓ Integrated real mentor ratings and session counts from Firebase data
+✓ Added empty state handling when no mentors have enabled mentorship
+✓ Updated session type displays to show ₹2,500-₹5,000 pricing ranges
+✓ Enhanced mentor profile cards with real service information
+✓ Fixed mentorship service selection to use mentor's configured offerings
+→ Complete mentorship marketplace with Indian pricing and authentic mentor data
+
 **January 10, 2025 - Complete Platform Redesign:**
 ✓ Created completely original landing page design with blue/white/black theme
 ✓ Integrated custom logo with "ReferralMe" branding throughout
