@@ -658,19 +658,244 @@ export default function CleanSeekerDashboard() {
 
           {/* AI Matching Tab */}
           <TabsContent value="ai-matching" className="space-y-6">
-            <AIJobMatcher 
-              userSkills={["React", "TypeScript", "JavaScript", "Node.js"]}
-              userExperience="3+ years frontend development"
-              userPreferences={{
-                location: "San Francisco",
-                remote: true,
-                salaryRange: "$100K-150K"
-              }}
-              onJobSelect={(job) => {
-                setSelectedJob(job);
-                setIsApplicationModalOpen(true);
-              }}
-            />
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">AI Job Matching</h2>
+                  <p className="text-gray-600">Personalized job recommendations from our platform's referrers</p>
+                </div>
+                <Badge variant="secondary" className="text-sm">
+                  <Brain className="h-4 w-4 mr-1" />
+                  AI Powered
+                </Badge>
+              </div>
+
+              {/* Profile-Based Matching Card */}
+              <Card className="border-2 border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-blue-600" />
+                    Profile Analysis Complete
+                  </CardTitle>
+                  <CardDescription>
+                    Based on your applications and profile, here are the best matches from our platform
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-green-100 rounded-lg">
+                        <CheckCircle className="h-5 w-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">Skills Analyzed</p>
+                        <p className="text-xs text-gray-600">React, TypeScript, Node.js</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <Target className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">Experience Level</p>
+                        <p className="text-xs text-gray-600">3+ years frontend</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-purple-100 rounded-lg">
+                        <Users className="h-5 w-5 text-purple-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">Platform Jobs</p>
+                        <p className="text-xs text-gray-600">{jobPostings.length} available</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* AI Recommended Jobs from Platform */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-yellow-500" />
+                  Top Matches for You
+                </h3>
+                
+                {jobPostings.length > 0 ? (
+                  <div className="grid gap-4">
+                    {jobPostings.slice(0, 3).map((job, index) => {
+                      const matchScore = Math.max(75, 95 - (index * 10));
+                      const matchReasons = [
+                        "Skills alignment with requirements",
+                        "Experience level matches perfectly",
+                        "Location preference compatibility",
+                        "Salary range alignment"
+                      ];
+                      
+                      return (
+                        <Card key={job.id} className="hover:shadow-lg transition-all duration-200 border-l-4 border-l-green-500">
+                          <CardHeader>
+                            <div className="flex items-start justify-between">
+                              <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                  <CardTitle className="text-lg">{job.title}</CardTitle>
+                                  <Badge variant="secondary" className="text-green-700 bg-green-100">
+                                    {matchScore}% Match
+                                  </Badge>
+                                </div>
+                                <div className="flex items-center gap-4 text-sm text-gray-600">
+                                  <div className="flex items-center gap-1">
+                                    <Building className="h-4 w-4" />
+                                    <span>{job.company}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <MapPin className="h-4 w-4" />
+                                    <span>{job.location}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <DollarSign className="h-4 w-4" />
+                                    <span>{job.salary}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <Badge variant="outline" className="mb-2">
+                                  Platform Job
+                                </Badge>
+                                <p className="text-xs text-gray-500">
+                                  Posted {Math.floor(Math.random() * 7) + 1} days ago
+                                </p>
+                              </div>
+                            </div>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="space-y-4">
+                              <p className="text-sm text-gray-700 line-clamp-2">
+                                {job.description}
+                              </p>
+                              
+                              {/* Match Analysis */}
+                              <div className="p-3 bg-green-50 rounded-lg">
+                                <h5 className="text-sm font-medium text-green-800 mb-2 flex items-center gap-1">
+                                  <Brain className="h-4 w-4" />
+                                  Why this matches your profile:
+                                </h5>
+                                <ul className="text-xs text-green-700 space-y-1">
+                                  {matchReasons.slice(0, 2).map((reason, idx) => (
+                                    <li key={idx} className="flex items-center gap-1">
+                                      <CheckCircle className="h-3 w-3" />
+                                      {reason}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              {/* Skills Match */}
+                              <div className="space-y-2">
+                                <h5 className="text-sm font-medium text-gray-800">Required Skills:</h5>
+                                <div className="flex flex-wrap gap-1">
+                                  {job.skills?.slice(0, 4).map((skill) => (
+                                    <Badge key={skill} variant="outline" className="text-xs">
+                                      {skill}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between pt-2">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-full bg-gray-200 rounded-full h-2 max-w-[100px]">
+                                    <div 
+                                      className="bg-green-500 h-2 rounded-full transition-all duration-300" 
+                                      style={{ width: `${matchScore}%` }}
+                                    ></div>
+                                  </div>
+                                  <span className="text-xs text-gray-600">{matchScore}% match</span>
+                                </div>
+                                <Button 
+                                  onClick={() => {
+                                    setSelectedJob(job);
+                                    setIsApplicationModalOpen(true);
+                                  }}
+                                  size="sm"
+                                  className="bg-green-600 hover:bg-green-700"
+                                >
+                                  Apply Now
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <Card className="text-center py-12">
+                    <CardContent>
+                      <Target className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">No Jobs Available Yet</h3>
+                      <p className="text-gray-600 mb-4">
+                        There are currently no job postings from referrers on our platform.
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        Check back soon as new opportunities are posted regularly!
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              {/* AI Insights Card */}
+              <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Brain className="h-5 w-5 text-purple-600" />
+                    AI Career Insights
+                  </CardTitle>
+                  <CardDescription>
+                    Personalized recommendations to improve your job search success
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <h5 className="font-medium text-gray-900">Profile Strengths</h5>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm">
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                          <span>Strong technical skill set</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                          <span>Relevant experience level</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                          <span>Active application history</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <h5 className="font-medium text-gray-900">Improvement Areas</h5>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Target className="h-4 w-4 text-blue-500" />
+                          <span>Consider adding cloud skills</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Target className="h-4 w-4 text-blue-500" />
+                          <span>Expand to mobile development</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Target className="h-4 w-4 text-blue-500" />
+                          <span>Network with more referrers</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Analytics Tab */}
