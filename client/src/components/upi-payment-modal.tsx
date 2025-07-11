@@ -9,6 +9,7 @@ import {
   Copy, ExternalLink, RefreshCw, Timer, IndianRupee
 } from "lucide-react";
 import { generateUPILink, generateUPIQRData, isUPISupported, UPI_APPS, UPIPaymentData } from "@/lib/upi";
+import QRCode from "qrcode";
 
 interface UPIPaymentModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export default function UPIPaymentModal({
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'processing' | 'completed' | 'failed'>('pending');
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
   const [qrData, setQrData] = useState("");
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [upiLink, setUpiLink] = useState("");
 
   useEffect(() => {
@@ -37,6 +39,11 @@ export default function UPIPaymentModal({
       const link = generateUPILink(paymentData);
       setQrData(qr);
       setUpiLink(link);
+      
+      // Generate QR code image
+      QRCode.toDataURL(qr, { width: 200, margin: 2 })
+        .then(url => setQrCodeUrl(url))
+        .catch(err => console.error('Error generating QR code:', err));
     }
   }, [isOpen, paymentData]);
 
@@ -81,21 +88,48 @@ export default function UPIPaymentModal({
   };
 
   const handleOpenUPIApp = (appPackage?: string) => {
-    if (isUPISupported()) {
-      let link = upiLink;
-      if (appPackage) {
-        // Try to open specific UPI app
-        link = `intent://pay?${new URL(upiLink).search}#Intent;scheme=upi;package=${appPackage};end`;
-      }
-      window.location.href = link;
+    try {
       setPaymentStatus('processing');
       
-      // Simulate payment verification (in real app, this would be server-side)
+      // For mobile devices, try to open the UPI link directly
+      if (isUPISupported()) {
+        if (appPackage) {
+          // Try to open specific UPI app first
+          const intentUrl = `intent://pay?pa=${paymentData.upiId}&pn=${encodeURIComponent(paymentData.merchantName)}&am=${paymentData.amount}&cu=INR&tn=${encodeURIComponent(paymentData.transactionNote)}#Intent;scheme=upi;package=${appPackage};end`;
+          window.location.href = intentUrl;
+        } else {
+          // Fallback to generic UPI link
+          window.location.href = upiLink;
+        }
+      } else {
+        // On desktop, show QR code message
+        toast({
+          title: "Use Mobile Device",
+          description: "UPI payments work best on mobile. Please scan the QR code with your phone.",
+          variant: "default"
+        });
+        setPaymentStatus('pending');
+        return;
+      }
+      
+      // Ask user to confirm payment after a delay
       setTimeout(() => {
-        const transactionId = `upi_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        setPaymentStatus('completed');
-        onPaymentComplete(transactionId);
-      }, 3000);
+        if (paymentStatus === 'processing') {
+          toast({
+            title: "Did you complete the payment?",
+            description: "Please click 'I've Paid' if you completed the transaction",
+            variant: "default"
+          });
+        }
+      }, 5000);
+      
+    } catch (error) {
+      setPaymentStatus('pending');
+      toast({
+        title: "Error",
+        description: "Could not open UPI app. Please try scanning the QR code instead.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -108,7 +142,7 @@ export default function UPIPaymentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-sm w-full">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <IndianRupee className="h-5 w-5 text-green-600" />
@@ -119,13 +153,13 @@ export default function UPIPaymentModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Timer */}
           {paymentStatus === 'pending' && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-amber-800">Time remaining:</span>
-                <Badge variant="outline" className="text-amber-700">
+                <span className="text-xs font-medium text-amber-800">Time remaining:</span>
+                <Badge variant="outline" className="text-amber-700 text-xs">
                   <Timer className="h-3 w-3 mr-1" />
                   {formatTime(timeLeft)}
                 </Badge>
@@ -135,25 +169,25 @@ export default function UPIPaymentModal({
 
           {/* Payment Details */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Payment Details</CardTitle>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Payment Details</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">Amount:</span>
-                <span className="font-semibold">₹{paymentData.amount}</span>
+                <span className="font-semibold text-lg text-green-600">₹{paymentData.amount}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">To:</span>
-                <span className="font-semibold">{paymentData.merchantName}</span>
+                <span className="font-medium">{paymentData.merchantName}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">UPI ID:</span>
-                <div className="flex items-center gap-2">
-                  <code className="text-sm bg-gray-100 px-2 py-1 rounded">
+                <div className="flex items-center gap-1">
+                  <code className="text-xs bg-gray-100 px-2 py-1 rounded">
                     {paymentData.upiId}
                   </code>
-                  <Button size="sm" variant="ghost" onClick={handleCopyUPI}>
+                  <Button size="sm" variant="ghost" onClick={handleCopyUPI} className="h-6 w-6 p-0">
                     <Copy className="h-3 w-3" />
                   </Button>
                 </div>
@@ -189,18 +223,20 @@ export default function UPIPaymentModal({
           {/* UPI Apps */}
           {paymentStatus === 'pending' && (
             <div>
-              <h4 className="font-semibold mb-3">Pay with UPI App</h4>
-              <div className="grid grid-cols-2 gap-2">
+              <h4 className="font-medium mb-2 text-sm">Choose UPI App</h4>
+              <div className="grid grid-cols-3 gap-2">
                 {UPI_APPS.slice(0, 6).map((app) => (
                   <Button
                     key={app.name}
                     variant="outline"
                     size="sm"
                     onClick={() => handleOpenUPIApp(app.package)}
-                    className="justify-start"
+                    className="justify-center text-xs p-2 h-auto"
                   >
-                    <span className="mr-2">{app.icon}</span>
-                    {app.name}
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-lg">{app.icon}</span>
+                      <span className="text-xs">{app.name}</span>
+                    </div>
                   </Button>
                 ))}
               </div>
@@ -208,10 +244,11 @@ export default function UPIPaymentModal({
               <Button
                 variant="outline"
                 onClick={() => handleOpenUPIApp()}
-                className="w-full mt-2"
+                className="w-full mt-2 text-sm"
+                size="sm"
               >
                 <ExternalLink className="h-4 w-4 mr-2" />
-                Open Any UPI App
+                Other UPI App
               </Button>
             </div>
           )}
@@ -220,9 +257,17 @@ export default function UPIPaymentModal({
           {paymentStatus === 'pending' && (
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Or scan QR code with any UPI app</p>
-              <div className="bg-white border-2 border-gray-200 rounded-lg p-4 inline-block">
-                <QrCode className="h-20 w-20 text-gray-400 mx-auto" />
-                <p className="text-xs text-gray-500 mt-2">QR Code</p>
+              <div className="bg-white border-2 border-gray-200 rounded-lg p-3 inline-block">
+                {qrCodeUrl ? (
+                  <img 
+                    src={qrCodeUrl} 
+                    alt="UPI Payment QR Code" 
+                    className="h-32 w-32 mx-auto"
+                  />
+                ) : (
+                  <QrCode className="h-32 w-32 text-gray-400 mx-auto" />
+                )}
+                <p className="text-xs text-gray-500 mt-2">Scan to Pay ₹{paymentData.amount}</p>
               </div>
             </div>
           )}
