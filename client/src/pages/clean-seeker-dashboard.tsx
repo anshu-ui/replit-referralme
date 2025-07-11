@@ -547,10 +547,11 @@ export default function CleanSeekerDashboard() {
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => setShowCommunity(true)}
+                        disabled
                       >
                         <MessageCircle className="h-4 w-4 mr-2" />
                         Join Community
+                        <ComingSoonBadge size="sm" variant="default" />
                       </Button>
                     </div>
                   </div>
