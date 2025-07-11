@@ -4,6 +4,28 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import { initializeApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+
+// Initialize Firebase Admin (only if credentials are available)
+let db: FirebaseFirestore.Firestore | null = null;
+
+try {
+  if (process.env.VITE_FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_CLIENT_EMAIL) {
+    const app = initializeApp({
+      credential: cert({
+        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      }),
+    });
+    db = getFirestore(app);
+  } else {
+    console.warn('Firebase Admin credentials not configured. Marketplace payments will not work.');
+  }
+} catch (error) {
+  console.error('Firebase Admin initialization failed:', error);
+}
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), 'uploads');
@@ -242,25 +264,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Razorpay payment routes
+  // Razorpay payment routes - Marketplace model
   app.post('/api/razorpay/create-order', async (req: Request, res: Response) => {
     try {
-      const { amount, currency = 'INR', receipt } = req.body;
+      const { amount, currency = 'INR', receipt, mentorId } = req.body;
       
       if (!amount) {
         return res.status(400).json({ message: 'Amount is required' });
       }
 
-      // Create a simple order ID for frontend use
-      // In production, you'd use Razorpay SDK to create actual orders
+      if (!mentorId) {
+        return res.status(400).json({ message: 'Mentor ID is required for marketplace payments' });
+      }
+
+      // Check if Firebase is configured
+      if (!db) {
+        return res.status(500).json({ 
+          error: 'FIREBASE_NOT_CONFIGURED',
+          message: 'Firebase Admin is not configured. Marketplace payments require Firebase setup.'
+        });
+      }
+
+      // Get mentor's Razorpay account ID from Firestore
+      const mentorDoc = await db.collection('users').doc(mentorId).get();
+      const mentorData = mentorDoc.data();
+      
+      const mentorRazorpayAccountId = mentorData?.razorpayAccountId;
+      
+      if (!mentorRazorpayAccountId) {
+        return res.status(400).json({ 
+          error: 'MENTOR_ACCOUNT_NOT_SET',
+          message: 'The mentor needs to complete their Razorpay account setup first',
+          setupRequired: true
+        });
+      }
+
+      // Calculate platform fee (5% of total amount)
+      const platformFeePercent = 0.05; // 5%
+      const totalAmountPaisa = amount * 100;
+      const platformFeePaisa = Math.round(totalAmountPaisa * platformFeePercent);
+      const mentorAmountPaisa = totalAmountPaisa - platformFeePaisa;
+
+      // Create order ID for marketplace payment
       const orderId = `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       const order = {
         id: orderId,
-        amount: amount * 100, // Convert to paise
+        amount: totalAmountPaisa, // Total amount in paise
         currency,
         receipt: receipt || `receipt_${Date.now()}`,
-        status: 'created'
+        status: 'created',
+        // Marketplace transfer details
+        transfers: [{
+          account: mentorRazorpayAccountId,
+          amount: mentorAmountPaisa,
+          currency: currency,
+          on_hold: 0, // Release immediately
+          notes: {
+            mentor_id: mentorId,
+            platform_fee: platformFeePaisa
+          }
+        }],
+        notes: {
+          mentor_id: mentorId,
+          platform_fee: platformFeePaisa,
+          mentor_amount: mentorAmountPaisa,
+          payment_type: 'marketplace'
+        }
       };
 
       res.json(order);

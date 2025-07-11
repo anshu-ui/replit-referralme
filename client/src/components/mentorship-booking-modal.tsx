@@ -92,12 +92,23 @@ export default function MentorshipBookingModal({
         body: JSON.stringify({
           amount: selectedService.price,
           currency: 'INR',
-          receipt: `mentorship_${Date.now()}_${user.uid.slice(0, 8)}`
+          receipt: `mentorship_${Date.now()}_${user.uid.slice(0, 8)}`,
+          mentorId: mentor.uid
         }),
       });
 
       if (!orderResponse.ok) {
-        throw new Error('Failed to create payment order');
+        const errorData = await orderResponse.json();
+        if (errorData.error === 'MENTOR_ACCOUNT_NOT_SET') {
+          toast({
+            title: "Mentor Account Not Ready",
+            description: "This mentor hasn't set up their payment account yet. Please try again later.",
+            variant: "destructive",
+          });
+          setIsBooking(false);
+          return;
+        }
+        throw new Error(errorData.message || 'Failed to create payment order');
       }
 
       const order = await orderResponse.json();

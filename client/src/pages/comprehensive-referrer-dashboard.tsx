@@ -28,6 +28,7 @@ import {
 import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import ReferralSystem from "@/components/referral-system";
+import MentorAccountSetup from "@/components/mentor-account-setup";
 import {
   LineChart,
   Line,
@@ -73,6 +74,7 @@ export default function ComprehensiveReferrerDashboard() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] = useState(false);
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
+  const [isMentorAccountSetupOpen, setIsMentorAccountSetupOpen] = useState(false);
 
   // Real data from Firebase using the subscription-based hooks
   const { jobs: allJobPostings, loading: jobsLoading, createJob, updateJob, deleteJob } = useJobPostings();
@@ -202,6 +204,34 @@ export default function ComprehensiveReferrerDashboard() {
           </div>
         </div>
       </header>
+
+      {/* Payment Account Setup Notification */}
+      {user && !user.razorpayAccountId && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <DollarSign className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-blue-900">Set up your payment account</h3>
+                  <p className="text-sm text-blue-700">
+                    Connect your Razorpay account to receive mentorship payments directly
+                  </p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => setIsMentorAccountSetupOpen(true)}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <CreditCard className="h-4 w-4 mr-2" />
+                Set up Account
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
@@ -1861,6 +1891,22 @@ function MentorshipSection() {
             </CardContent>
           </Card>
         </div>
+      )}
+      
+      {/* Mentor Account Setup Modal */}
+      {user && (
+        <MentorAccountSetup
+          isOpen={isMentorAccountSetupOpen}
+          onClose={() => setIsMentorAccountSetupOpen(false)}
+          user={user}
+          onAccountSetup={(accountId) => {
+            toast({
+              title: "Account Connected!",
+              description: "You can now receive mentorship payments directly",
+            });
+            setIsMentorAccountSetupOpen(false);
+          }}
+        />
       )}
     </div>
   );
