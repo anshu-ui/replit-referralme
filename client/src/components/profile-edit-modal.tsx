@@ -105,7 +105,7 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       onUserUpdated(updatedUser);
       
       toast({
-        title: "Profile Updated",
+        title: "Profile Updated", 
         description: "Your profile has been successfully updated. Redirecting to dashboard...",
       });
       
@@ -113,7 +113,9 @@ export default function ProfileEditModal({ isOpen, onClose, user, onUserUpdated 
       
       // Redirect to dashboard after a short delay
       setTimeout(() => {
+        console.log("Attempting redirect to dashboard...");
         setLocation('/');
+        console.log("Redirect command executed");
       }, 1000);
       
     } catch (error) {

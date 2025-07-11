@@ -178,7 +178,9 @@ export default function ProfileEdit() {
 
       // Navigate to dashboard after a short delay
       setTimeout(() => {
+        console.log("Attempting redirect to dashboard from profile edit page...");
         setLocation("/");
+        console.log("Redirect command executed from profile edit page");
       }, 1000);
       
     } catch (error) {
