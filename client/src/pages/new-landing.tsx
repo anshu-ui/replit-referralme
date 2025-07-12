@@ -1132,7 +1132,7 @@ export default function NewLanding() {
         <div className="nav-container">
           <a href="#hero" className="logo">
             <img src={logoPath} alt="ReferralMe" />
-            ReferralMe
+            <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>
           </a>
           
           <ul className="nav-links">
@@ -1391,7 +1391,7 @@ export default function NewLanding() {
             <div className="footer-brand">
               <div className="footer-logo">
                 <img src={logoPath} alt="ReferralMe" />
-                ReferralMe
+                <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>
               </div>
               <p className="footer-description">
                 Connecting talent with opportunity through authentic professional referrals. 
@@ -1432,7 +1432,7 @@ export default function NewLanding() {
           
           <div className="footer-bottom">
             <p className="footer-copyright">
-              © 2025 ReferralMe. Built with ❤️ in India.
+              © 2025 <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>. Built with ❤️ in India.
             </p>
             <div className="footer-social">
               <a href="#" className="social-link">📧</a>
