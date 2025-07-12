@@ -6,7 +6,7 @@ import { Card, CardContent } from "./ui/card";
 import { Upload, File, X, Check, AlertCircle } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import { getAuth } from "firebase/auth";
-import { storage } from "@/lib/firebase";
+import { storage } from "../lib/firebase";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 interface FirebaseFileUploadProps {

@@ -7,7 +7,7 @@ import { Textarea } from "../components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { useToast } from "../hooks/use-toast";
 import { createJobPosting, type JobPosting, type FirestoreUser } from "../lib/firestore";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 interface JobPostingModalProps {
   isOpen: boolean;

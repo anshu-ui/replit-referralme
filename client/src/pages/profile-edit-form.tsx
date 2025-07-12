@@ -10,7 +10,7 @@ import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { useFirestoreUser } from "../hooks/useFirestore";
 import { ArrowLeft, User } from "lucide-react";
 import { Link } from "wouter";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 export default function ProfileEditForm() {
   const { currentUser } = useFirebaseAuth();

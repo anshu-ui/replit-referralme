@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { useToast } from "../hooks/use-toast";
 import { Camera, Upload, X, Plus } from "lucide-react";
 import { updateUser, type FirestoreUser } from "../lib/firestore";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 interface ProfileEditModalProps {
   isOpen: boolean;

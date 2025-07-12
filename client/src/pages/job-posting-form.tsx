@@ -10,7 +10,7 @@ import { createJobPosting } from "../lib/firestore";
 import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { ArrowLeft, Plus } from "lucide-react";
 import { Link } from "wouter";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 export default function JobPostingForm() {
   const { currentUser } = useFirebaseAuth();
