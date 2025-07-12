@@ -246,12 +246,12 @@ export default function NewLanding() {
         }
 
         .hero-content h1 {
-          font-size: 3.8rem;
-          font-weight: 800;
+          font-size: 3.5rem;
+          font-weight: 700;
           line-height: 1.1;
           margin-bottom: 1.5rem;
           color: #0f172a;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.01em;
         }
 
         .hero-content .highlight {
@@ -470,14 +470,23 @@ export default function NewLanding() {
           font-size: 0.85rem;
           font-weight: 500;
           margin-bottom: 1rem;
+          animation: fadeInUp 0.6s ease-out;
+          animation-fill-mode: both;
+          transition: all 0.3s ease;
+        }
+
+        .section-badge:hover {
+          background: rgba(37, 99, 235, 0.12);
+          transform: scale(1.05);
         }
 
         .section-title {
-          font-size: 2.8rem;
-          font-weight: 800;
+          font-size: 2.5rem;
+          font-weight: 600;
           margin-bottom: 1rem;
           color: #0f172a;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.01em;
+          animation: fadeInUp 0.6s ease-out;
         }
 
         .section-subtitle {
@@ -486,6 +495,8 @@ export default function NewLanding() {
           max-width: 600px;
           margin: 0 auto;
           line-height: 1.6;
+          animation: fadeInUp 0.6s ease-out 0.1s;
+          animation-fill-mode: both;
         }
 
         .features-grid {
@@ -493,6 +504,13 @@ export default function NewLanding() {
           grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
           gap: 2rem;
         }
+
+        .features-grid .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .features-grid .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .features-grid .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .features-grid .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .features-grid .feature-card:nth-child(5) { animation-delay: 0.5s; }
+        .features-grid .feature-card:nth-child(6) { animation-delay: 0.6s; }
 
         .feature-card {
           background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
@@ -502,6 +520,8 @@ export default function NewLanding() {
           transition: all 0.4s ease;
           position: relative;
           overflow: hidden;
+          animation: fadeInUp 0.6s ease-out;
+          animation-fill-mode: both;
         }
 
         .feature-card::before {
@@ -531,11 +551,17 @@ export default function NewLanding() {
           margin-bottom: 1.5rem;
           font-size: 1.5rem;
           color: white;
+          transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .card-icon {
+          transform: scale(1.1) rotate(5deg);
+          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
         }
 
         .card-title {
-          font-size: 1.4rem;
-          font-weight: 700;
+          font-size: 1.3rem;
+          font-weight: 600;
           margin-bottom: 1rem;
           color: #0f172a;
         }
@@ -563,6 +589,10 @@ export default function NewLanding() {
           margin-top: 3rem;
         }
 
+        .steps-grid .step:nth-child(1) { animation-delay: 0.1s; }
+        .steps-grid .step:nth-child(2) { animation-delay: 0.2s; }
+        .steps-grid .step:nth-child(3) { animation-delay: 0.3s; }
+
         .step {
           background: white;
           padding: 2.5rem 2rem;
@@ -571,6 +601,8 @@ export default function NewLanding() {
           transition: all 0.3s ease;
           text-align: center;
           position: relative;
+          animation: fadeInUp 0.6s ease-out;
+          animation-fill-mode: both;
         }
 
         .step:hover {
@@ -590,11 +622,17 @@ export default function NewLanding() {
           font-weight: 700;
           font-size: 1.2rem;
           margin: 0 auto 1.5rem;
+          transition: all 0.3s ease;
+        }
+
+        .step:hover .step-number {
+          transform: scale(1.15);
+          box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
         }
 
         .step-title {
-          font-size: 1.3rem;
-          font-weight: 700;
+          font-size: 1.2rem;
+          font-weight: 600;
           margin-bottom: 1rem;
           color: #0f172a;
         }
@@ -678,6 +716,10 @@ export default function NewLanding() {
           gap: 1.5rem;
         }
 
+        .testimonial-placeholder-grid .minimal-testimonial:nth-child(1) { animation-delay: 0.1s; }
+        .testimonial-placeholder-grid .minimal-testimonial:nth-child(2) { animation-delay: 0.2s; }
+        .testimonial-placeholder-grid .minimal-testimonial:nth-child(3) { animation-delay: 0.3s; }
+
         .minimal-testimonial {
           background: #fafbfc;
           border: 1px solid #f1f5f9;
@@ -689,6 +731,8 @@ export default function NewLanding() {
           flex-direction: column;
           justify-content: center;
           transition: all 0.3s ease;
+          animation: fadeInUp 0.6s ease-out;
+          animation-fill-mode: both;
         }
 
         .minimal-testimonial:hover {
