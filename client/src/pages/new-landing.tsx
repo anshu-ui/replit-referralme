@@ -667,7 +667,7 @@ export default function NewLanding() {
           font-size: 0.9rem;
         }
 
-        /* Professional Testimonials */
+        /* Minimal Professional Testimonials */
         .testimonials-coming-soon {
           margin-top: 3rem;
         }
@@ -675,179 +675,121 @@ export default function NewLanding() {
         .testimonial-placeholder-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 2rem;
+          gap: 1.5rem;
         }
 
-        .placeholder-testimonial {
-          background: white;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          padding: 2rem;
-          position: relative;
-          min-height: 280px;
-          transition: all 0.3s ease;
-        }
-
-        .placeholder-testimonial:hover {
-          border-color: #cbd5e1;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .quote-mark {
-          font-size: 3rem;
-          color: #e2e8f0;
-          font-family: serif;
-          line-height: 1;
-          margin-bottom: 1rem;
-        }
-
-        .placeholder-content {
-          opacity: 0.6;
-        }
-
-        .placeholder-text {
-          margin-bottom: 2rem;
-        }
-
-        .placeholder-line {
-          height: 14px;
-          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-          border-radius: 4px;
-          margin-bottom: 0.8rem;
-          animation: shimmer-line 2s ease-in-out infinite;
-        }
-
-        .placeholder-line.long {
-          width: 100%;
-        }
-
-        .placeholder-line.medium {
-          width: 80%;
-        }
-
-        .placeholder-line.short {
-          width: 60%;
-        }
-
-        @keyframes shimmer-line {
-          0%, 100% {
-            background-position: -200px 0;
-          }
-          50% {
-            background-position: 200px 0;
-          }
-        }
-
-        .placeholder-author {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-        }
-
-        .placeholder-avatar {
-          width: 48px;
-          height: 48px;
-          border-radius: 50%;
-          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-          animation: shimmer-line 2s ease-in-out infinite;
-        }
-
-        .placeholder-info {
-          flex: 1;
-        }
-
-        .placeholder-name {
-          height: 12px;
-          width: 120px;
-          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-          border-radius: 4px;
-          margin-bottom: 0.5rem;
-          animation: shimmer-line 2s ease-in-out infinite;
-        }
-
-        .placeholder-title {
-          height: 10px;
-          width: 100px;
-          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-          border-radius: 4px;
-          animation: shimmer-line 2s ease-in-out infinite;
-        }
-
-        .placeholder-testimonial.featured {
-          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-          color: white;
-          border: none;
-          position: relative;
-          overflow: hidden;
-        }
-
-        .coming-soon-overlay {
-          position: relative;
-          z-index: 2;
+        .minimal-testimonial {
+          background: #fafbfc;
+          border: 1px solid #f1f5f9;
+          border-radius: 8px;
+          padding: 2.5rem 2rem;
           text-align: center;
-          height: 100%;
+          min-height: 200px;
           display: flex;
           flex-direction: column;
           justify-content: center;
+          transition: all 0.3s ease;
         }
 
-        .overlay-content h3 {
-          font-size: 1.5rem;
-          font-weight: 700;
-          margin-bottom: 1rem;
+        .minimal-testimonial:hover {
+          border-color: #e2e8f0;
+          background: white;
+        }
+
+        .minimal-testimonial.featured {
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
           color: white;
+          border: none;
         }
 
-        .overlay-content p {
-          color: rgba(255, 255, 255, 0.9);
-          line-height: 1.6;
-          margin-bottom: 2rem;
-        }
-
-        .stats-preview {
+        .coming-soon-content {
           display: flex;
+          flex-direction: column;
+          align-items: center;
           justify-content: center;
-          gap: 1.5rem;
-          margin-bottom: 2rem;
-          padding: 1rem 0;
-          border-top: 1px solid rgba(255, 255, 255, 0.2);
-          border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+          height: 100%;
         }
 
-        .stat-item {
-          text-align: center;
+        .quote-icon {
+          width: 32px;
+          height: 32px;
+          color: #cbd5e1;
+          margin-bottom: 1.5rem;
         }
 
-        .stat-number {
-          display: block;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: white;
+        .minimal-testimonial.featured .quote-icon {
+          color: rgba(255, 255, 255, 0.6);
         }
 
-        .stat-label {
+        .coming-soon-content p {
+          color: #64748b;
+          font-size: 0.95rem;
+          line-height: 1.5;
+          margin: 0 0 1.5rem 0;
+          max-width: 200px;
+        }
+
+        .minimal-testimonial.featured .coming-soon-content p {
+          color: rgba(255, 255, 255, 0.9);
+          max-width: 250px;
+        }
+
+        .coming-label {
+          display: inline-block;
+          background: #f1f5f9;
+          color: #64748b;
+          padding: 0.4rem 1rem;
+          border-radius: 20px;
           font-size: 0.8rem;
-          color: rgba(255, 255, 255, 0.8);
+          font-weight: 500;
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
 
-        .professional-cta {
+        .featured-content {
+          text-align: center;
+        }
+
+        .featured-content h3 {
+          font-size: 1.3rem;
+          font-weight: 700;
+          margin-bottom: 1rem;
+          color: white;
+        }
+
+        .featured-content p {
+          color: rgba(255, 255, 255, 0.9);
+          line-height: 1.5;
+          margin-bottom: 1.5rem;
+          font-size: 0.95rem;
+        }
+
+        .minimal-stats {
+          margin-bottom: 2rem;
+        }
+
+        .minimal-stats span {
+          color: rgba(255, 255, 255, 0.8);
+          font-size: 0.85rem;
+          font-weight: 500;
+        }
+
+        .join-early-btn {
           background: white;
           color: #2563eb;
           border: none;
-          padding: 0.8rem 2rem;
-          border-radius: 8px;
+          padding: 0.75rem 1.8rem;
+          border-radius: 6px;
           font-weight: 600;
-          font-size: 0.95rem;
+          font-size: 0.9rem;
           cursor: pointer;
           transition: all 0.3s ease;
         }
 
-        .professional-cta:hover {
+        .join-early-btn:hover {
           background: #f8fafc;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
         /* Footer */
@@ -1068,24 +1010,21 @@ export default function NewLanding() {
 
           .testimonial-placeholder-grid {
             grid-template-columns: 1fr;
-            gap: 1.5rem;
-          }
-
-          .placeholder-testimonial {
-            min-height: 220px;
-            padding: 1.5rem;
-          }
-
-          .stats-preview {
             gap: 1rem;
           }
 
-          .stat-number {
-            font-size: 1.3rem;
+          .minimal-testimonial {
+            min-height: 180px;
+            padding: 2rem 1.5rem;
           }
 
-          .overlay-content h3 {
-            font-size: 1.3rem;
+          .featured-content h3 {
+            font-size: 1.2rem;
+          }
+
+          .coming-soon-content p,
+          .featured-content p {
+            max-width: none;
           }
 
           .footer {
@@ -1355,68 +1294,45 @@ export default function NewLanding() {
           
           <div className="testimonials-coming-soon">
             <div className="testimonial-placeholder-grid">
-              <div className="placeholder-testimonial">
-                <div className="quote-mark">"</div>
-                <div className="placeholder-content">
-                  <div className="placeholder-text">
-                    <div className="placeholder-line long"></div>
-                    <div className="placeholder-line medium"></div>
-                    <div className="placeholder-line short"></div>
+              <div className="minimal-testimonial">
+                <div className="coming-soon-content">
+                  <div className="quote-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 9a2 2 0 0 1-2 2H9.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2H12a2 2 0 0 1 2 2v2z"/>
+                      <path d="M14 17a2 2 0 0 1-2 2H9.5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2H12a2 2 0 0 1 2 2v2z"/>
+                    </svg>
                   </div>
-                  <div className="placeholder-author">
-                    <div className="placeholder-avatar"></div>
-                    <div className="placeholder-info">
-                      <div className="placeholder-name"></div>
-                      <div className="placeholder-title"></div>
-                    </div>
-                  </div>
+                  <p>Professional testimonials will appear here as our community grows.</p>
+                  <div className="coming-label">Coming Soon</div>
                 </div>
               </div>
 
-              <div className="placeholder-testimonial">
-                <div className="quote-mark">"</div>
-                <div className="placeholder-content">
-                  <div className="placeholder-text">
-                    <div className="placeholder-line medium"></div>
-                    <div className="placeholder-line long"></div>
-                    <div className="placeholder-line short"></div>
+              <div className="minimal-testimonial featured">
+                <div className="featured-content">
+                  <h3>Be Our First Success Story</h3>
+                  <p>Join today and help us build the future of professional referrals in India.</p>
+                  <div className="minimal-stats">
+                    <span>2+ Professionals • 1+ Opportunities</span>
                   </div>
-                  <div className="placeholder-author">
-                    <div className="placeholder-avatar"></div>
-                    <div className="placeholder-info">
-                      <div className="placeholder-name"></div>
-                      <div className="placeholder-title"></div>
-                    </div>
-                  </div>
+                  <button 
+                    className="join-early-btn"
+                    onClick={handleGetStarted}
+                  >
+                    Join Early Access
+                  </button>
                 </div>
               </div>
 
-              <div className="placeholder-testimonial featured">
-                <div className="coming-soon-overlay">
-                  <div className="overlay-content">
-                    <h3>Success Stories Coming Soon</h3>
-                    <p>Join our growing community of professionals and be among the first to share your referral success story.</p>
-                    <div className="stats-preview">
-                      <div className="stat-item">
-                        <span className="stat-number">2+</span>
-                        <span className="stat-label">Professionals</span>
-                      </div>
-                      <div className="stat-item">
-                        <span className="stat-number">1+</span>
-                        <span className="stat-label">Opportunities</span>
-                      </div>
-                      <div className="stat-item">
-                        <span className="stat-number">2+</span>
-                        <span className="stat-label">Connections</span>
-                      </div>
-                    </div>
-                    <button 
-                      className="professional-cta"
-                      onClick={handleGetStarted}
-                    >
-                      Join Professional Network
-                    </button>
+              <div className="minimal-testimonial">
+                <div className="coming-soon-content">
+                  <div className="quote-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 9a2 2 0 0 1-2 2H9.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2H12a2 2 0 0 1 2 2v2z"/>
+                      <path d="M14 17a2 2 0 0 1-2 2H9.5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2H12a2 2 0 0 1 2 2v2z"/>
+                    </svg>
                   </div>
+                  <p>Your referral success story could be featured right here.</p>
+                  <div className="coming-label">Coming Soon</div>
                 </div>
               </div>
             </div>
