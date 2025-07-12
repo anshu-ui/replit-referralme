@@ -1245,8 +1245,8 @@ export default function NewLanding() {
               <h3>Support</h3>
               <ul className="footer-links">
                 <li><a href="#">Help Center</a></li>
-                <li><a href="#">Privacy Policy</a></li>
-                <li><a href="#">Terms of Service</a></li>
+                <li><a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                <li><a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a></li>
                 <li><a href="#">Security</a></li>
               </ul>
             </div>

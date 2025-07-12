@@ -15,12 +15,22 @@ export default function DashboardFooter() {
           </div>
           
           <div className="flex items-center space-x-6">
-            <Link href="/privacy-policy" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+            <a 
+              href="/privacy-policy" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
+            >
               Privacy Policy
-            </Link>
-            <Link href="/terms-of-service" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+            </a>
+            <a 
+              href="/terms-of-service" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
+            >
               Terms of Service
-            </Link>
+            </a>
             <a 
               href="mailto:support@referralme.in" 
               className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
