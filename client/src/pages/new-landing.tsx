@@ -809,8 +809,21 @@ export default function NewLanding() {
         }
 
         .action-card .card-icon {
-          font-size: 2rem;
-          margin-bottom: 1rem;
+          width: 48px;
+          height: 48px;
+          margin: 0 auto 1rem;
+          color: #2563eb;
+          transition: all 0.3s ease;
+        }
+
+        .action-card .card-icon svg {
+          width: 100%;
+          height: 100%;
+        }
+
+        .action-card:hover .card-icon {
+          color: #1d4ed8;
+          transform: scale(1.1);
         }
 
         .action-card h4 {
@@ -1391,17 +1404,40 @@ export default function NewLanding() {
                 
                 <div className="action-cards">
                   <div className="action-card">
-                    <div className="card-icon">👋</div>
+                    <div className="card-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                      </svg>
+                    </div>
                     <h4>Join Today</h4>
                     <p>Start your referral journey</p>
                   </div>
                   <div className="action-card">
-                    <div className="card-icon">🤝</div>
+                    <div className="card-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        <polyline points="8 17 12 21 16 17"/>
+                        <polyline points="12 21 12 9"/>
+                      </svg>
+                    </div>
                     <h4>Get Connected</h4>
                     <p>Find opportunities or help others</p>
                   </div>
                   <div className="action-card">
-                    <div className="card-icon">⭐</div>
+                    <div className="card-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M9 12l2 2 4-4"/>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/>
+                        <path d="M21 12c0-4.97-4.03-9-9-9s-9 4.03-9 9"/>
+                      </svg>
+                    </div>
                     <h4>Share Success</h4>
                     <p>Be the first to tell your story</p>
                   </div>
