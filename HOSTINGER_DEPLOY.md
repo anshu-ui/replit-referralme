@@ -1,8 +1,10 @@
 # Hostinger Deployment Guide for ReferralMe
 
-## Quick Deploy Option (Recommended)
+## Build in Progress
 
-Since the build process is taking time due to the large dependency tree, here's a streamlined approach:
+✅ **Build Status**: Running in background - creating dist folder for Hostinger deployment
+
+## Quick Deploy Steps
 
 ### Option 1: Use Replit's Built-in Deploy Feature
 1. **Use Replit Deploy** (Recommended)
