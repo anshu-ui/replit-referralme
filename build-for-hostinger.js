@@ -1,46 +1,68 @@
-import { execSync } from 'child_process';
-import fs from 'fs';
-import path from 'path';
+#!/usr/bin/env node
 
-console.log('🚀 Building ReferralMe for Hostinger deployment...');
+// Cross-platform build script for Hostinger deployment
+const { spawn, execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+console.log('🏗️  Building ReferralMe for Hostinger...');
+console.log('');
+
+// Set environment for production
+process.env.NODE_ENV = 'production';
 
 try {
-  // Clean and create dist directory
+  // Clean previous build
   if (fs.existsSync('dist')) {
-    fs.rmSync('dist', { recursive: true });
+    console.log('📂 Cleaning previous build...');
+    fs.rmSync('dist', { recursive: true, force: true });
   }
-  fs.mkdirSync('dist');
 
-  // Build with increased memory and timeout
-  console.log('⚡ Starting Vite build process...');
-  execSync('NODE_OPTIONS="--max-old-space-size=8192" npx vite build --mode=production', {
+  // Build the client
+  console.log('⚡ Building frontend...');
+  process.chdir('client');
+  
+  execSync('npx vite build --outDir=../dist --emptyOutDir', {
     stdio: 'inherit',
-    timeout: 600000 // 10 minutes
+    env: process.env
+  });
+  
+  process.chdir('..');
+
+  // Copy .htaccess if it exists
+  if (fs.existsSync('.htaccess')) {
+    console.log('📄 Copying .htaccess...');
+    fs.copyFileSync('.htaccess', 'dist/.htaccess');
+  }
+
+  // Copy logo if it exists
+  if (fs.existsSync('client/public/logo.png')) {
+    console.log('🖼️  Copying logo...');
+    fs.copyFileSync('client/public/logo.png', 'dist/logo.png');
+  }
+
+  console.log('');
+  console.log('✅ Build complete!');
+  console.log('');
+  console.log('📁 Files created in the "dist" folder:');
+  
+  // List dist contents
+  const distFiles = fs.readdirSync('dist');
+  distFiles.forEach(file => {
+    const stats = fs.statSync(path.join('dist', file));
+    const size = stats.isDirectory() ? '[DIR]' : `${(stats.size / 1024).toFixed(1)}KB`;
+    console.log(`   ${file} ${size}`);
   });
 
-  // Check if build was successful
-  if (fs.existsSync('dist/index.html')) {
-    console.log('✅ Build completed successfully!');
-    console.log('📁 Files ready for Hostinger:');
-    
-    const files = fs.readdirSync('dist');
-    files.forEach(file => {
-      const stats = fs.statSync(path.join('dist', file));
-      console.log(`  - ${file} (${stats.isDirectory() ? 'directory' : 'file'})`);
-    });
-    
-    console.log('\n🎯 Deployment Instructions:');
-    console.log('1. Upload ALL files from "dist" folder to your Hostinger public_html directory');
-    console.log('2. Make sure to upload the assets folder and all its contents');
-    console.log('3. Configure Firebase domains in your Firebase console');
-    console.log('4. Your site will be live at your Hostinger domain!');
-    
-  } else {
-    console.log('❌ Build failed - index.html not found');
-  }
+  console.log('');
+  console.log('🚀 Next steps:');
+  console.log('1. Upload all files from the "dist" folder to your Hostinger public_html directory');
+  console.log('2. Make sure .htaccess is in the root of public_html');
+  console.log('3. Update Firebase authorized domains to include your domain');
+  console.log('4. Test your live site!');
+  console.log('');
 
 } catch (error) {
   console.error('❌ Build failed:', error.message);
-  console.log('\n🔄 Alternative: Use the existing source files directly');
-  console.log('You can also deploy the source files and build on your server');
+  process.exit(1);
 }
