@@ -23,7 +23,7 @@ import {
   ThumbsUp, ThumbsDown, AlertCircle, ChevronRight, ExternalLink,
   Video, Phone, UserPlus, Search, Tag, BookOpen, Edit, Trash2
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 import JobPostingForm from "@/components/job-posting-form";
 
 export default function ComprehensiveReferrerDashboard() {

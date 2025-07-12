@@ -33,7 +33,7 @@ import {
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import logoImage from "@assets/logo1_1752126827834.png";
+import logoImage from "@assets/referralmelogo_1752295388374.png";
 import { 
   getJobPostingsByReferrer, 
   getReferralRequestsByReferrer, 

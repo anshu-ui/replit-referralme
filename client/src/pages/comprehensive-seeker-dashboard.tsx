@@ -23,7 +23,7 @@ import {
   Video, Phone, UserPlus, Tag, BookOpen, Plus, Eye,
   Users, Trophy, Zap, Brain, TrendingDown, ArrowRight
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 import StatusUpdateModal from "@/components/status-update-modal";
 import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
 

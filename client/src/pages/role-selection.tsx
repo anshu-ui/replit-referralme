@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Briefcase, CheckCircle } from "lucide-react";
-import logoImage from "@assets/logo1_1752126827834.png";
+import logoImage from "@assets/referralmelogo_1752295388374.png";
 
 interface RoleSelectionProps {
   onRoleSelected: (role: "seeker" | "referrer") => void;

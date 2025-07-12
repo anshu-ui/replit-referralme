@@ -19,7 +19,7 @@ import {
   Activity, BarChart3, Award, Filter
 } from "lucide-react";
 import type { JobPosting } from "@shared/schema";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 
 export default function EnhancedSeekerDashboard() {
   const { user } = useFirebaseAuth();

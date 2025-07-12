@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
-import logoPath from "@assets/logo1_1752126827834.png";
+import logoPath from "@assets/referralmelogo_1752295388374.png";
 
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

@@ -36,7 +36,7 @@ import {
   Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
   Lightbulb
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 
 export default function CleanSeekerDashboard() {
   const { user, logout } = useFirebaseAuth();

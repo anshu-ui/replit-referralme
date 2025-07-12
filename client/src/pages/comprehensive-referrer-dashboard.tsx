@@ -25,7 +25,7 @@ import {
   Shield, Target, Zap, Sparkles, Medal, Gift, Calendar2, ArrowRight,
   CheckCircle2, BadgeCheck, Flame, Crown, Bot, Brain, Users2, CreditCard
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import ReferralSystem from "@/components/referral-system";
 import ComingSoonBadge from "@/components/coming-soon-badge";

@@ -13,7 +13,7 @@ import {
   Building, Star, Share2, Bookmark, Send, Edit, Trash2,
   Eye, MessageCircle, ExternalLink, Briefcase, Target
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 
 interface JobDetailsProps {
   jobId?: string;

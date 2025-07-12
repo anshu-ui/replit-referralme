@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Handshake, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useDemoAuth } from "@/hooks/useDemoAuth";
-import logoPath from "@assets/logo1_1752126827834.png";
+import logoPath from "@assets/referralmelogo_1752295388374.png";
 
 export default function RoleSelection() {
   const [isLoading, setIsLoading] = useState(false);

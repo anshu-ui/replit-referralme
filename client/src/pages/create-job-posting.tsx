@@ -20,7 +20,7 @@ import {
   Users, Briefcase, Target, Star, AlertCircle,
   Save, Send, Eye, Plus, X
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 
 const jobPostingSchema = z.object({
   title: z.string().min(1, "Job title is required"),

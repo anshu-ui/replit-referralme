@@ -21,7 +21,7 @@ import {
   Target, BarChart3, Activity, Calendar, Filter,
   ExternalLink, Send, LogOut, Briefcase, Search
 } from "lucide-react";
-import logoUrl from "@assets/logo1_1752126827834.png";
+import logoUrl from "@assets/referralmelogo_1752295388374.png";
 
 
 

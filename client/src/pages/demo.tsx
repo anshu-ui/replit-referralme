@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import EnhancedReferrerDashboard from "./enhanced-referrer-dashboard";
 import EnhancedSeekerDashboard from "./enhanced-seeker-dashboard";
-import logoPath from "@assets/logo1_1752126827834.png";
+import logoPath from "@assets/referralmelogo_1752295388374.png";
 
 export default function Demo() {
   const [activeView, setActiveView] = useState<"landing" | "referrer" | "seeker">("landing");
