@@ -106,14 +106,109 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
+              <h2 className="text-2xl font-semibold mb-4">Data Retention</h2>
+              <p className="text-gray-700 mb-4">
+                We retain your personal information for as long as necessary to provide our services and comply with legal obligations:
+              </p>
+              <ul className="list-disc list-inside space-y-2 text-gray-700">
+                <li>Account information: Retained while your account is active and up to 2 years after closure</li>
+                <li>Payment records: Retained for 7 years as required by Indian tax laws</li>
+                <li>Communication records: Retained for 3 years for support and legal purposes</li>
+                <li>Analytics data: Anonymized and retained for business analysis</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Third-Party Services</h2>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Payment Processing</h3>
+                  <p className="text-gray-700">
+                    We use Razorpay for payment processing. Razorpay's privacy policy governs 
+                    the collection and use of payment information. We recommend reviewing their 
+                    privacy policy at <a href="https://razorpay.com/privacy/" className="text-blue-600 hover:underline">razorpay.com/privacy</a>.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Firebase Authentication</h3>
+                  <p className="text-gray-700">
+                    We use Google Firebase for user authentication. Google's privacy policy 
+                    applies to this service. Review at <a href="https://policies.google.com/privacy" className="text-blue-600 hover:underline">policies.google.com/privacy</a>.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Video Calling</h3>
+                  <p className="text-gray-700">
+                    For mentorship sessions, we use Daily.co for video calling services. 
+                    Their privacy policy governs video session data.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Indian Privacy Laws Compliance</h2>
+              <p className="text-gray-700 mb-4">
+                This privacy policy complies with applicable Indian laws including the Information Technology Act, 2000 
+                and the Personal Data Protection Bill. We are committed to protecting your privacy rights under Indian law.
+              </p>
+              <div className="p-4 bg-blue-50 rounded-lg">
+                <h3 className="font-medium text-blue-900 mb-2">Your Rights Under Indian Law</h3>
+                <ul className="list-disc list-inside space-y-1 text-blue-800">
+                  <li>Right to access your personal data</li>
+                  <li>Right to correct inaccurate data</li>
+                  <li>Right to withdraw consent</li>
+                  <li>Right to data portability</li>
+                  <li>Right to erasure (right to be forgotten)</li>
+                </ul>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Age Restrictions</h2>
+              <p className="text-gray-700">
+                Our service is intended for users who are at least 18 years old. We do not knowingly 
+                collect personal information from children under 18. If you are under 18, please do not 
+                use our service or provide any personal information.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">International Data Transfers</h2>
+              <p className="text-gray-700">
+                Your data is primarily stored and processed in India. In some cases, data may be transferred 
+                to other countries for processing by our service providers. We ensure appropriate safeguards 
+                are in place for such transfers.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Grievance Officer</h2>
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium mb-2">As required under Indian IT laws, our Grievance Officer is:</p>
+                <p className="text-gray-700">Name: Privacy Officer</p>
+                <p className="text-gray-700">Email: grievance@referralme.in</p>
+                <p className="text-gray-700">Response Time: Within 24 hours</p>
+                <p className="text-gray-700 text-sm mt-2">
+                  For complaints related to data processing, please contact our Grievance Officer 
+                  who will address your concerns promptly.
+                </p>
+              </div>
+            </section>
+
+            <section>
               <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
               <p className="text-gray-700">
                 If you have any questions about this privacy policy, please contact us at:
               </p>
               <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                <p className="font-medium">ReferralMe Support</p>
+                <p className="font-medium">ReferralMe Privacy Team</p>
                 <p className="text-gray-600">Email: privacy@referralme.in</p>
                 <p className="text-gray-600">Support: support@referralme.in</p>
+                <p className="text-gray-600">Grievance: grievance@referralme.in</p>
+                <p className="text-gray-600 text-sm mt-2">
+                  Address: [Your Registered Business Address in India]
+                </p>
               </div>
             </section>
           </CardContent>
