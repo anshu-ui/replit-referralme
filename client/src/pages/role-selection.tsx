@@ -13,9 +13,9 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
   const [selectedRole, setSelectedRole] = useState<"seeker" | "referrer" | null>(null);
 
   const handleRoleSelection = (role: "seeker" | "referrer") => {
+    setSelectedRole(role);
     onRoleSelected(role);
-    // Redirect to dashboard after role selection
-    window.location.href = "/dashboard";
+    // The redirect will be handled by the parent component after Firestore update
   };
 
   return (

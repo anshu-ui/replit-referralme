@@ -70,15 +70,6 @@ export function useFirebaseAuth() {
     }
   };
 
-  const logout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Error signing out:", error);
-      throw error;
-    }
-  };
-
   const refreshUser = async () => {
     if (firebaseUser) {
       try {
@@ -87,6 +78,15 @@ export function useFirebaseAuth() {
       } catch (error) {
         console.error("Error refreshing user data:", error);
       }
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error signing out:", error);
+      throw error;
     }
   };
 

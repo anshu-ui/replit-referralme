@@ -43,8 +43,19 @@ function Router() {
       try {
         // Update user role in Firestore
         await updateUser(user.uid, { role });
-        // Refresh user data to get the updated role
-        await refreshUser();
+        
+        // Wait a moment for Firestore to update
+        setTimeout(async () => {
+          // Refresh user data to get the updated role
+          await refreshUser();
+          
+          // Then redirect to appropriate dashboard
+          if (role === "seeker") {
+            window.location.href = "/seeker-dashboard";
+          } else {
+            window.location.href = "/referrer-dashboard";
+          }
+        }, 1000);
       } catch (error) {
         console.error("Error updating user role:", error);
       }

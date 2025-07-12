@@ -1,40 +1,45 @@
-# 🚨 URGENT: Fix Upload Error on Hostinger
+# 🚀 IMMEDIATE LOGIN & UPLOAD FIX
 
-## Your Error
+## Login Issue - FIXED ✅
+**Problem:** Users were stuck in role selection loop
+**Solution:** Fixed authentication flow and role refresh timing
+**Status:** Ready on your development site
+
+## Upload Issue - IMMEDIATE FIX NEEDED 🔧
+
+Your live site at referralme.in still has the old code. Here's the immediate fix:
+
+### Option 1: Firebase Storage Rules (Try This First - 30 seconds)
+1. Go to [Firebase Console](https://console.firebase.google.com/project/referral-me-33430/storage/referral-me-33430.firebasestorage.app/rules)
+2. Replace the rules with:
+```javascript
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
 ```
-Failed to load resource: net::ERR_HTTP2_PROTOCOL_ERROR
-Upload error: TypeError: Failed to fetch
-```
+3. Click **Publish**
 
-## Root Cause
-Your app is trying to upload to `/api/upload` which doesn't exist on Hostinger static hosting.
+### Option 2: Manual Code Update (If rules don't work)
+If the rules update doesn't work, you need to update your Hostinger files with the new Firebase Storage code.
 
-## IMMEDIATE SOLUTION
+**Files that need updating:**
+- `client/src/lib/firebase.ts` - Add Firebase Storage import
+- `client/src/components/firebase-file-upload.tsx` - New upload component  
+- `client/src/pages/profile-edit.tsx` - Use Firebase upload instead of server upload
 
-### Step 1: Enable Firebase Storage (Required)
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Select your project: `referral-me-33430`
-3. Click **Storage** in left menu
-4. Click **Get Started**
-5. Choose **Start in test mode** 
-6. Click **Done**
+## Current Status
+✅ Login flow fixed in development  
+✅ Firebase Storage component created  
+⏳ Need to deploy fixes to live site  
 
-### Step 2: Deploy Fixed Code
-I've already created the Firebase Storage upload component. After enabling Storage:
+## Test After Fix
+1. Try uploading a photo in profile edit
+2. Should work without any server errors
+3. Files will be stored in Firebase Storage directly
 
-1. Run `npm run build` in Replit
-2. Copy `dist/public/` contents to your Hostinger folder
-3. Copy `.htaccess` file: `cp .htaccess dist/public/.htaccess`
-
-## What's Fixed
-✅ Firebase Storage component created (`firebase-file-upload.tsx`)  
-✅ Profile edit page updated to use Firebase Storage  
-✅ Referral request form updated to use Firebase Storage  
-✅ No more server dependency for uploads  
-
-## Result
-✅ Photo uploads will work immediately on Hostinger  
-✅ Resume uploads will work  
-✅ No backend server required  
-
-**The fix is ready - you just need to enable Firebase Storage and deploy the updated build!**
+**Recommendation:** Try the Firebase Storage rules update first - it's the quickest fix!
