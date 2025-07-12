@@ -168,15 +168,98 @@ export default function TermsOfService() {
             </section>
 
             <section>
+              <h2 className="text-2xl font-semibold mb-4">Liability and Indemnification</h2>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-medium mb-2">Limitation of Liability</h3>
+                  <p className="text-gray-700">
+                    ReferralMe shall not be liable for any indirect, incidental, special, consequential, 
+                    or punitive damages arising from your use of the service. Our total liability is 
+                    limited to the amount paid by you in the 12 months preceding the claim.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium mb-2">User Indemnification</h3>
+                  <p className="text-gray-700">
+                    You agree to indemnify and hold ReferralMe harmless from any claims, damages, 
+                    or expenses arising from your use of the service or violation of these terms.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Governing Law and Disputes</h2>
+              <div className="p-4 bg-blue-50 rounded-lg">
+                <h3 className="font-medium text-blue-900 mb-2">Indian Jurisdiction</h3>
+                <p className="text-blue-800 mb-2">
+                  These terms are governed by the laws of India. Any disputes will be resolved 
+                  in the courts of Bangalore, Karnataka, India.
+                </p>
+                <div className="space-y-2 text-blue-700">
+                  <p><strong>Dispute Resolution Process:</strong></p>
+                  <ol className="list-decimal list-inside space-y-1 ml-4">
+                    <li>Contact our support team first: support@referralme.in</li>
+                    <li>Escalate to our legal team: legal@referralme.in</li>
+                    <li>Mediation through approved mediators in Bangalore</li>
+                    <li>Arbitration as per Indian Arbitration and Conciliation Act</li>
+                    <li>Court proceedings only as a last resort</li>
+                  </ol>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Data Protection and Privacy</h2>
+              <p className="text-gray-700 mb-4">
+                Your use of ReferralMe is also governed by our Privacy Policy. By using our service, 
+                you consent to the collection and use of your information as outlined in our 
+                <Link href="/privacy-policy" className="text-blue-600 hover:underline">Privacy Policy</Link>.
+              </p>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h3 className="font-medium text-green-900 mb-2">🔒 Your Data Rights</h3>
+                <ul className="list-disc list-inside space-y-1 text-green-800">
+                  <li>Right to access your personal data</li>
+                  <li>Right to correct or update information</li>
+                  <li>Right to delete your account and data</li>
+                  <li>Right to data portability</li>
+                  <li>Right to withdraw consent</li>
+                </ul>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Force Majeure</h2>
+              <p className="text-gray-700">
+                ReferralMe shall not be liable for any delays or failures in performance resulting 
+                from acts beyond our reasonable control, including but not limited to natural disasters, 
+                war, terrorism, strikes, internet outages, or government actions.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-semibold mb-4">Severability</h2>
+              <p className="text-gray-700">
+                If any provision of these terms is found to be unenforceable or invalid, the remaining 
+                provisions will remain in full force and effect. The invalid provision will be replaced 
+                with a valid provision that most closely matches the intent of the original.
+              </p>
+            </section>
+
+            <section>
               <h2 className="text-2xl font-semibold mb-4">Contact Information</h2>
               <p className="text-gray-700">
                 For questions about these terms, please contact us:
               </p>
               <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                <p className="font-medium">ReferralMe Legal</p>
+                <p className="font-medium">ReferralMe Legal Department</p>
                 <p className="text-gray-600">Email: legal@referralme.in</p>
                 <p className="text-gray-600">Support: support@referralme.in</p>
-                <p className="text-gray-600">Address: Bangalore, Karnataka, India</p>
+                <p className="text-gray-600">Grievance: grievance@referralme.in</p>
+                <p className="text-gray-600">Address: [Your Registered Business Address], Bangalore, Karnataka, India</p>
+                <p className="text-gray-600 text-sm mt-2">
+                  Business Hours: Monday to Friday, 9:00 AM to 6:00 PM IST
+                </p>
               </div>
             </section>
           </CardContent>

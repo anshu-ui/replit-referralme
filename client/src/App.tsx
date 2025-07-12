@@ -57,6 +57,8 @@ function Router() {
       <Switch>
         <Route path="/" component={NewLanding} />
         <Route path="/demo" component={Demo} />
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms-of-service" component={TermsOfService} />
         <Route component={NewLanding} />
       </Switch>
     );
@@ -68,6 +70,8 @@ function Router() {
       <Switch>
         <Route path="/" component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
         <Route path="/role-selection" component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms-of-service" component={TermsOfService} />
         <Route component={() => <RoleSelection onRoleSelected={handleRoleSelected} />} />
       </Switch>
     );
@@ -82,6 +86,8 @@ function Router() {
       <Switch>
         <Route path="/edit-profile" component={ProfileEditForm} />
         <Route path="/profile-edit" component={ProfileEdit} />
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms-of-service" component={TermsOfService} />
         <Route component={ProfileEdit} />
       </Switch>
     );
