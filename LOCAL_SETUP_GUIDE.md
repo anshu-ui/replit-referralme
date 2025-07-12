@@ -71,9 +71,27 @@ npm run db:push
 **Note:** The app works with Firebase only, so database setup is optional.
 
 ## Step 5: Start Development Server
+
+### For Windows Users:
+```cmd
+# Use the Windows batch file
+run-dev.bat
+```
+
+### For Mac/Linux Users:
 ```bash
-# Start the full-stack application
+# Install cross-env first (one time only)
+npm install -g cross-env
+
+# Then run normally
 npm run dev
+```
+
+### Alternative for All Systems:
+```bash
+# Set environment variable manually
+set NODE_ENV=development
+npx tsx server/index.ts
 ```
 
 This command starts:
@@ -84,12 +102,28 @@ This command starts:
 ## Step 6: Build for Production
 When you're ready to create files for Hostinger:
 
+### For Windows Users:
+```cmd
+# Use the Windows batch file
+run-build.bat
+```
+
+### For Mac/Linux Users:
 ```bash
 # Create production build
-npm run build
+NODE_ENV=production npm run build
 
 # Files will be created in the 'dist' folder
 # Upload these files to your Hostinger public_html folder
+```
+
+### Manual Build (All Systems):
+```bash
+# Build the client only (for static hosting)
+cd client
+npx vite build --outDir=../dist --emptyOutDir
+cd ..
+copy .htaccess dist/
 ```
 
 ## Project Structure
