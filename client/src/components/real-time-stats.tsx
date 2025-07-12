@@ -107,7 +107,7 @@ export default function RealTimeStats() {
           suffix={stats.totalJobPostings > 0 ? "+" : ""} 
         />
         <span className="stat-label">
-          {stats.totalJobPostings === 1 ? "Opportunity" : "Opportunities"}
+          {stats.totalJobPostings === 1 ? "Live Opportunity" : "Live Opportunities"}
         </span>
       </div>
       

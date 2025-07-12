@@ -25,7 +25,7 @@ export function useRealTimeStats() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        // Get all users and count by role
+        // Get all users who have completed profiles and accessed dashboards
         const usersRef = collection(db, "users");
         const usersSnapshot = await getDocs(usersRef);
         
@@ -35,19 +35,31 @@ export function useRealTimeStats() {
 
         usersSnapshot.forEach((doc) => {
           const userData = doc.data();
-          totalUsers++;
           
-          if (userData.role === "referrer") {
-            activeReferrers++;
-          } else if (userData.role === "seeker" || userData.role === "job_seeker") {
-            activeSeekers++;
+          // Only count users who have completed their profiles (have role, name, email)
+          if (userData.role && userData.name && userData.email) {
+            totalUsers++;
+            
+            if (userData.role === "referrer") {
+              activeReferrers++;
+            } else if (userData.role === "seeker" || userData.role === "job_seeker") {
+              activeSeekers++;
+            }
           }
         });
 
-        // Get job postings count
+        // Get active job postings (opportunities posted by referrers)
         const jobPostingsRef = collection(db, "jobPostings");
         const jobPostingsSnapshot = await getDocs(jobPostingsRef);
-        const totalJobPostings = jobPostingsSnapshot.size;
+        let activeJobPostings = 0;
+        
+        jobPostingsSnapshot.forEach((doc) => {
+          const jobData = doc.data();
+          // Only count active job postings (not expired or closed)
+          if (jobData.status !== "closed" && jobData.status !== "expired") {
+            activeJobPostings++;
+          }
+        });
 
         // Get referral requests count
         const referralRequestsRef = collection(db, "referralRequests");
@@ -62,9 +74,16 @@ export function useRealTimeStats() {
         const successfulSnapshot = await getDocs(successfulRef);
         const successfulReferrals = successfulSnapshot.size;
 
+        console.log("📊 Real-time stats updated:", {
+          totalUsers,
+          activeJobPostings,
+          totalReferralRequests,
+          successfulReferrals
+        });
+
         setStats({
           totalUsers,
-          totalJobPostings,
+          totalJobPostings: activeJobPostings,
           totalReferralRequests,
           activeReferrers,
           activeSeekers,
@@ -82,14 +101,17 @@ export function useRealTimeStats() {
 
     // Set up real-time listeners for key collections
     const unsubscribeUsers = onSnapshot(collection(db, "users"), () => {
+      console.log("👤 Users collection updated - refreshing stats");
       fetchStats();
     });
 
     const unsubscribeJobs = onSnapshot(collection(db, "jobPostings"), () => {
+      console.log("💼 Job postings updated - refreshing stats");
       fetchStats();
     });
 
     const unsubscribeRequests = onSnapshot(collection(db, "referralRequests"), () => {
+      console.log("🤝 Referral requests updated - refreshing stats");
       fetchStats();
     });
 
