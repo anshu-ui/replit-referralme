@@ -667,6 +667,296 @@ export default function NewLanding() {
           font-size: 0.9rem;
         }
 
+        /* Coming Soon Testimonials */
+        .testimonials-coming-soon {
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          gap: 3rem;
+          margin-top: 3rem;
+          align-items: start;
+        }
+
+        .coming-soon-card {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          padding: 3rem;
+          border-radius: 20px;
+          border: 1px solid rgba(37, 99, 235, 0.1);
+          text-align: center;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .coming-soon-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #2563eb, #3b82f6, #8b5cf6);
+          background-size: 200% 100%;
+          animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+          0%, 100% { background-position: 200% 0; }
+          50% { background-position: -200% 0; }
+        }
+
+        .coming-soon-icon {
+          position: relative;
+          margin-bottom: 2rem;
+        }
+
+        .sparkle-container {
+          position: relative;
+          display: inline-block;
+        }
+
+        .sparkle {
+          position: absolute;
+          font-size: 1.2rem;
+          animation: sparkle 2s ease-in-out infinite;
+        }
+
+        .sparkle-1 {
+          top: -20px;
+          left: -20px;
+          animation-delay: 0s;
+        }
+
+        .sparkle-2 {
+          top: -25px;
+          right: -15px;
+          animation-delay: 0.7s;
+        }
+
+        .sparkle-3 {
+          bottom: -15px;
+          left: -10px;
+          animation-delay: 1.4s;
+        }
+
+        @keyframes sparkle {
+          0%, 100% { 
+            opacity: 0;
+            transform: scale(0.8) rotate(0deg);
+          }
+          50% { 
+            opacity: 1;
+            transform: scale(1.2) rotate(180deg);
+          }
+        }
+
+        .quote-icon {
+          font-size: 3rem;
+          color: #2563eb;
+          background: white;
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto;
+          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+          animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+
+        .coming-soon-title {
+          font-size: 1.8rem;
+          font-weight: 700;
+          color: #0f172a;
+          margin-bottom: 1rem;
+        }
+
+        .coming-soon-description {
+          color: #64748b;
+          line-height: 1.6;
+          margin-bottom: 2.5rem;
+          font-size: 1.1rem;
+        }
+
+        .first-reviewer-section {
+          background: white;
+          padding: 2rem;
+          border-radius: 16px;
+          border: 1px solid rgba(37, 99, 235, 0.1);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .first-reviewer-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          background: linear-gradient(135deg, #fbbf24, #f59e0b);
+          color: white;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          margin-bottom: 1.5rem;
+          animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+        }
+
+        .badge-icon {
+          font-size: 1.1rem;
+        }
+
+        .first-reviewer-btn {
+          background: linear-gradient(135deg, #2563eb, #3b82f6);
+          color: white;
+          border: none;
+          padding: 1rem 2rem;
+          border-radius: 12px;
+          font-weight: 600;
+          font-size: 1rem;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          width: 100%;
+          margin-bottom: 1rem;
+          transition: all 0.3s ease;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .first-reviewer-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .first-reviewer-btn:hover .btn-arrow {
+          transform: translateX(4px);
+        }
+
+        .btn-arrow {
+          transition: transform 0.3s ease;
+        }
+
+        .first-reviewer-note {
+          color: #64748b;
+          font-size: 0.9rem;
+          font-style: italic;
+          margin: 0;
+        }
+
+        .testimonial-preview {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        .preview-card {
+          background: white;
+          padding: 2rem;
+          border-radius: 16px;
+          border: 1px solid rgba(37, 99, 235, 0.1);
+          position: relative;
+          overflow: hidden;
+          animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .preview-header {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 1rem;
+        }
+
+        .preview-avatar {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+
+        .placeholder-avatar {
+          background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+          color: #64748b;
+          animation: pulse-light 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-light {
+          0%, 100% { opacity: 0.6; }
+          50% { opacity: 1; }
+        }
+
+        .preview-name {
+          font-weight: 600;
+          color: #94a3b8;
+          margin-bottom: 0.2rem;
+        }
+
+        .preview-role {
+          color: #cbd5e1;
+          font-size: 0.9rem;
+        }
+
+        .preview-quote {
+          color: #cbd5e1;
+          line-height: 1.6;
+          font-style: italic;
+          position: relative;
+          z-index: 1;
+        }
+
+        .preview-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(37, 99, 235, 0.95);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          backdrop-filter: blur(4px);
+        }
+
+        .overlay-text {
+          color: white;
+          font-size: 1.2rem;
+          font-weight: 600;
+          animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+          0%, 100% { 
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+          }
+          50% { 
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+          }
+        }
+
         /* Footer */
         .footer {
           background: #ffffff;
@@ -881,6 +1171,27 @@ export default function NewLanding() {
           .testimonials-grid {
             grid-template-columns: 1fr;
             gap: 1.5rem;
+          }
+
+          .testimonials-coming-soon {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+          }
+
+          .coming-soon-card {
+            padding: 2rem;
+          }
+
+          .coming-soon-title {
+            font-size: 1.5rem;
+          }
+
+          .coming-soon-description {
+            font-size: 1rem;
+          }
+
+          .first-reviewer-section {
+            padding: 1.5rem;
           }
 
           .footer {
@@ -1144,49 +1455,63 @@ export default function NewLanding() {
             <span className="section-badge">Success Stories</span>
             <h2 className="section-title">What Our Users Say</h2>
             <p className="section-subtitle">
-              Real stories from professionals who've transformed their careers through our platform.
+              Your success story could be featured here next. Join our growing community of professionals.
             </p>
           </div>
           
-          <div className="testimonials-grid">
-            <div className="testimonial">
-              <p className="testimonial-text">
-                "ReferralMe helped me land my dream job at a Fortune 500 company. The referral 
-                process was smooth and the connections I made were genuine."
-              </p>
-              <div className="testimonial-author">
-                <div className="author-avatar">S</div>
-                <div className="author-info">
-                  <h4>Sarah Chen</h4>
-                  <p>Software Engineer at Google</p>
+          <div className="testimonials-coming-soon">
+            <div className="coming-soon-card">
+              <div className="coming-soon-icon">
+                <div className="sparkle-container">
+                  <span className="sparkle sparkle-1">✨</span>
+                  <span className="sparkle sparkle-2">⭐</span>
+                  <span className="sparkle sparkle-3">💫</span>
                 </div>
+                <div className="quote-icon">💬</div>
+              </div>
+              
+              <h3 className="coming-soon-title">Success Stories Coming Soon</h3>
+              <p className="coming-soon-description">
+                We're just getting started! As our community grows, this section will showcase 
+                real testimonials from professionals who've found success through ReferralMe.
+              </p>
+              
+              <div className="first-reviewer-section">
+                <div className="first-reviewer-badge">
+                  <span className="badge-icon">🏆</span>
+                  <span className="badge-text">Be The First</span>
+                </div>
+                
+                <button 
+                  className="first-reviewer-btn"
+                  onClick={handleGetStarted}
+                >
+                  <span className="btn-text">Share Your Experience First</span>
+                  <span className="btn-arrow">→</span>
+                </button>
+                
+                <p className="first-reviewer-note">
+                  Join now and be among the first to share your success story with our community
+                </p>
               </div>
             </div>
-
-            <div className="testimonial">
-              <p className="testimonial-text">
-                "As a referrer, I love helping talented individuals grow their careers. This platform 
-                makes it easy to connect with the right candidates."
-              </p>
-              <div className="testimonial-author">
-                <div className="author-avatar">M</div>
-                <div className="author-info">
-                  <h4>Michael Rodriguez</h4>
-                  <p>Senior Manager at Microsoft</p>
+            
+            <div className="testimonial-preview">
+              <div className="preview-card">
+                <div className="preview-header">
+                  <div className="preview-avatar placeholder-avatar">
+                    <span>?</span>
+                  </div>
+                  <div className="preview-info">
+                    <div className="preview-name">Your Name Here</div>
+                    <div className="preview-role">Your Success Story</div>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="testimonial">
-              <p className="testimonial-text">
-                "The quality of connections and opportunities on ReferralMe is unmatched. 
-                It's transformed how I approach career networking."
-              </p>
-              <div className="testimonial-author">
-                <div className="author-avatar">E</div>
-                <div className="author-info">
-                  <h4>Emily Johnson</h4>
-                  <p>Product Manager at Meta</p>
+                <div className="preview-quote">
+                  "ReferralMe helped me connect with amazing opportunities and grow my professional network..."
+                </div>
+                <div className="preview-overlay">
+                  <div className="overlay-text">Coming Soon</div>
                 </div>
               </div>
             </div>
