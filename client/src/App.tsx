@@ -20,6 +20,8 @@ import CreateJobPosting from "@/pages/create-job-posting";
 import JobDetails from "@/pages/job-details";
 import JobPostingPage from "@/pages/job-posting-page";
 import PaymentSetup from "@/pages/payment-setup";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import TermsOfService from "@/pages/terms-of-service";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
@@ -100,6 +102,8 @@ function Router() {
       <Route path="/edit-profile" component={ProfileEditForm} />
       <Route path="/profile-edit" component={ProfileEdit} />
       <Route path="/payment-setup" component={PaymentSetup} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/terms-of-service" component={TermsOfService} />
       <Route component={user.role === "referrer" ? ComprehensiveReferrerDashboard : CleanSeekerDashboard} />
     </Switch>
   );

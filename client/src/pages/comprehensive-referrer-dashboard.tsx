@@ -29,6 +29,7 @@ import logoUrl from "@assets/logo1_1752126827834.png";
 import ApplicationDetailsModal from "@/components/application-details-modal";
 import ReferralSystem from "@/components/referral-system";
 import ComingSoonBadge from "@/components/coming-soon-badge";
+import DashboardFooter from "@/components/dashboard-footer";
 // import MentorAccountSetup from "@/components/mentor-account-setup";
 // import DualPaymentSetup from "@/components/dual-payment-setup";
 import {
@@ -491,6 +492,9 @@ export default function ComprehensiveReferrerDashboard() {
         application={selectedApplication}
         onStatusUpdate={handleApplicationStatusUpdate}
       />
+      
+      {/* Footer */}
+      <DashboardFooter />
     </div>
   );
 }
