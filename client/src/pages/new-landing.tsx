@@ -3,6 +3,7 @@ import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import logoPath from "@assets/referralmelogo_1752295388374.png";
+import RealTimeStats from "@/components/real-time-stats";
 
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -1004,20 +1005,7 @@ export default function NewLanding() {
                 👆 Click "Start Free Today" to sign in with Google and begin posting jobs
               </div>
             )}
-            <div className="hero-stats">
-              <div className="stat">
-                <span className="stat-number">5K+</span>
-                <span className="stat-label">Active Users</span>
-              </div>
-              <div className="stat">
-                <span className="stat-number">2.5K+</span>
-                <span className="stat-label">Successful Referrals</span>
-              </div>
-              <div className="stat">
-                <span className="stat-number">50+</span>
-                <span className="stat-label">Companies</span>
-              </div>
-            </div>
+            <RealTimeStats />
           </div>
           
           <div className="hero-visual">
