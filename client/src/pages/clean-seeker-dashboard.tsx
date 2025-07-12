@@ -178,19 +178,19 @@ export default function CleanSeekerDashboard() {
               <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
             </div>
             
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" size="sm">
+            <div className="flex items-center space-x-2 md:space-x-4">
+              <Button variant="ghost" size="sm" className="hidden md:flex">
                 <Bell className="h-4 w-4" />
               </Button>
               
               <div className="flex items-center space-x-2">
-                <Avatar className="h-8 w-8">
+                <Avatar className="h-7 w-7 md:h-8 md:w-8">
                   <AvatarImage src={user?.photoURL || undefined} />
                   <AvatarFallback>
                     {user?.displayName?.charAt(0) || user?.email?.charAt(0) || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-sm font-medium text-gray-700">
+                <span className="text-xs md:text-sm font-medium text-gray-700 hidden sm:inline">
                   {user?.displayName || user?.email || "User"}
                 </span>
               </div>
@@ -205,38 +205,38 @@ export default function CleanSeekerDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-8">
-            <TabsTrigger value="overview" className="flex items-center gap-2 text-xs">
+          <TabsList className="grid w-full grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1">
+            <TabsTrigger value="overview" className="flex items-center gap-1 text-xs p-2">
               <BarChart3 className="h-4 w-4" />
-              Overview
+              <span className="hidden sm:inline">Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs p-2">
               <Briefcase className="h-4 w-4" />
-              Jobs
+              <span className="hidden sm:inline">Jobs</span>
             </TabsTrigger>
-            <TabsTrigger value="applications" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="applications" className="flex items-center gap-1 text-xs p-2">
               <FileText className="h-4 w-4" />
-              Applications
+              <span className="hidden sm:inline">Apps</span>
             </TabsTrigger>
-            <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs p-2">
               <Users className="h-4 w-4" />
-              Mentorship
+              <span className="hidden sm:inline">Mentor</span>
             </TabsTrigger>
-            <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
               <Gift className="h-4 w-4" />
-              Referrals
+              <span className="hidden lg:inline">Referrals</span>
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
               <TrendingUp className="h-4 w-4" />
-              Grow
+              <span className="hidden lg:inline">Grow</span>
             </TabsTrigger>
-            <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="ai-matching" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
               <Bot className="h-4 w-4" />
-              AI Match
+              <span className="hidden lg:inline">AI Match</span>
             </TabsTrigger>
-            <TabsTrigger value="tools" className="flex items-center gap-2 text-xs">
+            <TabsTrigger value="tools" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
               <Target className="h-4 w-4" />
-              Tools
+              <span className="hidden lg:inline">Tools</span>
             </TabsTrigger>
           </TabsList>
 

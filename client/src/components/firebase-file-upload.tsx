@@ -109,9 +109,11 @@ export default function FirebaseFileUpload({
             setUploadedFile(file.name);
             onFileUploaded(downloadURL, file.name);
 
+            // Show success message for 3 seconds only
             toast({
-              title: "Upload Successful",
-              description: `${file.name} has been uploaded successfully.`,
+              title: "Upload Successful", 
+              description: `${file.name} uploaded successfully.`,
+              duration: 3000, // Auto-dismiss after 3 seconds
             });
           } catch (error) {
             console.error('Error getting download URL:', error);
