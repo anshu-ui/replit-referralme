@@ -1,22 +1,31 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import logoPath from "@assets/referralmelogo_1752295388374.png";
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="mb-6">
-          <Link href="/" className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+        <div className="mb-8">
+          <Link href="/" className="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors mb-6">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">Privacy Policy</h1>
-          <p className="text-gray-600 mt-2">Last updated: January 11, 2025</p>
+          <div className="text-center bg-white rounded-2xl shadow-lg p-8 border border-blue-100">
+            <div className="flex items-center justify-center mb-6">
+              <img src={logoPath} alt="ReferralMe" className="h-12 w-12 mr-3 rounded-lg" />
+              <span className="text-3xl font-bold text-blue-600">ReferralMe</span>
+            </div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
+            <div className="inline-flex items-center bg-blue-50 border border-blue-200 rounded-lg px-6 py-3">
+              <p className="text-blue-800 font-medium">Last updated: January 12, 2025</p>
+            </div>
+          </div>
         </div>
 
-        <Card>
-          <CardContent className="p-8 space-y-6">
+        <Card className="shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+          <CardContent className="p-10 space-y-8">
             <section>
               <h2 className="text-2xl font-semibold mb-4">Information We Collect</h2>
               <div className="space-y-4">
@@ -187,7 +196,7 @@ export default function PrivacyPolicy() {
               <div className="p-4 bg-gray-50 rounded-lg">
                 <p className="font-medium mb-2">As required under Indian IT laws, our Grievance Officer is:</p>
                 <p className="text-gray-700">Name: Privacy Officer</p>
-                <p className="text-gray-700">Email: grievance@referralme.in</p>
+                <p className="text-gray-700">Email: amit@referralme.in</p>
                 <p className="text-gray-700">Response Time: Within 24 hours</p>
                 <p className="text-gray-700 text-sm mt-2">
                   For complaints related to data processing, please contact our Grievance Officer 
@@ -201,14 +210,17 @@ export default function PrivacyPolicy() {
               <p className="text-gray-700">
                 If you have any questions about this privacy policy, please contact us at:
               </p>
-              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                <p className="font-medium">ReferralMe Privacy Team</p>
-                <p className="text-gray-600">Email: privacy@referralme.in</p>
-                <p className="text-gray-600">Support: support@referralme.in</p>
-                <p className="text-gray-600">Grievance: grievance@referralme.in</p>
-                <p className="text-gray-600 text-sm mt-2">
-                  Address: [Your Registered Business Address in India]
-                </p>
+              <div className="mt-4 p-6 bg-blue-50 border border-blue-200 rounded-xl">
+                <p className="font-semibold text-blue-900 mb-3">ReferralMe Support Team</p>
+                <div className="space-y-2">
+                  <p className="text-blue-800 flex items-center">
+                    <span className="w-16 font-medium">Email:</span>
+                    <a href="mailto:amit@referralme.in" className="text-blue-600 hover:text-blue-800 underline">amit@referralme.in</a>
+                  </p>
+                  <p className="text-blue-700 text-sm">
+                    Business Hours: Monday to Friday, 9:00 AM to 6:00 PM IST
+                  </p>
+                </div>
               </div>
             </section>
           </CardContent>

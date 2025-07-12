@@ -32,7 +32,7 @@ export default function DashboardFooter() {
               Terms of Service
             </a>
             <a 
-              href="mailto:support@referralme.in" 
+              href="mailto:amit@referralme.in" 
               className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
             >
               Support
