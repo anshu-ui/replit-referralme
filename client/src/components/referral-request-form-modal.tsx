@@ -7,7 +7,7 @@ import { Textarea } from "../components/ui/textarea";
 import { useToast } from "../hooks/use-toast";
 import { Upload, FileText } from "lucide-react";
 import { createReferralRequest, type ReferralRequest, type JobPosting, type FirestoreUser } from "../lib/firestore";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 interface ReferralRequestFormModalProps {
   isOpen: boolean;
@@ -149,7 +149,7 @@ export default function ReferralRequestFormModal({
           {/* Resume Upload */}
           <div>
             <Label>Resume *</Label>
-            <FileUpload
+            <FirebaseFileUpload
               onFileUploaded={(fileUrl, fileName) => {
                 handleInputChange("resumeUrl", fileUrl);
                 toast({

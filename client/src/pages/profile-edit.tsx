@@ -11,7 +11,7 @@ import { ArrowLeft, Upload, User, Save, Loader2 } from "lucide-react";
 import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "../lib/firestore";
 import { useToast } from "../hooks/use-toast";
-import FileUpload from "../components/file-upload";
+import FirebaseFileUpload from "../components/firebase-file-upload";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();
@@ -264,7 +264,7 @@ export default function ProfileEdit() {
               <div className="flex-1">
                 <Label className="text-sm font-medium">Profile Picture</Label>
                 <div className="mt-2">
-                  <FileUpload
+                  <FirebaseFileUpload
                     onFileUploaded={handleFileUpload}
                     acceptedTypes=".jpg,.jpeg,.png,.gif"
                     maxSizeMB={5}

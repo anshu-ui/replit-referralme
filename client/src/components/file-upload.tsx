@@ -7,6 +7,8 @@ import { Card, CardContent } from "../components/ui/card";
 import { Upload, File, X, Check, AlertCircle } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import { getAuth } from "firebase/auth";
+import { storage } from "@/lib/firebase";
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 interface FileUploadProps {
   onFileUploaded: (fileUrl: string, fileName: string) => void;
@@ -77,74 +79,54 @@ export default function FileUpload({
     setUploadProgress(0);
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      // Simulate upload progress
-      const progressInterval = setInterval(() => {
-        setUploadProgress(prev => {
-          if (prev >= 90) {
-            clearInterval(progressInterval);
-            return 90;
-          }
-          return prev + 10;
-        });
-      }, 200);
-
-      // Get Firebase ID token for authentication
+      // Get current user for authentication
       const auth = getAuth();
       const user = auth.currentUser;
-      let headers: HeadersInit = {};
       
-      if (user) {
-        try {
-          const token = await user.getIdToken();
-          headers['Authorization'] = `Bearer ${token}`;
-        } catch (error) {
-          console.warn('Failed to get auth token:', error);
+      if (!user) {
+        throw new Error('You must be logged in to upload files');
+      }
+
+      // Create unique filename with user ID and timestamp
+      const timestamp = Date.now();
+      const fileExtension = file.name.split('.').pop();
+      const fileName = `${user.uid}_${timestamp}.${fileExtension}`;
+      
+      // Create Firebase Storage reference
+      const storageRef = ref(storage, `uploads/${fileName}`);
+      
+      // Start upload with progress monitoring
+      const uploadTask = uploadBytesResumable(storageRef, file);
+      
+      // Monitor upload progress
+      uploadTask.on('state_changed', 
+        (snapshot) => {
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+          setUploadProgress(progress);
+        },
+        (error) => {
+          console.error('Upload error:', error);
+          throw new Error(`Upload failed: ${error.message}`);
+        },
+        async () => {
+          // Upload completed successfully
+          try {
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            
+            setUploadProgress(100);
+            setUploadedFile(file.name);
+            onFileUploaded(downloadURL, file.name);
+
+            toast({
+              title: "Upload Successful",
+              description: `${file.name} has been uploaded successfully.`,
+            });
+          } catch (error) {
+            console.error('Error getting download URL:', error);
+            throw new Error('Failed to get file URL after upload');
+          }
         }
-      }
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        headers,
-        body: formData,
-        // Add credentials for cookie-based auth
-        credentials: 'same-origin',
-      });
-
-      clearInterval(progressInterval);
-
-      console.log('Response status:', response.status, response.statusText);
-      console.log('Response ok:', response.ok);
-
-      if (!response.ok) {
-        setUploadProgress(0);
-        const errorText = await response.text();
-        console.error('Server error response:', errorText);
-        throw new Error(`Upload failed: ${response.status} ${response.statusText}`);
-      }
-
-      const result = await response.json();
-      console.log('Upload response:', result);
-      
-      if (!result.url && !result.fileUrl) {
-        setUploadProgress(0);
-        throw new Error('Upload failed: No file URL returned');
-      }
-
-      setUploadProgress(100);
-      const fileUrl = result.url || result.fileUrl;
-      const fileName = file.name;
-
-      setUploadedFile(fileName);
-      onFileUploaded(fileUrl, fileName);
-
-      toast({
-        title: "Upload Successful",
-        description: `${fileName} has been uploaded successfully.`,
-      });
-
+      );
     } catch (error) {
       console.error('Upload error:', error);
       let errorMessage = "There was an error uploading your file. Please try again.";
