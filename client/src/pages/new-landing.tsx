@@ -667,206 +667,187 @@ export default function NewLanding() {
           font-size: 0.9rem;
         }
 
-        /* Coming Soon Testimonials */
+        /* Professional Testimonials */
         .testimonials-coming-soon {
           margin-top: 3rem;
         }
 
-        .empty-state-container {
-          text-align: center;
-          max-width: 800px;
-          margin: 0 auto;
+        .testimonial-placeholder-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2rem;
         }
 
-        .empty-illustration {
-          margin-bottom: 3rem;
-          position: relative;
-        }
-
-        .chat-bubbles {
-          display: flex;
-          justify-content: center;
-          align-items: flex-end;
-          gap: 1rem;
-          height: 120px;
-        }
-
-        .bubble {
+        .placeholder-testimonial {
           background: white;
-          border-radius: 20px;
-          padding: 1rem 1.5rem;
-          border: 2px solid #e2e8f0;
-          position: relative;
-          animation: bubbleFloat 3s ease-in-out infinite;
-        }
-
-        .bubble-1 {
-          animation-delay: 0s;
-          transform: translateY(10px);
-        }
-
-        .bubble-2 {
-          animation-delay: 1s;
-          background: #2563eb;
-          color: white;
-          border-color: #2563eb;
-        }
-
-        .bubble-3 {
-          animation-delay: 2s;
-          background: #f1f5f9;
-          transform: translateY(20px);
-        }
-
-        @keyframes bubbleFloat {
-          0%, 100% { 
-            transform: translateY(0px);
-            opacity: 0.7;
-          }
-          50% { 
-            transform: translateY(-15px);
-            opacity: 1;
-          }
-        }
-
-        .bubble-dots {
-          display: flex;
-          gap: 4px;
-          align-items: center;
-        }
-
-        .bubble-dots span {
-          width: 6px;
-          height: 6px;
-          background: #94a3b8;
-          border-radius: 50%;
-          animation: dot-pulse 1.5s ease-in-out infinite;
-        }
-
-        .bubble-dots span:nth-child(2) {
-          animation-delay: 0.2s;
-        }
-
-        .bubble-dots span:nth-child(3) {
-          animation-delay: 0.4s;
-        }
-
-        @keyframes dot-pulse {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 1; }
-        }
-
-        .bubble-text {
-          font-size: 0.9rem;
-          font-weight: 500;
-          white-space: nowrap;
-        }
-
-        .empty-content {
-          background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-          padding: 3rem;
-          border-radius: 24px;
           border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 2rem;
+          position: relative;
+          min-height: 280px;
+          transition: all 0.3s ease;
         }
 
-        .empty-title {
-          font-size: 2.2rem;
-          font-weight: 700;
-          color: #0f172a;
+        .placeholder-testimonial:hover {
+          border-color: #cbd5e1;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .quote-mark {
+          font-size: 3rem;
+          color: #e2e8f0;
+          font-family: serif;
+          line-height: 1;
           margin-bottom: 1rem;
         }
 
-        .empty-description {
-          font-size: 1.1rem;
-          color: #64748b;
+        .placeholder-content {
+          opacity: 0.6;
+        }
+
+        .placeholder-text {
+          margin-bottom: 2rem;
+        }
+
+        .placeholder-line {
+          height: 14px;
+          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+          border-radius: 4px;
+          margin-bottom: 0.8rem;
+          animation: shimmer-line 2s ease-in-out infinite;
+        }
+
+        .placeholder-line.long {
+          width: 100%;
+        }
+
+        .placeholder-line.medium {
+          width: 80%;
+        }
+
+        .placeholder-line.short {
+          width: 60%;
+        }
+
+        @keyframes shimmer-line {
+          0%, 100% {
+            background-position: -200px 0;
+          }
+          50% {
+            background-position: 200px 0;
+          }
+        }
+
+        .placeholder-author {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .placeholder-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+          animation: shimmer-line 2s ease-in-out infinite;
+        }
+
+        .placeholder-info {
+          flex: 1;
+        }
+
+        .placeholder-name {
+          height: 12px;
+          width: 120px;
+          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+          border-radius: 4px;
+          margin-bottom: 0.5rem;
+          animation: shimmer-line 2s ease-in-out infinite;
+        }
+
+        .placeholder-title {
+          height: 10px;
+          width: 100px;
+          background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+          border-radius: 4px;
+          animation: shimmer-line 2s ease-in-out infinite;
+        }
+
+        .placeholder-testimonial.featured {
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+          color: white;
+          border: none;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .coming-soon-overlay {
+          position: relative;
+          z-index: 2;
+          text-align: center;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        .overlay-content h3 {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin-bottom: 1rem;
+          color: white;
+        }
+
+        .overlay-content p {
+          color: rgba(255, 255, 255, 0.9);
           line-height: 1.6;
-          margin-bottom: 3rem;
-          max-width: 500px;
-          margin-left: auto;
-          margin-right: auto;
+          margin-bottom: 2rem;
         }
 
-        .action-cards {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
+        .stats-preview {
+          display: flex;
+          justify-content: center;
           gap: 1.5rem;
-          margin-bottom: 3rem;
+          margin-bottom: 2rem;
+          padding: 1rem 0;
+          border-top: 1px solid rgba(255, 255, 255, 0.2);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        .action-card {
-          background: white;
-          padding: 2rem 1rem;
-          border-radius: 16px;
-          border: 1px solid #e2e8f0;
-          transition: all 0.3s ease;
+        .stat-item {
           text-align: center;
         }
 
-        .action-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-          border-color: #2563eb;
-        }
-
-        .action-card .card-icon {
-          width: 48px;
-          height: 48px;
-          margin: 0 auto 1rem;
-          color: #2563eb;
-          transition: all 0.3s ease;
-        }
-
-        .action-card .card-icon svg {
-          width: 100%;
-          height: 100%;
-        }
-
-        .action-card:hover .card-icon {
-          color: #1d4ed8;
-          transform: scale(1.1);
-        }
-
-        .action-card h4 {
-          font-size: 1.1rem;
-          font-weight: 600;
-          color: #0f172a;
-          margin-bottom: 0.5rem;
-        }
-
-        .action-card p {
-          color: #64748b;
-          font-size: 0.9rem;
-          margin: 0;
-        }
-
-        .cta-join-first {
-          background: #2563eb;
+        .stat-number {
+          display: block;
+          font-size: 1.5rem;
+          font-weight: 700;
           color: white;
+        }
+
+        .stat-label {
+          font-size: 0.8rem;
+          color: rgba(255, 255, 255, 0.8);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .professional-cta {
+          background: white;
+          color: #2563eb;
           border: none;
-          padding: 1rem 3rem;
-          border-radius: 12px;
-          font-size: 1.1rem;
+          padding: 0.8rem 2rem;
+          border-radius: 8px;
           font-weight: 600;
+          font-size: 0.95rem;
           cursor: pointer;
           transition: all 0.3s ease;
-          margin-bottom: 1.5rem;
         }
 
-        .cta-join-first:hover {
-          background: #1d4ed8;
+        .professional-cta:hover {
+          background: #f8fafc;
           transform: translateY(-2px);
-          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        }
-
-        .community-note {
-          color: #64748b;
-          font-size: 0.9rem;
-          margin: 0;
-        }
-
-        .member-count {
-          color: #2563eb;
-          font-weight: 600;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
         /* Footer */
@@ -1085,30 +1066,26 @@ export default function NewLanding() {
             gap: 1.5rem;
           }
 
-          .action-cards {
+          .testimonial-placeholder-grid {
             grid-template-columns: 1fr;
+            gap: 1.5rem;
+          }
+
+          .placeholder-testimonial {
+            min-height: 220px;
+            padding: 1.5rem;
+          }
+
+          .stats-preview {
             gap: 1rem;
           }
 
-          .empty-content {
-            padding: 2rem;
+          .stat-number {
+            font-size: 1.3rem;
           }
 
-          .empty-title {
-            font-size: 1.8rem;
-          }
-
-          .empty-description {
-            font-size: 1rem;
-          }
-
-          .chat-bubbles {
-            height: 100px;
-            gap: 0.5rem;
-          }
-
-          .bubble {
-            padding: 0.8rem 1rem;
+          .overlay-content h3 {
+            font-size: 1.3rem;
           }
 
           .footer {
@@ -1377,82 +1354,70 @@ export default function NewLanding() {
           </div>
           
           <div className="testimonials-coming-soon">
-            <div className="empty-state-container">
-              <div className="empty-illustration">
-                <div className="chat-bubbles">
-                  <div className="bubble bubble-1">
-                    <div className="bubble-dots">
-                      <span></span>
-                      <span></span>
-                      <span></span>
+            <div className="testimonial-placeholder-grid">
+              <div className="placeholder-testimonial">
+                <div className="quote-mark">"</div>
+                <div className="placeholder-content">
+                  <div className="placeholder-text">
+                    <div className="placeholder-line long"></div>
+                    <div className="placeholder-line medium"></div>
+                    <div className="placeholder-line short"></div>
+                  </div>
+                  <div className="placeholder-author">
+                    <div className="placeholder-avatar"></div>
+                    <div className="placeholder-info">
+                      <div className="placeholder-name"></div>
+                      <div className="placeholder-title"></div>
                     </div>
-                  </div>
-                  <div className="bubble bubble-2">
-                    <div className="bubble-text">Amazing platform!</div>
-                  </div>
-                  <div className="bubble bubble-3">
-                    <div className="bubble-text">Found my dream job</div>
                   </div>
                 </div>
               </div>
-              
-              <div className="empty-content">
-                <h3 className="empty-title">Your Voice Matters</h3>
-                <p className="empty-description">
-                  Be among the first professionals to share your success story and help others discover the power of quality referrals.
-                </p>
-                
-                <div className="action-cards">
-                  <div className="action-card">
-                    <div className="card-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                      </svg>
-                    </div>
-                    <h4>Join Today</h4>
-                    <p>Start your referral journey</p>
+
+              <div className="placeholder-testimonial">
+                <div className="quote-mark">"</div>
+                <div className="placeholder-content">
+                  <div className="placeholder-text">
+                    <div className="placeholder-line medium"></div>
+                    <div className="placeholder-line long"></div>
+                    <div className="placeholder-line short"></div>
                   </div>
-                  <div className="action-card">
-                    <div className="card-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        <polyline points="8 17 12 21 16 17"/>
-                        <polyline points="12 21 12 9"/>
-                      </svg>
+                  <div className="placeholder-author">
+                    <div className="placeholder-avatar"></div>
+                    <div className="placeholder-info">
+                      <div className="placeholder-name"></div>
+                      <div className="placeholder-title"></div>
                     </div>
-                    <h4>Get Connected</h4>
-                    <p>Find opportunities or help others</p>
-                  </div>
-                  <div className="action-card">
-                    <div className="card-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M9 12l2 2 4-4"/>
-                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-                        <path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/>
-                        <path d="M21 12c0-4.97-4.03-9-9-9s-9 4.03-9 9"/>
-                      </svg>
-                    </div>
-                    <h4>Share Success</h4>
-                    <p>Be the first to tell your story</p>
                   </div>
                 </div>
-                
-                <button 
-                  className="cta-join-first"
-                  onClick={handleGetStarted}
-                >
-                  Join the Community
-                </button>
-                
-                <p className="community-note">
-                  Join <span className="member-count">2+</span> professionals already building connections
-                </p>
+              </div>
+
+              <div className="placeholder-testimonial featured">
+                <div className="coming-soon-overlay">
+                  <div className="overlay-content">
+                    <h3>Success Stories Coming Soon</h3>
+                    <p>Join our growing community of professionals and be among the first to share your referral success story.</p>
+                    <div className="stats-preview">
+                      <div className="stat-item">
+                        <span className="stat-number">2+</span>
+                        <span className="stat-label">Professionals</span>
+                      </div>
+                      <div className="stat-item">
+                        <span className="stat-number">1+</span>
+                        <span className="stat-label">Opportunities</span>
+                      </div>
+                      <div className="stat-item">
+                        <span className="stat-number">2+</span>
+                        <span className="stat-label">Connections</span>
+                      </div>
+                    </div>
+                    <button 
+                      className="professional-cta"
+                      onClick={handleGetStarted}
+                    >
+                      Join Professional Network
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
