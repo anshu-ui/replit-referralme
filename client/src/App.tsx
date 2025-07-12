@@ -81,7 +81,7 @@ function Router() {
   const profileIsComplete = isProfileComplete(user);
   
   // If profile is not complete, force profile completion
-  if (!profileIsComplete) {
+  if (!profileIsComplete && !user.profileCompleted) {
     return (
       <Switch>
         <Route path="/edit-profile" component={ProfileEditForm} />

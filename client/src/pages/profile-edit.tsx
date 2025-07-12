@@ -179,10 +179,15 @@ export default function ProfileEdit() {
         description: "Profile updated successfully. Redirecting to dashboard...",
       });
 
-      // Wait for state to update then redirect
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1000);
+      // Get updated profile data and redirect to appropriate dashboard
+      setTimeout(async () => {
+        const updatedProfile = await getUserProfile(user.uid);
+        if (updatedProfile?.role === "referrer") {
+          window.location.href = "/referrer-dashboard";
+        } else {
+          window.location.href = "/seeker-dashboard";
+        }
+      }, 1500);
       
     } catch (error) {
       console.error("Error updating profile:", error);
