@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { apiRequest } from "../lib/queryClient";
+import { useToast } from "../hooks/use-toast";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -19,7 +19,7 @@ import {
   Activity, BarChart3, Award, Filter
 } from "lucide-react";
 import type { JobPosting } from "@shared/schema";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
+
 
 export default function EnhancedSeekerDashboard() {
   const { user } = useFirebaseAuth();
@@ -105,7 +105,7 @@ export default function EnhancedSeekerDashboard() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <img src={logoUrl} alt="ReferralMe" className="h-10 w-10" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-10 w-10" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Job Seeker Dashboard</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">

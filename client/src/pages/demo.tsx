@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
 import EnhancedReferrerDashboard from "./enhanced-referrer-dashboard";
 import EnhancedSeekerDashboard from "./enhanced-seeker-dashboard";
-import logoPath from "@assets/referralmelogo_1752295388374.png";
+
 
 export default function Demo() {
   const [activeView, setActiveView] = useState<"landing" | "referrer" | "seeker">("landing");
@@ -24,7 +24,7 @@ export default function Demo() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <img src={logoPath} alt="ReferralMe" className="h-8 w-8 rounded-lg" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 rounded-lg" />
               <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 ReferralMe
               </span>

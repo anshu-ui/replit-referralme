@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { createReferralRequest } from "@/lib/firestore";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { createReferralRequest } from "../lib/firestore";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Label } from "../components/ui/label";
+import { useToast } from "../hooks/use-toast";
 import { Upload, FileText, X } from "lucide-react";
-import type { JobPosting, ReferralRequest } from "@/lib/firestore";
+import type { JobPosting, ReferralRequest } from "../lib/firestore";
 
 interface ApplicationFormModalProps {
   isOpen: boolean;

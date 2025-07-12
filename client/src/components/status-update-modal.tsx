@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { updateReferralRequestStatus } from "@/lib/firestore";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useToast } from "@/hooks/use-toast";
+import { updateReferralRequestStatus } from "../lib/firestore";
+import { Button } from "../components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Input } from "../components/ui/input";
+import { RadioGroup, RadioGroupItem } from "../components/ui/radio-group";
+import { useToast } from "../hooks/use-toast";
 import { 
   Mail, 
   Building, 
@@ -16,7 +16,7 @@ import {
   Clock,
   Star
 } from "lucide-react";
-import type { ReferralRequest } from "@/lib/firestore";
+import type { ReferralRequest } from "../lib/firestore";
 
 interface StatusUpdateModalProps {
   isOpen: boolean;

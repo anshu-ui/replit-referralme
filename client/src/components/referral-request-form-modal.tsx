@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { useToast } from "../hooks/use-toast";
 import { Upload, FileText } from "lucide-react";
-import { createReferralRequest, type ReferralRequest, type JobPosting, type FirestoreUser } from "@/lib/firestore";
-import FileUpload from "@/components/file-upload";
+import { createReferralRequest, type ReferralRequest, type JobPosting, type FirestoreUser } from "../lib/firestore";
+import FileUpload from "../components/file-upload";
 
 interface ReferralRequestFormModalProps {
   isOpen: boolean;

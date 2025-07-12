@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Badge } from "../components/ui/badge";
+import { useToast } from "../hooks/use-toast";
 import { 
   CreditCard, CheckCircle, AlertCircle, ExternalLink, 
   Smartphone, IndianRupee, Shield, Zap, Building2, 
   ArrowRight, Clock, DollarSign
 } from "lucide-react";
-import { updateUser, FirestoreUser } from "@/lib/firestore";
-import { validateUPIId } from "@/lib/upi";
+import { updateUser, FirestoreUser } from "../lib/firestore";
+import { validateUPIId } from "../lib/upi";
 
 interface DualPaymentSetupProps {
   isOpen: boolean;

@@ -1,18 +1,18 @@
 import { useState, useEffect } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
-import { updateReferralRequestStatus } from "@/lib/firestore";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { useJobPostings, useReferralRequests } from "../hooks/useFirestore";
+import { updateReferralRequestStatus } from "../lib/firestore";
 import { Link, useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
+import { Button } from "../components/ui/button";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { useToast } from "../hooks/use-toast";
 
 import { 
   Plus, Building, MapPin, DollarSign, Users, TrendingUp, 
@@ -21,7 +21,7 @@ import {
   Target, BarChart3, Activity, Calendar, Filter,
   ExternalLink, Send, LogOut, Briefcase, Search
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
+
 
 
 
@@ -97,7 +97,7 @@ export default function CleanReferrerDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <img src={logoUrl} alt="ReferralMe" className="h-8 w-8 mr-3" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 mr-3" />
               <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
             </div>
             

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "../components/ui/button";
+import { Card, CardContent } from "../components/ui/card";
 import { CheckCircle, Handshake, Search } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { useDemoAuth } from "@/hooks/useDemoAuth";
-import logoPath from "@assets/referralmelogo_1752295388374.png";
+import { useToast } from "../hooks/use-toast";
+import { useDemoAuth } from "../hooks/useDemoAuth";
+
 
 export default function RoleSelection() {
   const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +47,7 @@ export default function RoleSelection() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center gap-3">
-              <img src={logoPath} alt="ReferralMe" className="w-8 h-8 rounded-lg" />
+              <img src={"/logo.png"} alt="ReferralMe" className="w-8 h-8 rounded-lg" />
               <span className="text-xl font-bold text-gray-900">ReferralMe</span>
             </div>
           </div>

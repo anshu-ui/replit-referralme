@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import logoPath from "@assets/referralmelogo_1752295388374.png";
-import RealTimeStats from "@/components/real-time-stats";
+import { auth, googleProvider } from "../lib/firebase";
+
+import RealTimeStats from "../components/real-time-stats";
 
 export default function NewLanding() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -1146,7 +1146,7 @@ export default function NewLanding() {
       <nav className="navbar">
         <div className="nav-container">
           <a href="#hero" className="logo">
-            <img src={logoPath} alt="ReferralMe" />
+            <img src={"/logo.png"} alt="ReferralMe" />
             <span className="logo-text">
               <span className="referral-part">Referral</span><span className="me-part">Me</span>
             </span>
@@ -1407,7 +1407,7 @@ export default function NewLanding() {
           <div className="footer-content">
             <div className="footer-brand">
               <div className="footer-logo">
-                <img src={logoPath} alt="ReferralMe" />
+                <img src={"/logo.png"} alt="ReferralMe" />
                 <span className="logo-text">
                   <span className="referral-part">Referral</span><span className="me-part">Me</span>
                 </span>

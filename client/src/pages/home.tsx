@@ -1,10 +1,10 @@
-import { useAuth } from "@/hooks/useAuth";
-import RoleSelection from "@/components/role-selection";
+import { useAuth } from "../hooks/useAuth";
+import RoleSelection from "../components/role-selection";
 import ReferrerDashboard from "./referrer-dashboard";
 import SeekerDashboard from "./seeker-dashboard";
-import Header from "@/components/header";
+import Header from "../components/header";
 import { useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "../hooks/use-toast";
 
 export default function Home() {
   const { user, isLoading, isAuthenticated } = useAuth();

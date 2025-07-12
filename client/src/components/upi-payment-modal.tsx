@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { useToast } from "../hooks/use-toast";
 import { 
   Smartphone, QrCode, CheckCircle, AlertCircle, 
   Copy, ExternalLink, RefreshCw, Timer, IndianRupee
 } from "lucide-react";
-import { generateUPILink, generateUPIQRData, isUPISupported, UPI_APPS, UPIPaymentData } from "@/lib/upi";
+import { generateUPILink, generateUPIQRData, isUPISupported, UPI_APPS, UPIPaymentData } from "../lib/upi";
 import QRCode from "qrcode";
 
 interface UPIPaymentModalProps {

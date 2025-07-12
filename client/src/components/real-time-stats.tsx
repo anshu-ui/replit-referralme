@@ -1,4 +1,4 @@
-import { useRealTimeStats } from "@/hooks/useRealTimeStats";
+import { useRealTimeStats } from "../hooks/useRealTimeStats";
 import { useState, useEffect } from "react";
 
 interface AnimatedNumberProps {

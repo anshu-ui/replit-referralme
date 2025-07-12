@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Card, CardContent } from "../components/ui/card";
+import { Input } from "../components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Badge } from "../components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { Search, MapPin, DollarSign, Calendar, CircleDot, Settings, User } from "lucide-react";
-import ReferralRequestModal from "@/components/referral-request-modal";
+import ReferralRequestModal from "../components/referral-request-modal";
 
 export default function SeekerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");

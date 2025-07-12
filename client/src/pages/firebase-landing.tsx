@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { Loader2, Users, Briefcase, TrendingUp, Shield } from "lucide-react";
 
 export default function FirebaseLanding() {

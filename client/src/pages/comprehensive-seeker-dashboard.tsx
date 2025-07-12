@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { Button } from "@/components/ui/button";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { Button } from "../components/ui/button";
 import { Link } from "wouter";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
+import { Label } from "../components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { useToast } from "../hooks/use-toast";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -23,9 +23,9 @@ import {
   Video, Phone, UserPlus, Tag, BookOpen, Plus, Eye,
   Users, Trophy, Zap, Brain, TrendingDown, ArrowRight
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
-import StatusUpdateModal from "@/components/status-update-modal";
-import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
+
+import StatusUpdateModal from "../components/status-update-modal";
+import { useJobPostings, useReferralRequests } from "../hooks/useFirestore";
 
 export default function ComprehensiveSeekerDashboard() {
   const { user, logout } = useFirebaseAuth();
@@ -255,7 +255,7 @@ export default function ComprehensiveSeekerDashboard() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <img src={logoUrl} alt="ReferralMe" className="h-10 w-10" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-10 w-10" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Job Seeker Dashboard</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">

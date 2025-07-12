@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { 
   Plus, 
   Users, 
@@ -30,10 +30,10 @@ import {
   FileText,
   ExternalLink
 } from "lucide-react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import logoImage from "@assets/referralmelogo_1752295388374.png";
+import { auth } from "../lib/firebase";
+
 import { 
   getJobPostingsByReferrer, 
   getReferralRequestsByReferrer, 
@@ -42,8 +42,8 @@ import {
   type JobPosting, 
   type ReferralRequest,
   type FirestoreUser 
-} from "@/lib/firestore";
-import { useToast } from "@/hooks/use-toast";
+} from "../lib/firestore";
+import { useToast } from "../hooks/use-toast";
 
 export default function EnhancedReferrerDashboard() {
   const { user, logout } = useFirebaseAuth();
@@ -182,7 +182,7 @@ export default function EnhancedReferrerDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <img src={logoImage} alt="ReferralMe" className="h-8 w-8 mr-3" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 mr-3" />
               <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
             </div>
             

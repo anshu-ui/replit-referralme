@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { updateFirestoreUser } from "@/lib/firestore";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useFirestoreUser } from "@/hooks/useFirestore";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { useToast } from "../hooks/use-toast";
+import { updateFirestoreUser } from "../lib/firestore";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { useFirestoreUser } from "../hooks/useFirestore";
 import { ArrowLeft, User } from "lucide-react";
 import { Link } from "wouter";
-import FileUpload from "@/components/file-upload";
+import FileUpload from "../components/file-upload";
 
 export default function ProfileEditForm() {
   const { currentUser } = useFirebaseAuth();

@@ -1,28 +1,28 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Calendar } from "../components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Separator } from "../components/ui/separator";
+import { useToast } from "../hooks/use-toast";
 import { 
   CalendarIcon, Clock, DollarSign, Video, User, Star, 
   CreditCard, CheckCircle, AlertCircle, Phone
 } from "lucide-react";
 import { format, addDays, setHours, setMinutes } from "date-fns";
-import { cn } from "@/lib/utils";
-import { createMentorshipSession, MentorshipSession } from "@/lib/firestore";
-import { FirestoreUser } from "@/lib/firestore";
+import { cn } from "../lib/utils";
+import { createMentorshipSession, MentorshipSession } from "../lib/firestore";
+import { FirestoreUser } from "../lib/firestore";
 import { Timestamp } from "firebase/firestore";
-import { initiatePayment, createMentorshipPayment } from "@/lib/razorpay";
-import { videoCallManager } from "@/lib/videoCall";
-import { generateUPILink, UPIPaymentData } from "@/lib/upi";
+import { initiatePayment, createMentorshipPayment } from "../lib/razorpay";
+import { videoCallManager } from "../lib/videoCall";
+import { generateUPILink, UPIPaymentData } from "../lib/upi";
 import UPIPaymentModal from "./upi-payment-modal";
 
 interface MentorshipBookingModalProps {

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { updateReferralRequestStatus } from "@/lib/firestore";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
+import { updateReferralRequestStatus } from "../lib/firestore";
+import { Button } from "../components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Badge } from "../components/ui/badge";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { useToast } from "../hooks/use-toast";
 import { 
   Download, 
   ExternalLink, 
@@ -22,7 +22,7 @@ import {
   Building,
   Clock
 } from "lucide-react";
-import type { ReferralRequest } from "@/lib/firestore";
+import type { ReferralRequest } from "../lib/firestore";
 
 interface ApplicationDetailsModalProps {
   isOpen: boolean;

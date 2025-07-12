@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFirebaseAuth } from "./useFirebaseAuth";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest } from "../lib/queryClient";
 
 export function useAuth() {
   const { user: firebaseUser, isLoading: firebaseLoading, isAuthenticated: firebaseAuth, signInWithGoogle, logout: firebaseLogout } = useFirebaseAuth();

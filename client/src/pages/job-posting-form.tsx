@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { createJobPosting } from "@/lib/firestore";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { useToast } from "../hooks/use-toast";
+import { createJobPosting } from "../lib/firestore";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { ArrowLeft, Plus } from "lucide-react";
 import { Link } from "wouter";
-import FileUpload from "@/components/file-upload";
+import FileUpload from "../components/file-upload";
 
 export default function JobPostingForm() {
   const { currentUser } = useFirebaseAuth();

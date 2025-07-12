@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
 import { Users, Briefcase, CheckCircle } from "lucide-react";
-import logoImage from "@assets/referralmelogo_1752295388374.png";
+
 
 interface RoleSelectionProps {
   onRoleSelected: (role: "seeker" | "referrer") => void;
@@ -24,7 +24,7 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-6">
-            <img src={logoImage} alt="ReferralMe" className="h-12 w-12 mr-3" />
+            <img src={"/logo.png"} alt="ReferralMe" className="h-12 w-12 mr-3" />
             <h1 className="text-3xl font-bold text-gray-900">ReferralMe</h1>
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-4">

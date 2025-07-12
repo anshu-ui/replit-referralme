@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/hooks/use-toast";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { Separator } from "../components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { useToast } from "../hooks/use-toast";
 
 import { 
   ArrowLeft, MapPin, DollarSign, Calendar, Users, Clock, 
   Building, Star, Share2, Bookmark, Send, Edit, Trash2,
   Eye, MessageCircle, ExternalLink, Briefcase, Target
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
+
 
 interface JobDetailsProps {
   jobId?: string;
@@ -29,7 +29,7 @@ export default function JobDetails({ jobId }: JobDetailsProps) {
     id: 1,
     title: "Senior Frontend Developer",
     company: "TechCorp Inc",
-    companyLogo: logoUrl,
+    companyLogo: "/logo.png",
     location: "San Francisco, CA",
     salary: "$120k - $160k",
     type: "Full-time",
@@ -129,7 +129,7 @@ What We Offer:
               </Button>
               <Separator orientation="vertical" className="h-6" />
               <div className="flex items-center gap-2">
-                <img src={logoUrl} alt="ReferralMe" className="h-8 w-8" />
+                <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8" />
                 <span className="font-semibold text-gray-900 dark:text-white">ReferralMe</span>
               </div>
             </div>

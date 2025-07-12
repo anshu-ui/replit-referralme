@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { ArrowLeft, Upload, User, Save, Loader2 } from "lucide-react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "@/lib/firestore";
-import { useToast } from "@/hooks/use-toast";
-import FileUpload from "@/components/file-upload";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "../lib/firestore";
+import { useToast } from "../hooks/use-toast";
+import FileUpload from "../components/file-upload";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();

@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
-import logoPath from "@assets/referralmelogo_1752295388374.png";
+
 
 export default function TermsOfService() {
   return (
@@ -14,7 +14,7 @@ export default function TermsOfService() {
           </Link>
           <div className="text-center bg-white rounded-2xl shadow-lg p-8 border border-blue-100">
             <div className="flex items-center justify-center mb-6">
-              <img src={logoPath} alt="ReferralMe" className="h-12 w-12 mr-3 rounded-lg" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-12 w-12 mr-3 rounded-lg" />
               <span className="text-3xl font-bold text-blue-600">ReferralMe</span>
             </div>
             <h1 className="text-4xl font-bold text-gray-900 mb-4">Terms of Service</h1>

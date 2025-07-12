@@ -19,7 +19,7 @@ import {
   type FirestoreUser,
   type JobPosting,
   type ReferralRequest,
-} from "@/lib/firestore";
+} from "../lib/firestore";
 
 export function useFirestoreUser() {
   const { user } = useFirebaseAuth();

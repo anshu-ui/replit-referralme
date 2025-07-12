@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { User, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import { FirestoreUser, getUser, createUser, acceptReferralInvitation, initializeReferralCode } from "@/lib/firestore";
+import { auth, googleProvider } from "../lib/firebase";
+import { FirestoreUser, getUser, createUser, acceptReferralInvitation, initializeReferralCode } from "../lib/firestore";
 
 export function useFirebaseAuth() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);

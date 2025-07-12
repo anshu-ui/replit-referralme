@@ -3,24 +3,24 @@ import { useLocation, Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Label } from "../components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Separator } from "../components/ui/separator";
+import { Badge } from "../components/ui/badge";
+import { useToast } from "../hooks/use-toast";
 
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { createJobPosting } from "@/lib/firestore";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { createJobPosting } from "../lib/firestore";
 import { 
   ArrowLeft, Building, MapPin, DollarSign, Clock, 
   Users, Briefcase, Target, Star, AlertCircle,
   Save, Send, Eye, Plus, X
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
+
 
 const jobPostingSchema = z.object({
   title: z.string().min(1, "Job title is required"),
@@ -165,7 +165,7 @@ export default function CreateJobPosting() {
               </Button>
               <Separator orientation="vertical" className="h-6" />
               <div className="flex items-center gap-2">
-                <img src={logoUrl} alt="ReferralMe" className="h-8 w-8" />
+                <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8" />
                 <span className="font-semibold text-gray-900 dark:text-white">ReferralMe</span>
               </div>
             </div>

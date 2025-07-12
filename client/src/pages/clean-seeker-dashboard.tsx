@@ -1,28 +1,28 @@
 import { useState, useEffect } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
-import { createReferralRequest, subscribeToActiveMentors, FirestoreUser } from "@/lib/firestore";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { useJobPostings, useReferralRequests } from "../hooks/useFirestore";
+import { createReferralRequest, subscribeToActiveMentors, FirestoreUser } from "../lib/firestore";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
-import ApplicationFormModal from "@/components/application-form-modal";
-import ATSAnalyzer from "@/components/ats-analyzer";
-import ApplicationTrendsChart from "@/components/application-trends-chart";
-import CommunityPosts from "@/components/community-posts";
-import AIJobMatcher from "@/components/ai-job-matcher";
-import MentorshipBookingModal from "@/components/mentorship-booking-modal";
-import ReferralSystem from "@/components/referral-system";
-import ComingSoonBadge from "@/components/coming-soon-badge";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
+import { Label } from "../components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { useToast } from "../hooks/use-toast";
+import ApplicationFormModal from "../components/application-form-modal";
+import ATSAnalyzer from "../components/ats-analyzer";
+import ApplicationTrendsChart from "../components/application-trends-chart";
+import CommunityPosts from "../components/community-posts";
+import AIJobMatcher from "../components/ai-job-matcher";
+import MentorshipBookingModal from "../components/mentorship-booking-modal";
+import ReferralSystem from "../components/referral-system";
+import ComingSoonBadge from "../components/coming-soon-badge";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -36,7 +36,7 @@ import {
   Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
   Lightbulb
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
+
 
 export default function CleanSeekerDashboard() {
   const { user, logout } = useFirebaseAuth();
@@ -174,7 +174,7 @@ export default function CleanSeekerDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <img src={logoUrl} alt="ReferralMe" className="h-8 w-8 mr-3" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 mr-3" />
               <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
             </div>
             

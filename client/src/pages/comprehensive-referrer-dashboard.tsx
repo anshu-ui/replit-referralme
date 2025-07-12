@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
-import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
-import { useJobPostings, useReferralRequests } from "@/hooks/useFirestore";
-import { Button } from "@/components/ui/button";
+import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
+import { useJobPostings, useReferralRequests } from "../hooks/useFirestore";
+import { Button } from "../components/ui/button";
 import { Link, useLocation } from "wouter";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Badge } from "../components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
+import { Label } from "../components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { ScrollArea } from "../components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { useToast } from "../hooks/use-toast";
 
 import { 
   Plus, MapPin, DollarSign, Calendar, Users, CheckCircle, XCircle, Clock, 
@@ -25,13 +25,13 @@ import {
   Shield, Target, Zap, Sparkles, Medal, Gift, Calendar2, ArrowRight,
   CheckCircle2, BadgeCheck, Flame, Crown, Bot, Brain, Users2, CreditCard
 } from "lucide-react";
-import logoUrl from "@assets/referralmelogo_1752295388374.png";
-import ApplicationDetailsModal from "@/components/application-details-modal";
-import ReferralSystem from "@/components/referral-system";
-import ComingSoonBadge from "@/components/coming-soon-badge";
-import DashboardFooter from "@/components/dashboard-footer";
-// import MentorAccountSetup from "@/components/mentor-account-setup";
-// import DualPaymentSetup from "@/components/dual-payment-setup";
+
+import ApplicationDetailsModal from "../components/application-details-modal";
+import ReferralSystem from "../components/referral-system";
+import ComingSoonBadge from "../components/coming-soon-badge";
+import DashboardFooter from "../components/dashboard-footer";
+// import MentorAccountSetup from "../components/mentor-account-setup";
+// import DualPaymentSetup from "../components/dual-payment-setup";
 import {
   LineChart,
   Line,
@@ -181,7 +181,7 @@ export default function ComprehensiveReferrerDashboard() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <img src={logoUrl} alt="ReferralMe" className="h-10 w-10" />
+              <img src={"/logo.png"} alt="ReferralMe" className="h-10 w-10" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Referrer Dashboard</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
