@@ -125,6 +125,13 @@ export default function NewLanding() {
           transition: all 0.3s ease;
         }
 
+        .logo-text {
+          display: inline;
+          font-size: inherit;
+          font-weight: inherit;
+          letter-spacing: 0;
+        }
+
         .logo:hover {
           transform: scale(1.02);
         }
@@ -1132,7 +1139,7 @@ export default function NewLanding() {
         <div className="nav-container">
           <a href="#hero" className="logo">
             <img src={logoPath} alt="ReferralMe" />
-            <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>
+            <span className="logo-text" style={{color: '#0f172a'}}>Referral</span><span className="logo-text" style={{color: '#2563eb'}}>Me</span>
           </a>
           
           <ul className="nav-links">
@@ -1391,7 +1398,7 @@ export default function NewLanding() {
             <div className="footer-brand">
               <div className="footer-logo">
                 <img src={logoPath} alt="ReferralMe" />
-                <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>
+                <span className="logo-text" style={{color: '#0f172a'}}>Referral</span><span className="logo-text" style={{color: '#2563eb'}}>Me</span>
               </div>
               <p className="footer-description">
                 Connecting talent with opportunity through authentic professional referrals. 
@@ -1432,7 +1439,7 @@ export default function NewLanding() {
           
           <div className="footer-bottom">
             <p className="footer-copyright">
-              © 2025 <span style={{color: '#0f172a'}}>Referral</span><span style={{color: '#2563eb'}}>Me</span>. Built with ❤️ in India.
+              © 2025 <span className="logo-text" style={{color: '#0f172a'}}>Referral</span><span className="logo-text" style={{color: '#2563eb'}}>Me</span>. Built with ❤️ in India.
             </p>
             <div className="footer-social">
               <a href="#" className="social-link">📧</a>
