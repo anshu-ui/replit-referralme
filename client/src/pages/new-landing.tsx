@@ -669,292 +669,191 @@ export default function NewLanding() {
 
         /* Coming Soon Testimonials */
         .testimonials-coming-soon {
-          display: grid;
-          grid-template-columns: 2fr 1fr;
-          gap: 3rem;
           margin-top: 3rem;
-          align-items: start;
         }
 
-        .coming-soon-card {
-          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-          padding: 3rem;
-          border-radius: 20px;
-          border: 1px solid rgba(37, 99, 235, 0.1);
+        .empty-state-container {
           text-align: center;
+          max-width: 800px;
+          margin: 0 auto;
+        }
+
+        .empty-illustration {
+          margin-bottom: 3rem;
           position: relative;
-          overflow: hidden;
         }
 
-        .coming-soon-card::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 4px;
-          background: linear-gradient(90deg, #2563eb, #3b82f6, #8b5cf6);
-          background-size: 200% 100%;
-          animation: shimmer 3s ease-in-out infinite;
+        .chat-bubbles {
+          display: flex;
+          justify-content: center;
+          align-items: flex-end;
+          gap: 1rem;
+          height: 120px;
         }
 
-        @keyframes shimmer {
-          0%, 100% { background-position: 200% 0; }
-          50% { background-position: -200% 0; }
-        }
-
-        .coming-soon-icon {
+        .bubble {
+          background: white;
+          border-radius: 20px;
+          padding: 1rem 1.5rem;
+          border: 2px solid #e2e8f0;
           position: relative;
-          margin-bottom: 2rem;
+          animation: bubbleFloat 3s ease-in-out infinite;
         }
 
-        .sparkle-container {
-          position: relative;
-          display: inline-block;
-        }
-
-        .sparkle {
-          position: absolute;
-          font-size: 1.2rem;
-          animation: sparkle 2s ease-in-out infinite;
-        }
-
-        .sparkle-1 {
-          top: -20px;
-          left: -20px;
+        .bubble-1 {
           animation-delay: 0s;
+          transform: translateY(10px);
         }
 
-        .sparkle-2 {
-          top: -25px;
-          right: -15px;
-          animation-delay: 0.7s;
+        .bubble-2 {
+          animation-delay: 1s;
+          background: #2563eb;
+          color: white;
+          border-color: #2563eb;
         }
 
-        .sparkle-3 {
-          bottom: -15px;
-          left: -10px;
-          animation-delay: 1.4s;
+        .bubble-3 {
+          animation-delay: 2s;
+          background: #f1f5f9;
+          transform: translateY(20px);
         }
 
-        @keyframes sparkle {
+        @keyframes bubbleFloat {
           0%, 100% { 
-            opacity: 0;
-            transform: scale(0.8) rotate(0deg);
+            transform: translateY(0px);
+            opacity: 0.7;
           }
           50% { 
+            transform: translateY(-15px);
             opacity: 1;
-            transform: scale(1.2) rotate(180deg);
           }
         }
 
-        .quote-icon {
-          font-size: 3rem;
-          color: #2563eb;
-          background: white;
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
+        .bubble-dots {
           display: flex;
+          gap: 4px;
           align-items: center;
-          justify-content: center;
-          margin: 0 auto;
-          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
-          animation: float 3s ease-in-out infinite;
         }
 
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+        .bubble-dots span {
+          width: 6px;
+          height: 6px;
+          background: #94a3b8;
+          border-radius: 50%;
+          animation: dot-pulse 1.5s ease-in-out infinite;
         }
 
-        .coming-soon-title {
-          font-size: 1.8rem;
+        .bubble-dots span:nth-child(2) {
+          animation-delay: 0.2s;
+        }
+
+        .bubble-dots span:nth-child(3) {
+          animation-delay: 0.4s;
+        }
+
+        @keyframes dot-pulse {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 1; }
+        }
+
+        .bubble-text {
+          font-size: 0.9rem;
+          font-weight: 500;
+          white-space: nowrap;
+        }
+
+        .empty-content {
+          background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+          padding: 3rem;
+          border-radius: 24px;
+          border: 1px solid #e2e8f0;
+        }
+
+        .empty-title {
+          font-size: 2.2rem;
           font-weight: 700;
           color: #0f172a;
           margin-bottom: 1rem;
         }
 
-        .coming-soon-description {
+        .empty-description {
+          font-size: 1.1rem;
           color: #64748b;
           line-height: 1.6;
-          margin-bottom: 2.5rem;
-          font-size: 1.1rem;
+          margin-bottom: 3rem;
+          max-width: 500px;
+          margin-left: auto;
+          margin-right: auto;
         }
 
-        .first-reviewer-section {
+        .action-cards {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1.5rem;
+          margin-bottom: 3rem;
+        }
+
+        .action-card {
           background: white;
-          padding: 2rem;
+          padding: 2rem 1rem;
           border-radius: 16px;
-          border: 1px solid rgba(37, 99, 235, 0.1);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+          border: 1px solid #e2e8f0;
+          transition: all 0.3s ease;
+          text-align: center;
         }
 
-        .first-reviewer-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          background: linear-gradient(135deg, #fbbf24, #f59e0b);
-          color: white;
-          padding: 0.5rem 1rem;
-          border-radius: 20px;
-          font-size: 0.9rem;
-          font-weight: 600;
-          margin-bottom: 1.5rem;
-          animation: pulse 2s ease-in-out infinite;
+        .action-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+          border-color: #2563eb;
         }
 
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.05); }
+        .action-card .card-icon {
+          font-size: 2rem;
+          margin-bottom: 1rem;
         }
 
-        .badge-icon {
+        .action-card h4 {
           font-size: 1.1rem;
+          font-weight: 600;
+          color: #0f172a;
+          margin-bottom: 0.5rem;
         }
 
-        .first-reviewer-btn {
-          background: linear-gradient(135deg, #2563eb, #3b82f6);
+        .action-card p {
+          color: #64748b;
+          font-size: 0.9rem;
+          margin: 0;
+        }
+
+        .cta-join-first {
+          background: #2563eb;
           color: white;
           border: none;
-          padding: 1rem 2rem;
+          padding: 1rem 3rem;
           border-radius: 12px;
+          font-size: 1.1rem;
           font-weight: 600;
-          font-size: 1rem;
           cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
-          width: 100%;
-          margin-bottom: 1rem;
           transition: all 0.3s ease;
-          position: relative;
-          overflow: hidden;
+          margin-bottom: 1.5rem;
         }
 
-        .first-reviewer-btn:hover {
+        .cta-join-first:hover {
+          background: #1d4ed8;
           transform: translateY(-2px);
           box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
         }
 
-        .first-reviewer-btn:hover .btn-arrow {
-          transform: translateX(4px);
-        }
-
-        .btn-arrow {
-          transition: transform 0.3s ease;
-        }
-
-        .first-reviewer-note {
+        .community-note {
           color: #64748b;
           font-size: 0.9rem;
-          font-style: italic;
           margin: 0;
         }
 
-        .testimonial-preview {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-
-        .preview-card {
-          background: white;
-          padding: 2rem;
-          border-radius: 16px;
-          border: 1px solid rgba(37, 99, 235, 0.1);
-          position: relative;
-          overflow: hidden;
-          animation: fadeInUp 1s ease-out;
-        }
-
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .preview-header {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-
-        .preview-avatar {
-          width: 50px;
-          height: 50px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .member-count {
+          color: #2563eb;
           font-weight: 600;
-          font-size: 1.2rem;
-        }
-
-        .placeholder-avatar {
-          background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
-          color: #64748b;
-          animation: pulse-light 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse-light {
-          0%, 100% { opacity: 0.6; }
-          50% { opacity: 1; }
-        }
-
-        .preview-name {
-          font-weight: 600;
-          color: #94a3b8;
-          margin-bottom: 0.2rem;
-        }
-
-        .preview-role {
-          color: #cbd5e1;
-          font-size: 0.9rem;
-        }
-
-        .preview-quote {
-          color: #cbd5e1;
-          line-height: 1.6;
-          font-style: italic;
-          position: relative;
-          z-index: 1;
-        }
-
-        .preview-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: rgba(37, 99, 235, 0.95);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          backdrop-filter: blur(4px);
-        }
-
-        .overlay-text {
-          color: white;
-          font-size: 1.2rem;
-          font-weight: 600;
-          animation: glow 2s ease-in-out infinite;
-        }
-
-        @keyframes glow {
-          0%, 100% { 
-            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
-          }
-          50% { 
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-          }
         }
 
         /* Footer */
@@ -1173,25 +1072,30 @@ export default function NewLanding() {
             gap: 1.5rem;
           }
 
-          .testimonials-coming-soon {
+          .action-cards {
             grid-template-columns: 1fr;
-            gap: 2rem;
+            gap: 1rem;
           }
 
-          .coming-soon-card {
+          .empty-content {
             padding: 2rem;
           }
 
-          .coming-soon-title {
-            font-size: 1.5rem;
+          .empty-title {
+            font-size: 1.8rem;
           }
 
-          .coming-soon-description {
+          .empty-description {
             font-size: 1rem;
           }
 
-          .first-reviewer-section {
-            padding: 1.5rem;
+          .chat-bubbles {
+            height: 100px;
+            gap: 0.5rem;
+          }
+
+          .bubble {
+            padding: 0.8rem 1rem;
           }
 
           .footer {
@@ -1460,59 +1364,59 @@ export default function NewLanding() {
           </div>
           
           <div className="testimonials-coming-soon">
-            <div className="coming-soon-card">
-              <div className="coming-soon-icon">
-                <div className="sparkle-container">
-                  <span className="sparkle sparkle-1">✨</span>
-                  <span className="sparkle sparkle-2">⭐</span>
-                  <span className="sparkle sparkle-3">💫</span>
+            <div className="empty-state-container">
+              <div className="empty-illustration">
+                <div className="chat-bubbles">
+                  <div className="bubble bubble-1">
+                    <div className="bubble-dots">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                  </div>
+                  <div className="bubble bubble-2">
+                    <div className="bubble-text">Amazing platform!</div>
+                  </div>
+                  <div className="bubble bubble-3">
+                    <div className="bubble-text">Found my dream job</div>
+                  </div>
                 </div>
-                <div className="quote-icon">💬</div>
               </div>
               
-              <h3 className="coming-soon-title">Success Stories Coming Soon</h3>
-              <p className="coming-soon-description">
-                We're just getting started! As our community grows, this section will showcase 
-                real testimonials from professionals who've found success through ReferralMe.
-              </p>
-              
-              <div className="first-reviewer-section">
-                <div className="first-reviewer-badge">
-                  <span className="badge-icon">🏆</span>
-                  <span className="badge-text">Be The First</span>
+              <div className="empty-content">
+                <h3 className="empty-title">Your Voice Matters</h3>
+                <p className="empty-description">
+                  Be among the first professionals to share your success story and help others discover the power of quality referrals.
+                </p>
+                
+                <div className="action-cards">
+                  <div className="action-card">
+                    <div className="card-icon">👋</div>
+                    <h4>Join Today</h4>
+                    <p>Start your referral journey</p>
+                  </div>
+                  <div className="action-card">
+                    <div className="card-icon">🤝</div>
+                    <h4>Get Connected</h4>
+                    <p>Find opportunities or help others</p>
+                  </div>
+                  <div className="action-card">
+                    <div className="card-icon">⭐</div>
+                    <h4>Share Success</h4>
+                    <p>Be the first to tell your story</p>
+                  </div>
                 </div>
                 
                 <button 
-                  className="first-reviewer-btn"
+                  className="cta-join-first"
                   onClick={handleGetStarted}
                 >
-                  <span className="btn-text">Share Your Experience First</span>
-                  <span className="btn-arrow">→</span>
+                  Join the Community
                 </button>
                 
-                <p className="first-reviewer-note">
-                  Join now and be among the first to share your success story with our community
+                <p className="community-note">
+                  Join <span className="member-count">2+</span> professionals already building connections
                 </p>
-              </div>
-            </div>
-            
-            <div className="testimonial-preview">
-              <div className="preview-card">
-                <div className="preview-header">
-                  <div className="preview-avatar placeholder-avatar">
-                    <span>?</span>
-                  </div>
-                  <div className="preview-info">
-                    <div className="preview-name">Your Name Here</div>
-                    <div className="preview-role">Your Success Story</div>
-                  </div>
-                </div>
-                <div className="preview-quote">
-                  "ReferralMe helped me connect with amazing opportunities and grow my professional network..."
-                </div>
-                <div className="preview-overlay">
-                  <div className="overlay-text">Coming Soon</div>
-                </div>
               </div>
             </div>
           </div>
