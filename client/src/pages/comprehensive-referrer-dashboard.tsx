@@ -32,7 +32,14 @@ import ComingSoonBadge from "../components/coming-soon-badge";
 import RealTimeGamification from "../components/real-time-gamification";
 import DashboardFooter from "../components/dashboard-footer";
 import AutoAchievementSystem from "../components/auto-achievement-system";
-import { trackEvent } from "../lib/analytics";
+import { 
+  trackEvent, 
+  trackTabSwitch, 
+  trackJobPosting, 
+  trackApplicationStatusChange,
+  trackProfileView,
+  trackButtonClick 
+} from "../lib/analytics";
 // import MentorAccountSetup from "../components/mentor-account-setup";
 // import DualPaymentSetup from "../components/dual-payment-setup";
 import {
@@ -252,7 +259,10 @@ export default function ComprehensiveReferrerDashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={(tab) => {
+          setActiveTab(tab);
+          trackTabSwitch(tab, 'referrer');
+        }} className="space-y-6">
           <div className="w-full professional-tabs sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="overflow-x-auto tab-scroll-container">

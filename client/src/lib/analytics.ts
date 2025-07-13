@@ -6,40 +6,25 @@ declare global {
   }
 }
 
-// Initialize Google Analytics
+// Google Analytics is already loaded via HTML script tag
+// This file provides helper functions for tracking events
+
+const GA_MEASUREMENT_ID = 'G-CFBC51W5SV';
+
+// Initialize Google Analytics (already loaded via HTML, this is just a check)
 export const initGA = () => {
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
-
-  if (!measurementId) {
-    console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
-    return;
+  if (typeof window !== 'undefined' && window.gtag) {
+    console.log('Google Analytics initialized successfully');
+  } else {
+    console.warn('Google Analytics not loaded');
   }
-
-  // Add Google Analytics script to the head
-  const script1 = document.createElement('script');
-  script1.async = true;
-  script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.appendChild(script1);
-
-  // Initialize gtag
-  const script2 = document.createElement('script');
-  script2.innerHTML = `
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '${measurementId}');
-  `;
-  document.head.appendChild(script2);
 };
 
 // Track page views - useful for single-page applications
 export const trackPageView = (url: string) => {
   if (typeof window === 'undefined' || !window.gtag) return;
   
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
-  if (!measurementId) return;
-  
-  window.gtag('config', measurementId, {
+  window.gtag('config', GA_MEASUREMENT_ID, {
     page_path: url
   });
 };
@@ -58,4 +43,61 @@ export const trackEvent = (
     event_label: label,
     value: value,
   });
+};
+
+// Specific tracking functions for ReferralMe events
+export const trackUserSignup = (method: string = 'google') => {
+  trackEvent('sign_up', 'auth', method);
+};
+
+export const trackUserLogin = (method: string = 'google') => {
+  trackEvent('login', 'auth', method);
+};
+
+export const trackRoleSelection = (role: string) => {
+  trackEvent('role_selected', 'onboarding', role);
+};
+
+export const trackProfileCompletion = (role: string) => {
+  trackEvent('profile_completed', 'onboarding', role);
+};
+
+export const trackJobPosting = (jobTitle: string) => {
+  trackEvent('job_posted', 'referrer_action', jobTitle);
+};
+
+export const trackJobApplication = (jobTitle: string) => {
+  trackEvent('job_applied', 'seeker_action', jobTitle);
+};
+
+export const trackApplicationStatusChange = (status: string) => {
+  trackEvent('application_status_changed', 'referrer_action', status);
+};
+
+export const trackProfileView = (viewedRole: string) => {
+  trackEvent('profile_viewed', 'discovery', viewedRole);
+};
+
+export const trackTabSwitch = (tabName: string, userRole: string) => {
+  trackEvent('tab_switched', 'navigation', `${userRole}_${tabName}`);
+};
+
+export const trackReferralInvite = (method: string) => {
+  trackEvent('referral_invited', 'viral_growth', method);
+};
+
+export const trackAchievementUnlocked = (achievementName: string) => {
+  trackEvent('achievement_unlocked', 'gamification', achievementName);
+};
+
+export const trackSearchQuery = (query: string, resultsCount: number) => {
+  trackEvent('search_performed', 'discovery', query, resultsCount);
+};
+
+export const trackFilterUsage = (filterType: string, filterValue: string) => {
+  trackEvent('filter_applied', 'discovery', `${filterType}_${filterValue}`);
+};
+
+export const trackButtonClick = (buttonName: string, location: string) => {
+  trackEvent('button_clicked', 'engagement', `${location}_${buttonName}`);
 };

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { User, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider } from "../lib/firebase";
 import { FirestoreUser, getUser, createUser, acceptReferralInvitation, initializeReferralCode } from "../lib/firestore";
+import { trackUserSignup, trackUserLogin } from "../lib/analytics";
 
 export function useFirebaseAuth() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -63,7 +64,16 @@ export function useFirebaseAuth() {
 
   const signInWithGoogle = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      // Track login or signup based on whether user exists
+      if (result.user) {
+        const existingUser = await getUser(result.user.uid);
+        if (existingUser) {
+          trackUserLogin('google');
+        } else {
+          trackUserSignup('google');
+        }
+      }
     } catch (error) {
       console.error("Error signing in with Google:", error);
       throw error;

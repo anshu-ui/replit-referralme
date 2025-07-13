@@ -12,6 +12,7 @@ import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUser } from "../lib/firestore";
 import { useToast } from "../hooks/use-toast";
 import FirebaseFileUpload from "../components/firebase-file-upload";
+import { trackProfileCompletion } from "../lib/analytics";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();
@@ -165,8 +166,13 @@ export default function ProfileEdit() {
 
       // Check if profile will be complete after this update
       const tempUser = { ...currentProfile, ...updateData } as FirestoreUser;
+      const wasProfileIncomplete = !currentProfile?.profileCompleted;
       if (isProfileComplete(tempUser)) {
         updateData.profileCompleted = true;
+        // Track profile completion only if it wasn't completed before
+        if (wasProfileIncomplete) {
+          trackProfileCompletion(currentProfile?.role || 'unknown');
+        }
       }
 
       await updateUserProfile(user.uid, updateData);

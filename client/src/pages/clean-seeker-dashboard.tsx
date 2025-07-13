@@ -39,7 +39,15 @@ import {
   Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
   Lightbulb, Network
 } from "lucide-react";
-import { trackEvent } from "../lib/analytics";
+import { 
+  trackEvent, 
+  trackTabSwitch, 
+  trackJobApplication, 
+  trackProfileView, 
+  trackButtonClick,
+  trackSearchQuery,
+  trackFilterUsage 
+} from "../lib/analytics";
 
 
 export default function CleanSeekerDashboard() {
@@ -216,7 +224,10 @@ export default function CleanSeekerDashboard() {
       </header>
 
       <div className="w-full">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={(tab) => {
+          setActiveTab(tab);
+          trackTabSwitch(tab, 'seeker');
+        }} className="space-y-6">
           <div className="w-full professional-tabs sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="overflow-x-auto tab-scroll-container">

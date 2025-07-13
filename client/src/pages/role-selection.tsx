@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../co
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Users, Briefcase, CheckCircle } from "lucide-react";
+import { trackRoleSelection } from "../lib/analytics";
 
 
 interface RoleSelectionProps {
@@ -14,6 +15,7 @@ export default function RoleSelection({ onRoleSelected }: RoleSelectionProps) {
 
   const handleRoleSelection = (role: "seeker" | "referrer") => {
     setSelectedRole(role);
+    trackRoleSelection(role);
     onRoleSelected(role);
     // The redirect will be handled by the parent component after Firestore update
   };
