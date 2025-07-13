@@ -100,6 +100,15 @@ export default function ComprehensiveReferrerDashboard() {
     averageTime: "2.3 days" // This would need more complex calculation
   };
 
+  // Achievement stats for the Auto Achievement System
+  const stats = {
+    totalJobsPosted: myJobPostings.length,
+    successfulPlacements: requests?.filter(req => req.status === "completed").length || 0,
+    impactScore: Math.min(100, (myJobPostings.length * 10) + (realStats.successfulReferrals * 25)),
+    streakDays: Math.floor((Date.now() - (user?.metadata?.creationTime || Date.now())) / (1000 * 60 * 60 * 24)),
+    testimonialCount: 0 // This would be from a testimonials collection
+  };
+
   const getStatusBadge = (status: string) => {
     const variants = {
       pending: { variant: "secondary" as const, icon: <Clock className="h-3 w-3 mr-1" />, color: "text-yellow-600" },
