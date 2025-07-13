@@ -24,6 +24,7 @@ import AIJobMatcher from "../components/ai-job-matcher";
 import ReferralSystem from "../components/referral-system";
 import ComingSoonBadge from "../components/coming-soon-badge";
 import DiscoverReferrers from "../components/discover-referrers";
+import ReferrerProfileModal from "../components/referrer-profile-modal";
 import AutoAchievementSystem from "../components/auto-achievement-system";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
@@ -59,6 +60,8 @@ export default function CleanSeekerDashboard() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [atsAnalysisResult, setAtsAnalysisResult] = useState<any>(null);
   const [showCommunity, setShowCommunity] = useState(false);
+  const [selectedReferrer, setSelectedReferrer] = useState<any>(null);
+  const [isReferrerProfileOpen, setIsReferrerProfileOpen] = useState(false);
 
 
   // Real-time data from Firestore
@@ -112,6 +115,27 @@ export default function CleanSeekerDashboard() {
     // The useReferralRequests hook should automatically update
     setIsApplicationModalOpen(false);
     setSelectedJob(null);
+  };
+
+  const handleReferrerSelect = async (referrerId: string) => {
+    try {
+      // Fetch referrer data from Firebase
+      const { doc, getDoc } = await import('firebase/firestore');
+      const { db } = await import('../lib/firebase');
+      
+      const referrerDoc = await getDoc(doc(db, "users", referrerId));
+      if (referrerDoc.exists()) {
+        setSelectedReferrer({ id: referrerId, ...referrerDoc.data() });
+        setIsReferrerProfileOpen(true);
+      }
+    } catch (error) {
+      console.error("Error fetching referrer:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load referrer profile",
+        variant: "destructive"
+      });
+    }
   };
 
 
@@ -1445,11 +1469,7 @@ export default function CleanSeekerDashboard() {
 
           {/* Discover Referrers Tab */}
           <TabsContent value="discover-referrers" className="space-y-6">
-            <DiscoverReferrers onReferrerSelect={(referrerId) => {
-              // Handle referrer profile view
-              trackEvent('referrer_profile_view', 'discovery', referrerId);
-              // You can add navigation to detailed profile page here
-            }} />
+            <DiscoverReferrers onReferrerSelect={handleReferrerSelect} />
           </TabsContent>
           </div>
         </Tabs>
@@ -1517,6 +1537,17 @@ export default function CleanSeekerDashboard() {
       )}
 
 
+      {/* Referrer Profile Modal */}
+      {selectedReferrer && (
+        <ReferrerProfileModal
+          isOpen={isReferrerProfileOpen}
+          onClose={() => {
+            setIsReferrerProfileOpen(false);
+            setSelectedReferrer(null);
+          }}
+          referrer={selectedReferrer}
+        />
+      )}
     </div>
   );
 }

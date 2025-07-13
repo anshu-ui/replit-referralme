@@ -242,20 +242,33 @@ export default function DiscoverReferrers({ onReferrerSelect }: DiscoverReferrer
                   </p>
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
-                      <div className="text-lg font-bold text-blue-600">{referrer.impactScore}</div>
-                      <div className="text-xs text-gray-600">Impact Score</div>
+                      <div className="text-lg font-bold text-blue-600">{referrer.jobsPosted || 0}</div>
+                      <div className="text-xs text-gray-600">Jobs Posted</div>
                     </div>
                     <div>
-                      <div className="text-lg font-bold text-green-600">{referrer.profileViews}</div>
-                      <div className="text-xs text-gray-600">Profile Views</div>
+                      <div className="text-lg font-bold text-green-600">{referrer.referralsGiven || 0}</div>
+                      <div className="text-xs text-gray-600">Referrals Given</div>
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-1">
-                    {referrer.achievements?.slice(0, 2).map((achievement: string) => (
-                      <Badge key={achievement} variant="secondary" className="text-xs">
-                        {achievement}
-                      </Badge>
-                    ))}
+                  <div className="mt-4 flex justify-between items-center">
+                    <div className="flex flex-wrap gap-1">
+                      {referrer.achievements?.slice(0, 2).map((achievement: string) => (
+                        <Badge key={achievement} variant="secondary" className="text-xs">
+                          {achievement}
+                        </Badge>
+                      ))}
+                    </div>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="text-xs"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onReferrerSelect(referrer.id);
+                      }}
+                    >
+                      View Profile
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

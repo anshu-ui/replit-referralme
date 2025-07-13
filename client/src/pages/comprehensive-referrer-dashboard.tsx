@@ -29,6 +29,7 @@ import {
 import ApplicationDetailsModal from "../components/application-details-modal";
 import ReferralSystem from "../components/referral-system";
 import ComingSoonBadge from "../components/coming-soon-badge";
+import RealTimeGamification from "../components/real-time-gamification";
 import DashboardFooter from "../components/dashboard-footer";
 import AutoAchievementSystem from "../components/auto-achievement-system";
 import { trackEvent } from "../lib/analytics";
@@ -1481,35 +1482,16 @@ function AchievementsSection({ stats }: { stats: any }) {
         <ComingSoonBadge variant="default" />
       </div>
 
-      <Card>
-        <CardContent className="p-12 text-center">
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 p-6 rounded-full w-24 h-24 mx-auto flex items-center justify-center">
-              <Trophy className="h-12 w-12 text-yellow-600" />
-            </div>
-            <h3 className="text-xl font-semibold">Achievement System Coming Soon!</h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              Earn badges for referral milestones, track your achievements, and unlock special rewards for your performance.
-            </p>
-            <div className="grid grid-cols-2 gap-4 mt-6">
-              <div className="p-4 bg-white rounded-lg border">
-                <Medal className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <h4 className="font-medium mb-1">Progress Badges</h4>
-                <p className="text-sm text-gray-600">Milestone achievements</p>
-              </div>
-              <div className="p-4 bg-white rounded-lg border">
-                <Star className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                <h4 className="font-medium mb-1">Performance Awards</h4>
-                <p className="text-sm text-gray-600">Excellence recognition</p>
-              </div>
-            </div>
-            <Button variant="outline" className="w-full max-w-md">
-              <Bell className="h-4 w-4 mr-2" />
-              Notify Me When Available
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              <RealTimeGamification 
+              userId={user?.uid || ""} 
+              onRewardEarned={(reward) => {
+                toast({
+                  title: "🏆 Reward Earned!",
+                  description: `${reward.title}: ${reward.description}`,
+                  duration: 5000,
+                });
+              }}
+            />
     </div>
   );
 }
