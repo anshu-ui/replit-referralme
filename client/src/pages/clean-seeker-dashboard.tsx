@@ -200,7 +200,7 @@ export default function CleanSeekerDashboard() {
               <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 mr-3" />
               <div className="flex flex-col">
                 <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
-                <span className="text-xs text-blue-600 font-medium -mt-1">Seeker Dashboard</span>
+                <span className="text-xs text-gray-600 font-medium -mt-1">Welcome, {user?.displayName || user?.firstName || user?.email?.split('@')[0] || "User"}</span>
               </div>
             </div>
             
@@ -217,7 +217,7 @@ export default function CleanSeekerDashboard() {
                   </AvatarFallback>
                 </Avatar>
                 <span className="text-xs md:text-sm font-medium text-gray-700 hidden sm:inline">
-                  Welcome back, {user?.displayName || user?.firstName || user?.email?.split('@')[0] || "User"}
+                  {user?.displayName || user?.firstName || user?.email?.split('@')[0] || "User"}
                 </span>
               </div>
               
@@ -590,37 +590,56 @@ export default function CleanSeekerDashboard() {
             </Card>
           </TabsContent>
 
-          {/* Grow Tab */}
+          {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
             <div className="space-y-6">
-              {/* Community Access */}
+              {/* Coming Soon Features */}
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        <Users className="h-5 w-5 text-blue-600" />
-                        Career Growth Hub
+                        <Sparkles className="h-5 w-5 text-purple-600" />
+                        Coming Soon Features
                       </CardTitle>
-                      <CardDescription>Tools and community to accelerate your career</CardDescription>
+                      <CardDescription>Exciting new features launching soon to accelerate your career</CardDescription>
                     </div>
-                    <div className="flex gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        disabled
-                      >
-                        <MessageCircle className="h-4 w-4 mr-2" />
-                        Join Community
-                        <ComingSoonBadge size="sm" variant="default" />
-                      </Button>
-                    </div>
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                      Preview
+                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600">
-                    Connect with other job seekers and industry professionals. Share experiences, get advice, and grow together.
-                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Users className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <p className="text-sm font-medium">One-to-One Mentorship</p>
+                        <p className="text-xs text-gray-600">Personal career guidance from industry experts</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <MessageCircle className="h-5 w-5 text-green-600" />
+                      <div>
+                        <p className="text-sm font-medium">Community Hub</p>
+                        <p className="text-xs text-gray-600">Connect with professionals and share experiences</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Brain className="h-5 w-5 text-purple-600" />
+                      <div>
+                        <p className="text-sm font-medium">AI Career Coach</p>
+                        <p className="text-xs text-gray-600">Personalized career recommendations and insights</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Trophy className="h-5 w-5 text-orange-600" />
+                      <div>
+                        <p className="text-sm font-medium">Skill Assessments</p>
+                        <p className="text-xs text-gray-600">Validate your skills with industry-standard tests</p>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -1061,7 +1080,7 @@ export default function CleanSeekerDashboard() {
                         <p className="text-sm text-gray-600">Book sessions that fit your schedule</p>
                       </div>
                       <div className="p-4 bg-white rounded-lg border">
-                        <Shield className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <CheckCircle className="h-8 w-8 text-purple-600 mx-auto mb-2" />
                         <h4 className="font-medium mb-1">Secure Payments</h4>
                         <p className="text-sm text-gray-600">Safe transactions with mentors</p>
                       </div>
@@ -1097,33 +1116,53 @@ export default function CleanSeekerDashboard() {
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
             <div className="space-y-6">
-              {/* Community Access */}
+              {/* Coming Soon Features */}
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        <Users className="h-5 w-5 text-blue-600" />
-                        Career Growth Hub
+                        <Sparkles className="h-5 w-5 text-purple-600" />
+                        Coming Soon Features
                       </CardTitle>
-                      <CardDescription>Tools and community to accelerate your career</CardDescription>
+                      <CardDescription>Exciting new features launching soon to accelerate your career</CardDescription>
                     </div>
-                    <div className="flex gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setShowCommunity(true)}
-                      >
-                        <MessageCircle className="h-4 w-4 mr-2" />
-                        Join Community
-                      </Button>
-                    </div>
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                      Preview
+                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600">
-                    Connect with other job seekers and industry professionals. Share experiences, get advice, and grow together.
-                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Users className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <p className="text-sm font-medium">One-to-One Mentorship</p>
+                        <p className="text-xs text-gray-600">Personal career guidance from industry experts</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <MessageCircle className="h-5 w-5 text-green-600" />
+                      <div>
+                        <p className="text-sm font-medium">Community Hub</p>
+                        <p className="text-xs text-gray-600">Connect with professionals and share experiences</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Brain className="h-5 w-5 text-purple-600" />
+                      <div>
+                        <p className="text-sm font-medium">AI Career Coach</p>
+                        <p className="text-xs text-gray-600">Personalized career recommendations and insights</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <Trophy className="h-5 w-5 text-orange-600" />
+                      <div>
+                        <p className="text-sm font-medium">Skill Assessments</p>
+                        <p className="text-xs text-gray-600">Validate your skills with industry-standard tests</p>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
