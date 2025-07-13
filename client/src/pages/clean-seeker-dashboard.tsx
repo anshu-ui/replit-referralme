@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
 import { useJobPostings, useReferralRequests } from "../hooks/useFirestore";
-import { createReferralRequest, subscribeToActiveMentors, FirestoreUser } from "../lib/firestore";
+import { createReferralRequest } from "../lib/firestore";
 import { Link } from "wouter";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -114,20 +114,7 @@ export default function CleanSeekerDashboard() {
     setSelectedJob(null);
   };
 
-  // Subscribe to active mentors
-  useEffect(() => {
-    console.log("Setting up active mentors subscription...");
-    const unsubscribe = subscribeToActiveMentors((mentors) => {
-      console.log("Active mentors subscription update:", mentors.length);
-      setActiveMentors(mentors);
-    });
 
-    return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-  }, []);
 
 
 
