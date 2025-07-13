@@ -365,7 +365,7 @@ export default function ComprehensiveReferrerDashboard() {
 
           {/* Achievements Tab */}
           <TabsContent value="achievements" className="space-y-6">
-            <AchievementsSection stats={realStats} />
+            <AchievementsSection stats={realStats} user={user} toast={toast} />
           </TabsContent>
 
           {/* Earnings Tab */}
@@ -1473,25 +1473,20 @@ function CompanyProfileSection({ user }: { user: any }) {
 
 
 
-// Achievements Section - Coming Soon
-function AchievementsSection({ stats }: { stats: any }) {
+// Achievements Section with Real-Time Gamification
+function AchievementsSection({ stats, user, toast }: { stats: any, user: any, toast: any }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Achievements & Badges</h2>
-        <ComingSoonBadge variant="default" />
-      </div>
-
-              <RealTimeGamification 
-              userId={user?.uid || user?.id || ""} 
-              onRewardEarned={(reward) => {
-                toast({
-                  title: "🏆 Reward Earned!",
-                  description: `${reward.title}: ${reward.description}`,
-                  duration: 5000,
-                });
-              }}
-            />
+      <RealTimeGamification 
+        userId={user?.uid || ""} 
+        onRewardEarned={(reward) => {
+          toast({
+            title: "🏆 Reward Earned!",
+            description: `${reward.title}: ${reward.description}`,
+            duration: 5000,
+          });
+        }}
+      />
     </div>
   );
 }
