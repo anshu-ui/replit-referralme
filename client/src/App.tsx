@@ -4,6 +4,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "./components/ui/toaster";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { useFirebaseAuth } from "./hooks/useFirebaseAuth";
+import { useEffect } from "react";
+import { initGA } from "./lib/analytics";
+import { useAnalytics } from "./hooks/use-analytics";
 import { updateUser, isProfileComplete } from "./lib/firestore";
 import FirebaseLanding from "./pages/firebase-landing";
 import Home from "./pages/home";
@@ -25,6 +28,9 @@ import TermsOfService from "./pages/terms-of-service";
 
 function Router() {
   const { user, isLoading, refreshUser } = useFirebaseAuth();
+  
+  // Track page views when routes change
+  useAnalytics();
 
   // Show loading state while checking authentication
   if (isLoading) {
@@ -127,6 +133,16 @@ function Router() {
 }
 
 function App() {
+  // Initialize Google Analytics when app loads
+  useEffect(() => {
+    // Verify required environment variable is present
+    if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    } else {
+      initGA();
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

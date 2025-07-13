@@ -36,6 +36,7 @@ import {
   Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
   Lightbulb
 } from "lucide-react";
+import { trackEvent } from "../lib/analytics";
 
 
 export default function CleanSeekerDashboard() {
@@ -241,7 +242,6 @@ export default function CleanSeekerDashboard() {
               </TabsTrigger>
             </TabsList>
           </div>
-          </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">

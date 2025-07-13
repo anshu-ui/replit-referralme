@@ -281,7 +281,6 @@ export default function ComprehensiveReferrerDashboard() {
               </TabsTrigger>
             </TabsList>
           </div>
-          </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">

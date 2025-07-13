@@ -74,3 +74,10 @@
     overflow: hidden;
   }
 }
+
+/* Custom responsive breakpoints for extra small screens */
+@media (min-width: 475px) {
+  .xs\:inline {
+    display: inline !important;
+  }
+}
