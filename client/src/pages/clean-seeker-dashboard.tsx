@@ -20,7 +20,7 @@ import ATSAnalyzer from "../components/ats-analyzer";
 import ApplicationTrendsChart from "../components/application-trends-chart";
 import CommunityPosts from "../components/community-posts";
 import AIJobMatcher from "../components/ai-job-matcher";
-import MentorshipBookingModal from "../components/mentorship-booking-modal";
+
 import ReferralSystem from "../components/referral-system";
 import ComingSoonBadge from "../components/coming-soon-badge";
 import DiscoverReferrers from "../components/discover-referrers";
@@ -59,9 +59,7 @@ export default function CleanSeekerDashboard() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [atsAnalysisResult, setAtsAnalysisResult] = useState<any>(null);
   const [showCommunity, setShowCommunity] = useState(false);
-  const [isMentorshipBookingOpen, setIsMentorshipBookingOpen] = useState(false);
-  const [selectedMentor, setSelectedMentor] = useState<any>(null);
-  const [activeMentors, setActiveMentors] = useState<FirestoreUser[]>([]);
+
 
   // Real-time data from Firestore
   const { jobs: jobPostings, loading: jobsLoading } = useJobPostings();
@@ -1506,26 +1504,7 @@ export default function CleanSeekerDashboard() {
         </div>
       )}
 
-      {/* Mentorship Booking Modal */}
-      {isMentorshipModalOpen && selectedMentor && (
-        <MentorshipBookingModal
-          isOpen={isMentorshipModalOpen}
-          onClose={() => {
-            setIsMentorshipModalOpen(false);
-            setSelectedMentor(null);
-          }}
-          mentor={selectedMentor}
-          user={user}
-          onSessionBooked={(session) => {
-            toast({
-              title: "Session Booked Successfully! 🎉",
-              description: "Check your email for video call details and payment confirmation.",
-            });
-            setIsMentorshipModalOpen(false);
-            setSelectedMentor(null);
-          }}
-        />
-      )}
+
     </div>
   );
 }
