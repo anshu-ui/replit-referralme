@@ -241,43 +241,46 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-1">
-            <TabsTrigger value="overview" className="flex items-center gap-1 text-xs p-2">
-              <BarChart3 className="h-4 w-4" />
-              <span className="hidden sm:inline">Overview</span>
-            </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs p-2">
-              <Briefcase className="h-4 w-4" />
-              <span className="hidden sm:inline">Jobs</span>
-            </TabsTrigger>
-            <TabsTrigger value="requests" className="flex items-center gap-1 text-xs p-2">
-              <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Requests</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
-              <TrendingUp className="h-4 w-4" />
-              <span className="hidden lg:inline">Analytics</span>
-            </TabsTrigger>
-            <TabsTrigger value="profile" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
-              <Building className="h-4 w-4" />
-              <span className="hidden lg:inline">Profile</span>
-            </TabsTrigger>
-            <TabsTrigger value="achievements" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
-              <Trophy className="h-4 w-4" />
-              <span className="hidden lg:inline">Badges</span>
-            </TabsTrigger>
-            <TabsTrigger value="earnings" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
-              <DollarSign className="h-4 w-4" />
-              <span className="hidden lg:inline">Earnings</span>
-            </TabsTrigger>
-            <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
-              <Gift className="h-4 w-4" />
-              <span className="hidden lg:inline">Referrals</span>
-            </TabsTrigger>
-            <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs">
-              <BookOpen className="h-4 w-4" />
-              Mentorship
-            </TabsTrigger>
+          <div className="w-full overflow-x-auto">
+            <TabsList className="flex min-w-max gap-1 p-1">
+              <TabsTrigger value="overview" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <BarChart3 className="h-4 w-4" />
+                <span className="hidden xs:inline">Overview</span>
+              </TabsTrigger>
+              <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Briefcase className="h-4 w-4" />
+                <span className="hidden xs:inline">Jobs</span>
+              </TabsTrigger>
+              <TabsTrigger value="requests" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <FileText className="h-4 w-4" />
+                <span className="hidden xs:inline">Requests</span>
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <TrendingUp className="h-4 w-4" />
+                <span className="hidden xs:inline">Analytics</span>
+              </TabsTrigger>
+              <TabsTrigger value="profile" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Building className="h-4 w-4" />
+                <span className="hidden xs:inline">Profile</span>
+              </TabsTrigger>
+              <TabsTrigger value="achievements" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Trophy className="h-4 w-4" />
+                <span className="hidden xs:inline">Badges</span>
+              </TabsTrigger>
+              <TabsTrigger value="earnings" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <DollarSign className="h-4 w-4" />
+                <span className="hidden xs:inline">Earnings</span>
+              </TabsTrigger>
+              <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Gift className="h-4 w-4" />
+                <span className="hidden xs:inline">Referrals</span>
+              </TabsTrigger>
+              <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <BookOpen className="h-4 w-4" />
+                <span className="hidden xs:inline">Mentorship</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
           </TabsList>
 
           {/* Overview Tab */}

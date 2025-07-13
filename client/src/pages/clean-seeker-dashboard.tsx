@@ -205,39 +205,42 @@ export default function CleanSeekerDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1">
-            <TabsTrigger value="overview" className="flex items-center gap-1 text-xs p-2">
-              <BarChart3 className="h-4 w-4" />
-              <span className="hidden sm:inline">Overview</span>
-            </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs p-2">
-              <Briefcase className="h-4 w-4" />
-              <span className="hidden sm:inline">Jobs</span>
-            </TabsTrigger>
-            <TabsTrigger value="applications" className="flex items-center gap-1 text-xs p-2">
-              <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Apps</span>
-            </TabsTrigger>
-            <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs p-2">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Mentor</span>
-            </TabsTrigger>
-            <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
-              <Gift className="h-4 w-4" />
-              <span className="hidden lg:inline">Referrals</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs p-2 hidden md:flex">
-              <TrendingUp className="h-4 w-4" />
-              <span className="hidden lg:inline">Grow</span>
-            </TabsTrigger>
-            <TabsTrigger value="ai-matching" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
-              <Bot className="h-4 w-4" />
-              <span className="hidden lg:inline">AI Match</span>
-            </TabsTrigger>
-            <TabsTrigger value="tools" className="flex items-center gap-1 text-xs p-2 hidden lg:flex">
-              <Target className="h-4 w-4" />
-              <span className="hidden lg:inline">Tools</span>
-            </TabsTrigger>
+          <div className="w-full overflow-x-auto">
+            <TabsList className="flex min-w-max gap-1 p-1">
+              <TabsTrigger value="overview" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <BarChart3 className="h-4 w-4" />
+                <span className="hidden xs:inline">Overview</span>
+              </TabsTrigger>
+              <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Briefcase className="h-4 w-4" />
+                <span className="hidden xs:inline">Jobs</span>
+              </TabsTrigger>
+              <TabsTrigger value="applications" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <FileText className="h-4 w-4" />
+                <span className="hidden xs:inline">Apps</span>
+              </TabsTrigger>
+              <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Users className="h-4 w-4" />
+                <span className="hidden xs:inline">Mentor</span>
+              </TabsTrigger>
+              <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Gift className="h-4 w-4" />
+                <span className="hidden xs:inline">Referrals</span>
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <TrendingUp className="h-4 w-4" />
+                <span className="hidden xs:inline">Grow</span>
+              </TabsTrigger>
+              <TabsTrigger value="ai-matching" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Bot className="h-4 w-4" />
+                <span className="hidden xs:inline">AI Match</span>
+              </TabsTrigger>
+              <TabsTrigger value="tools" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
+                <Target className="h-4 w-4" />
+                <span className="hidden xs:inline">Tools</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
           </TabsList>
 
           {/* Overview Tab */}
@@ -1066,48 +1069,7 @@ export default function CleanSeekerDashboard() {
                 </CardContent>
               </Card>
 
-              {/* Career Growth Tips */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Lightbulb className="h-5 w-5 text-yellow-600" />
-                    Career Success Tips
-                  </CardTitle>
-                  <CardDescription>Actionable advice to improve your job search results</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Tailor your resume for each application using relevant keywords</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Network actively and maintain professional relationships</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Follow up on applications with personalized messages</p>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Research companies thoroughly before interviews</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Practice your elevator pitch and common interview questions</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                        <p className="text-sm text-gray-700">Keep learning new skills relevant to your target roles</p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+
 
               {/* 1-on-1 Mentorship Section */}
               <Card className="border-2 border-gradient-to-r from-purple-200 to-blue-200 bg-gradient-to-r from-purple-50 to-blue-50">
