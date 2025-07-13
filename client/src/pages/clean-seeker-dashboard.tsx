@@ -116,7 +116,8 @@ export default function CleanSeekerDashboard() {
   const handleApplicationSubmitted = (application: any) => {
     toast({
       title: "Application Submitted!",
-      description: `Your application for ${application.jobTitle} has been submitted successfully.`
+      description: `Your application for ${application.jobTitle} has been submitted successfully.`,
+      duration: 2000
     });
     
     // Refresh applications list
@@ -141,7 +142,8 @@ export default function CleanSeekerDashboard() {
       toast({
         title: "Error",
         description: "Failed to load referrer profile",
-        variant: "destructive"
+        variant: "destructive",
+        duration: 2000
       });
     }
   };
@@ -174,7 +176,8 @@ export default function CleanSeekerDashboard() {
 
     toast({
       title: "Analysis Complete",
-      description: "Your resume has been analyzed for ATS compatibility."
+      description: "Your resume has been analyzed for ATS compatibility.",
+      duration: 2000
     });
   };
 
@@ -214,7 +217,7 @@ export default function CleanSeekerDashboard() {
                   </AvatarFallback>
                 </Avatar>
                 <span className="text-xs md:text-sm font-medium text-gray-700 hidden sm:inline">
-                  {user?.displayName || user?.email || "User"}
+                  Welcome back, {user?.displayName || user?.firstName || user?.email?.split('@')[0] || "User"}
                 </span>
               </div>
               

@@ -189,6 +189,7 @@ export default function ProfileEdit() {
       toast({
         title: "Success", 
         description: "Profile updated successfully. Redirecting to dashboard...",
+        duration: 2000, // 2 seconds instead of default 5 seconds
       });
 
       // Get updated profile data and redirect to appropriate dashboard
