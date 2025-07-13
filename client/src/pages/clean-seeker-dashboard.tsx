@@ -193,47 +193,65 @@ export default function CleanSeekerDashboard() {
 
       <div className="w-full">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="w-full bg-white border-b sticky top-0 z-40">
+          <div className="w-full professional-tabs sticky top-0 z-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="overflow-x-auto scrollbar-hide">
-                <TabsList className="flex min-w-max gap-1 p-1 bg-transparent border-none h-auto">
-                  <TabsTrigger value="overview" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <BarChart3 className="h-4 w-4 flex-shrink-0" />
-                    <span>Overview</span>
+              <div className="overflow-x-auto tab-scroll-container">
+                <TabsList className="flex min-w-max gap-0 p-2 bg-transparent border-none h-auto">
+                  <TabsTrigger value="overview" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <BarChart3 className="h-4 w-4 professional-tab-icon" />
+                      <span>Overview</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Briefcase className="h-4 w-4 flex-shrink-0" />
-                    <span>Jobs</span>
+                  <TabsTrigger value="jobs" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Briefcase className="h-4 w-4 professional-tab-icon" />
+                      <span>Jobs</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="applications" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <FileText className="h-4 w-4 flex-shrink-0" />
-                    <span>Apps</span>
+                  <TabsTrigger value="applications" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <FileText className="h-4 w-4 professional-tab-icon" />
+                      <span>Apps</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Users className="h-4 w-4 flex-shrink-0" />
-                    <span>Mentor</span>
+                  <TabsTrigger value="mentorship" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Users className="h-4 w-4 professional-tab-icon" />
+                      <span>Mentor</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Gift className="h-4 w-4 flex-shrink-0" />
-                    <span>Referrals</span>
+                  <TabsTrigger value="referrals" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Gift className="h-4 w-4 professional-tab-icon" />
+                      <span>Referrals</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <TrendingUp className="h-4 w-4 flex-shrink-0" />
-                    <span>Grow</span>
+                  <TabsTrigger value="analytics" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <TrendingUp className="h-4 w-4 professional-tab-icon" />
+                      <span>Grow</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Bot className="h-4 w-4 flex-shrink-0" />
-                    <span className="hidden sm:inline">AI Match</span>
-                    <span className="sm:hidden">AI</span>
+                  <TabsTrigger value="ai-matching" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Bot className="h-4 w-4 professional-tab-icon" />
+                      <span className="hidden sm:inline">AI Match</span>
+                      <span className="sm:hidden">AI</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="tools" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Target className="h-4 w-4 flex-shrink-0" />
-                    <span>Tools</span>
+                  <TabsTrigger value="tools" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Target className="h-4 w-4 professional-tab-icon" />
+                      <span>Tools</span>
+                    </div>
                   </TabsTrigger>
-                  <TabsTrigger value="discover-referrers" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
-                    <Network className="h-4 w-4 flex-shrink-0" />
-                    <span className="hidden sm:inline">Discover</span>
-                    <span className="sm:hidden">Find</span>
+                  <TabsTrigger value="discover-referrers" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Network className="h-4 w-4 professional-tab-icon" />
+                      <span className="hidden sm:inline">Discover</span>
+                      <span className="sm:hidden">Find</span>
+                    </div>
                   </TabsTrigger>
                 </TabsList>
               </div>

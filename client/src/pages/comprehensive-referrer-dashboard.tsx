@@ -252,45 +252,67 @@ export default function ComprehensiveReferrerDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="w-full overflow-x-auto">
-            <TabsList className="flex min-w-max gap-1 p-1">
-              <TabsTrigger value="overview" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <BarChart3 className="h-4 w-4" />
-                <span className="hidden xs:inline">Overview</span>
-              </TabsTrigger>
-              <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Briefcase className="h-4 w-4" />
-                <span className="hidden xs:inline">Jobs</span>
-              </TabsTrigger>
-              <TabsTrigger value="requests" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <FileText className="h-4 w-4" />
-                <span className="hidden xs:inline">Requests</span>
-              </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <TrendingUp className="h-4 w-4" />
-                <span className="hidden xs:inline">Analytics</span>
-              </TabsTrigger>
-              <TabsTrigger value="profile" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Building className="h-4 w-4" />
-                <span className="hidden xs:inline">Profile</span>
-              </TabsTrigger>
-              <TabsTrigger value="achievements" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Trophy className="h-4 w-4" />
-                <span className="hidden xs:inline">Badges</span>
-              </TabsTrigger>
-              <TabsTrigger value="earnings" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <DollarSign className="h-4 w-4" />
-                <span className="hidden xs:inline">Earnings</span>
-              </TabsTrigger>
-              <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Gift className="h-4 w-4" />
-                <span className="hidden xs:inline">Referrals</span>
-              </TabsTrigger>
-              <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <BookOpen className="h-4 w-4" />
-                <span className="hidden xs:inline">Mentorship</span>
-              </TabsTrigger>
-            </TabsList>
+          <div className="w-full professional-tabs sticky top-0 z-40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="overflow-x-auto tab-scroll-container">
+                <TabsList className="flex min-w-max gap-0 p-2 bg-transparent border-none h-auto">
+                  <TabsTrigger value="overview" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <BarChart3 className="h-4 w-4 professional-tab-icon" />
+                      <span>Overview</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="jobs" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Briefcase className="h-4 w-4 professional-tab-icon" />
+                      <span>Jobs</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="requests" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <FileText className="h-4 w-4 professional-tab-icon" />
+                      <span>Requests</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="analytics" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <TrendingUp className="h-4 w-4 professional-tab-icon" />
+                      <span>Analytics</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="profile" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Building className="h-4 w-4 professional-tab-icon" />
+                      <span>Profile</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="achievements" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Trophy className="h-4 w-4 professional-tab-icon" />
+                      <span>Badges</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="earnings" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <DollarSign className="h-4 w-4 professional-tab-icon" />
+                      <span>Earnings</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="referrals" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <Gift className="h-4 w-4 professional-tab-icon" />
+                      <span>Referrals</span>
+                    </div>
+                  </TabsTrigger>
+                  <TabsTrigger value="mentorship" className="professional-tab">
+                    <div className="professional-tab-content">
+                      <BookOpen className="h-4 w-4 professional-tab-icon" />
+                      <span>Mentorship</span>
+                    </div>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            </div>
           </div>
 
           {/* Overview Tab */}

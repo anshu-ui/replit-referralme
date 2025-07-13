@@ -92,3 +92,134 @@
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+/* Professional Tab Styling */
+.professional-tabs {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.professional-tab {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 8px 8px 0 0;
+  margin: 0 2px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.professional-tab::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.professional-tab:hover::before {
+  opacity: 1;
+}
+
+.professional-tab:hover {
+  transform: translateY(-2px);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.professional-tab[data-state="active"] {
+  background: white;
+  color: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.professional-tab[data-state="active"]::before {
+  opacity: 0;
+}
+
+.professional-tab-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.professional-tab-icon {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.professional-tab:hover .professional-tab-icon {
+  transform: scale(1.1);
+}
+
+/* Mobile scrollable tabs */
+@media (max-width: 768px) {
+  .professional-tabs {
+    background: white;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  
+  .professional-tab {
+    margin: 0 1px;
+    border-radius: 0;
+    color: #64748b;
+  }
+  
+  .professional-tab:hover {
+    transform: none;
+    background-color: #f8fafc;
+    color: #475569;
+  }
+  
+  .professional-tab[data-state="active"] {
+    background: #2563eb;
+    color: white;
+    transform: none;
+    box-shadow: none;
+    border-bottom: 3px solid #1d4ed8;
+  }
+  
+  .professional-tab-content {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* Smooth scrolling for tab container */
+.tab-scroll-container {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Custom scrollbar for desktop */
+@media (min-width: 769px) {
+  .tab-scroll-container::-webkit-scrollbar {
+    height: 4px;
+  }
+  
+  .tab-scroll-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+  }
+  
+  .tab-scroll-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+  }
+  
+  .tab-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
