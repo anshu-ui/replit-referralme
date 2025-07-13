@@ -191,50 +191,56 @@ export default function CleanSeekerDashboard() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="w-full overflow-x-auto scrollbar-hide">
-            <TabsList className="flex min-w-max gap-1 p-1 bg-muted rounded-lg">
-              <TabsTrigger value="overview" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <BarChart3 className="h-4 w-4 flex-shrink-0" />
-                <span>Overview</span>
-              </TabsTrigger>
-              <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Briefcase className="h-4 w-4 flex-shrink-0" />
-                <span>Jobs</span>
-              </TabsTrigger>
-              <TabsTrigger value="applications" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <FileText className="h-4 w-4 flex-shrink-0" />
-                <span>Apps</span>
-              </TabsTrigger>
-              <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Users className="h-4 w-4 flex-shrink-0" />
-                <span>Mentor</span>
-              </TabsTrigger>
-              <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Gift className="h-4 w-4 flex-shrink-0" />
-                <span>Referrals</span>
-              </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <TrendingUp className="h-4 w-4 flex-shrink-0" />
-                <span>Grow</span>
-              </TabsTrigger>
-              <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Bot className="h-4 w-4 flex-shrink-0" />
-                <span className="hidden sm:inline">AI Match</span>
-                <span className="sm:hidden">AI</span>
-              </TabsTrigger>
-              <TabsTrigger value="tools" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Target className="h-4 w-4 flex-shrink-0" />
-                <span>Tools</span>
-              </TabsTrigger>
-              <TabsTrigger value="discover-referrers" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
-                <Network className="h-4 w-4 flex-shrink-0" />
-                <span className="hidden sm:inline">Discover</span>
-                <span className="sm:hidden">Find</span>
-              </TabsTrigger>
-            </TabsList>
+          <div className="w-full bg-white border-b sticky top-0 z-40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="overflow-x-auto scrollbar-hide">
+                <TabsList className="flex min-w-max gap-1 p-1 bg-transparent border-none h-auto">
+                  <TabsTrigger value="overview" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <BarChart3 className="h-4 w-4 flex-shrink-0" />
+                    <span>Overview</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Briefcase className="h-4 w-4 flex-shrink-0" />
+                    <span>Jobs</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="applications" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <FileText className="h-4 w-4 flex-shrink-0" />
+                    <span>Apps</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Users className="h-4 w-4 flex-shrink-0" />
+                    <span>Mentor</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Gift className="h-4 w-4 flex-shrink-0" />
+                    <span>Referrals</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <TrendingUp className="h-4 w-4 flex-shrink-0" />
+                    <span>Grow</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Bot className="h-4 w-4 flex-shrink-0" />
+                    <span className="hidden sm:inline">AI Match</span>
+                    <span className="sm:hidden">AI</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="tools" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Target className="h-4 w-4 flex-shrink-0" />
+                    <span>Tools</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="discover-referrers" className="flex items-center gap-2 text-xs px-3 py-3 whitespace-nowrap min-w-fit border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:bg-blue-50 rounded-none">
+                    <Network className="h-4 w-4 flex-shrink-0" />
+                    <span className="hidden sm:inline">Discover</span>
+                    <span className="sm:hidden">Find</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            </div>
           </div>
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
@@ -1427,6 +1433,7 @@ export default function CleanSeekerDashboard() {
               // You can add navigation to detailed profile page here
             }} />
           </TabsContent>
+          </div>
         </Tabs>
       </div>
 
