@@ -23,6 +23,8 @@ import AIJobMatcher from "../components/ai-job-matcher";
 import MentorshipBookingModal from "../components/mentorship-booking-modal";
 import ReferralSystem from "../components/referral-system";
 import ComingSoonBadge from "../components/coming-soon-badge";
+import DiscoverReferrers from "../components/discover-referrers";
+import AutoAchievementSystem from "../components/auto-achievement-system";
 import { 
   Search, MapPin, DollarSign, Calendar, Building, Send, 
   MessageCircle, FileText, TrendingUp, Target, Star, 
@@ -34,7 +36,7 @@ import {
   Users, Trophy, Zap, Brain, TrendingDown, LogOut, Bot,
   PieChart, LineChart, ArrowUp, ArrowDown, Percent, 
   Sparkles, Flame, Medal, Gift, Crown, Shield, CheckCircle2,
-  Lightbulb
+  Lightbulb, Network
 } from "lucide-react";
 import { trackEvent } from "../lib/analytics";
 
@@ -206,39 +208,45 @@ export default function CleanSeekerDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="w-full overflow-x-auto">
-            <TabsList className="flex min-w-max gap-1 p-1">
-              <TabsTrigger value="overview" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <BarChart3 className="h-4 w-4" />
-                <span className="hidden xs:inline">Overview</span>
+          <div className="w-full overflow-x-auto scrollbar-hide">
+            <TabsList className="flex min-w-max gap-1 p-1 bg-muted rounded-lg">
+              <TabsTrigger value="overview" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <BarChart3 className="h-4 w-4 flex-shrink-0" />
+                <span>Overview</span>
               </TabsTrigger>
-              <TabsTrigger value="jobs" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Briefcase className="h-4 w-4" />
-                <span className="hidden xs:inline">Jobs</span>
+              <TabsTrigger value="jobs" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Briefcase className="h-4 w-4 flex-shrink-0" />
+                <span>Jobs</span>
               </TabsTrigger>
-              <TabsTrigger value="applications" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <FileText className="h-4 w-4" />
-                <span className="hidden xs:inline">Apps</span>
+              <TabsTrigger value="applications" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <FileText className="h-4 w-4 flex-shrink-0" />
+                <span>Apps</span>
               </TabsTrigger>
-              <TabsTrigger value="mentorship" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Users className="h-4 w-4" />
-                <span className="hidden xs:inline">Mentor</span>
+              <TabsTrigger value="mentorship" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Users className="h-4 w-4 flex-shrink-0" />
+                <span>Mentor</span>
               </TabsTrigger>
-              <TabsTrigger value="referrals" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Gift className="h-4 w-4" />
-                <span className="hidden xs:inline">Referrals</span>
+              <TabsTrigger value="referrals" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Gift className="h-4 w-4 flex-shrink-0" />
+                <span>Referrals</span>
               </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <TrendingUp className="h-4 w-4" />
-                <span className="hidden xs:inline">Grow</span>
+              <TabsTrigger value="analytics" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <TrendingUp className="h-4 w-4 flex-shrink-0" />
+                <span>Grow</span>
               </TabsTrigger>
-              <TabsTrigger value="ai-matching" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Bot className="h-4 w-4" />
-                <span className="hidden xs:inline">AI Match</span>
+              <TabsTrigger value="ai-matching" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Bot className="h-4 w-4 flex-shrink-0" />
+                <span className="hidden sm:inline">AI Match</span>
+                <span className="sm:hidden">AI</span>
               </TabsTrigger>
-              <TabsTrigger value="tools" className="flex items-center gap-1 text-xs px-3 py-2 whitespace-nowrap">
-                <Target className="h-4 w-4" />
-                <span className="hidden xs:inline">Tools</span>
+              <TabsTrigger value="tools" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Target className="h-4 w-4 flex-shrink-0" />
+                <span>Tools</span>
+              </TabsTrigger>
+              <TabsTrigger value="discover-referrers" className="flex items-center gap-2 text-xs px-2 sm:px-3 py-2 whitespace-nowrap min-w-fit">
+                <Network className="h-4 w-4 flex-shrink-0" />
+                <span className="hidden sm:inline">Discover</span>
+                <span className="sm:hidden">Find</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1071,18 +1079,18 @@ export default function CleanSeekerDashboard() {
 
 
 
-              {/* 1-on-1 Mentorship Section */}
-              <Card className="border-2 border-gradient-to-r from-purple-200 to-blue-200 bg-gradient-to-r from-purple-50 to-blue-50">
+              {/* Discover Top Referrers Section */}
+              <Card className="border-2 border-gradient-to-r from-green-200 to-emerald-200 bg-gradient-to-r from-green-50 to-emerald-50">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        <Video className="h-5 w-5 text-purple-600" />
-                        1-on-1 Mentorship Sessions
-                        <Badge variant="secondary" className="text-purple-700 bg-purple-100">New</Badge>
+                        <Network className="h-5 w-5 text-green-600" />
+                        Discover Top Referrers
+                        <Badge variant="secondary" className="text-green-700 bg-green-100">Featured</Badge>
                       </CardTitle>
                       <CardDescription>
-                        Book personalized video sessions with industry experts and referrers
+                        Connect with industry professionals who are actively helping careers grow
                       </CardDescription>
                     </div>
                   </div>
@@ -1091,191 +1099,51 @@ export default function CleanSeekerDashboard() {
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-purple-100 rounded-lg">
-                          <Video className="h-5 w-5 text-purple-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium">Free Video Calls</p>
-                          <p className="text-xs text-gray-600">Powered by Daily.co</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
                         <div className="p-2 bg-green-100 rounded-lg">
-                          <DollarSign className="h-5 w-5 text-green-600" />
+                          <Trophy className="h-5 w-5 text-green-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium">Secure Payments</p>
-                          <p className="text-xs text-gray-600">Stripe integration</p>
+                          <p className="text-sm font-medium">Professional Recognition</p>
+                          <p className="text-xs text-gray-600">Build your career network</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-blue-100 rounded-lg">
-                          <Clock className="h-5 w-5 text-blue-600" />
+                          <Award className="h-5 w-5 text-blue-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium">30-60 min sessions</p>
-                          <p className="text-xs text-gray-600">Flexible scheduling</p>
+                          <p className="text-sm font-medium">Verified Success Stories</p>
+                          <p className="text-xs text-gray-600">Real career transformations</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-purple-100 rounded-lg">
+                          <Star className="h-5 w-5 text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">Rating & Reviews</p>
+                          <p className="text-xs text-gray-600">Community feedback</p>
                         </div>
                       </div>
                     </div>
 
-                    {/* Available Mentors */}
+                    {/* Quick Preview of Top Referrers */}
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900">Available Mentors</h4>
-                      {activeMentors.length === 0 ? (
-                        <div className="text-center py-8">
-                          <div className="mx-auto h-12 w-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                            <Users className="h-6 w-6 text-gray-400" />
-                          </div>
-                          <p className="text-gray-500">No mentors available yet</p>
-                          <p className="text-sm text-gray-400 mt-1">
-                            Referrers can enable mentorship to appear here
-                          </p>
+                      <h4 className="font-semibold text-gray-900">Quick Preview</h4>
+                      <div className="text-center py-6 bg-white rounded-lg border">
+                        <div className="mx-auto h-16 w-16 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mb-4">
+                          <Network className="h-8 w-8 text-white" />
                         </div>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {activeMentors.map((mentor) => (
-                            <Card key={mentor.uid} className="hover:shadow-md transition-all duration-200">
-                              <CardContent className="p-4">
-                                <div className="flex items-start justify-between">
-                                  <div className="flex items-center gap-3">
-                                    <div className="h-12 w-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
-                                      {mentor.displayName?.split(' ').map(n => n[0]).join('') || 'M'}
-                                    </div>
-                                    <div>
-                                      <h5 className="font-semibold">{mentor.displayName || 'Anonymous'}</h5>
-                                      <p className="text-sm text-gray-600">{mentor.designation || 'Professional'}</p>
-                                      <p className="text-xs text-gray-500">{mentor.company || 'Company'}</p>
-                                      <div className="flex items-center gap-2 mt-1">
-                                        <div className="flex items-center gap-1">
-                                          {[...Array(5)].map((_, i) => (
-                                            <Star 
-                                              key={i} 
-                                              className={`h-3 w-3 ${
-                                                i < Math.floor(mentor.mentorshipRating || 5) 
-                                                  ? 'fill-yellow-400 text-yellow-400' 
-                                                  : 'text-gray-300'
-                                              }`} 
-                                            />
-                                          ))}
-                                        </div>
-                                        <span className="text-xs text-gray-500">
-                                          {mentor.mentorshipRating || 5.0} ({mentor.totalMentorshipSessions || 0} sessions)
-                                        </span>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="space-y-1">
-                                      {mentor.mentorshipServices?.filter(service => service.isActive).slice(0, 2).map((service) => (
-                                        <div key={service.id} className="text-right">
-                                          <p className="text-xs text-gray-500">{service.title}</p>
-                                          <p className="text-sm font-semibold text-green-600">₹{service.price}/{service.duration}min</p>
-                                        </div>
-                                      ))}
-                                    </div>
-                                    <Button 
-                                      size="sm" 
-                                      className="mt-2"
-                                      onClick={() => {
-                                        setSelectedMentor(mentor);
-                                        setIsMentorshipModalOpen(true);
-                                      }}
-                                    >
-                                      Book Session
-                                    </Button>
-                                  </div>
-                                </div>
-                                <div className="mt-3">
-                                  <div className="flex flex-wrap gap-1">
-                                    {mentor.mentorshipServices?.filter(service => service.isActive).map((service) => (
-                                      <Badge key={service.id} variant="outline" className="text-xs">
-                                        {service.title}
-                                      </Badge>
-                                    ))}
-                                  </div>
-                                  {mentor.mentorshipBio && (
-                                    <p className="text-xs text-gray-600 mt-2 line-clamp-2">
-                                      {mentor.mentorshipBio}
-                                    </p>
-                                  )}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Session Types */}
-                    <div className="bg-white p-4 rounded-lg border">
-                      <h4 className="font-semibold text-gray-900 mb-3">Popular Session Types</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-blue-100 rounded-lg">
-                            <User className="h-4 w-4 text-blue-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">Career Guidance</p>
-                            <p className="text-xs text-gray-600">30 min • ₹2,500</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-green-100 rounded-lg">
-                            <FileText className="h-4 w-4 text-green-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">Resume Review</p>
-                            <p className="text-xs text-gray-600">45 min • ₹3,500</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-purple-100 rounded-lg">
-                            <Video className="h-4 w-4 text-purple-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">Interview Prep</p>
-                            <p className="text-xs text-gray-600">60 min • ₹5,000</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-orange-100 rounded-lg">
-                            <Lightbulb className="h-4 w-4 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">Industry Insights</p>
-                            <p className="text-xs text-gray-600">45 min • ₹4,000</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Call to Action */}
-                    <div className="bg-gradient-to-r from-purple-500 to-blue-600 text-white p-4 rounded-lg">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-semibold">Ready to accelerate your career?</h4>
-                          <p className="text-sm text-purple-100 mt-1">
-                            Connect with industry experts who can guide your journey to success
-                          </p>
-                        </div>
+                        <p className="text-gray-900 font-medium mb-1">245+ Active Referrers</p>
+                        <p className="text-sm text-gray-600 mb-4">
+                          Connect with verified professionals from top companies
+                        </p>
                         <Button 
-                          variant="secondary" 
-                          className="bg-white text-purple-600 hover:bg-gray-50"
-                          onClick={() => {
-                            if (activeMentors.length > 0) {
-                              setSelectedMentor(activeMentors[0]);
-                              setIsMentorshipModalOpen(true);
-                            } else {
-                              toast({
-                                title: "No Mentors Available",
-                                description: "Please check back later when referrers have enabled mentorship profiles.",
-                                variant: "destructive"
-                              });
-                            }
-                          }}
+                          onClick={() => setActiveTab("discover-referrers")}
+                          className="bg-green-600 hover:bg-green-700"
                         >
-                          Browse All Mentors
+                          <Network className="h-4 w-4 mr-2" />
+                          Explore All Referrers
                         </Button>
                       </div>
                     </div>
@@ -1565,8 +1433,35 @@ export default function CleanSeekerDashboard() {
               </Card>
             </div>
           </TabsContent>
+
+          {/* Discover Referrers Tab */}
+          <TabsContent value="discover-referrers" className="space-y-6">
+            <DiscoverReferrers onReferrerSelect={(referrerId) => {
+              // Handle referrer profile view
+              trackEvent('referrer_profile_view', 'discovery', referrerId);
+              // You can add navigation to detailed profile page here
+            }} />
+          </TabsContent>
         </Tabs>
       </div>
+
+      {/* Auto Achievement System - Background component for automatic rewards */}
+      <AutoAchievementSystem
+        userStats={{
+          totalJobsPosted: 0, // Seekers don't post jobs
+          successfulPlacements: 0,
+          impactScore: 0,
+          streakDays: 0,
+          testimonialCount: 0
+        }}
+        onAchievementUnlocked={(achievement) => {
+          toast({
+            title: "🏆 Achievement Unlocked!",
+            description: `${achievement.title}: ${achievement.description}`,
+            duration: 5000,
+          });
+        }}
+      />
 
       {/* Application Form Modal */}
       {selectedJob && (
@@ -1592,34 +1487,42 @@ export default function CleanSeekerDashboard() {
 
       {/* Community Posts Modal */}
       {showCommunity && (
-        <Dialog open={showCommunity} onOpenChange={setShowCommunity}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
-            <DialogHeader>
-              <DialogTitle>Community Hub</DialogTitle>
-              <DialogDescription>
-                Connect with other job seekers and referrers, share experiences, and learn together
-              </DialogDescription>
-            </DialogHeader>
-            <div className="h-[70vh] overflow-hidden">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
+              <h2 className="text-xl font-bold">Community Hub</h2>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowCommunity(false)}
+              >
+                <XCircle className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="p-6">
               <CommunityPosts userRole="seeker" />
             </div>
-          </DialogContent>
-        </Dialog>
+          </div>
+        </div>
       )}
 
       {/* Mentorship Booking Modal */}
-      {selectedMentor && user && (
+      {isMentorshipModalOpen && selectedMentor && (
         <MentorshipBookingModal
-          isOpen={isMentorshipBookingOpen}
+          isOpen={isMentorshipModalOpen}
           onClose={() => {
-            setIsMentorshipBookingOpen(false);
+            setIsMentorshipModalOpen(false);
             setSelectedMentor(null);
           }}
           mentor={selectedMentor}
           user={user}
           onSessionBooked={(session) => {
-            console.log("Session booked:", session);
-            // Optionally refresh data or show success message
+            toast({
+              title: "Session Booked Successfully! 🎉",
+              description: "Check your email for video call details and payment confirmation.",
+            });
+            setIsMentorshipModalOpen(false);
+            setSelectedMentor(null);
           }}
         />
       )}

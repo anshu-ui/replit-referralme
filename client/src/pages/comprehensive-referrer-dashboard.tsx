@@ -30,6 +30,8 @@ import ApplicationDetailsModal from "../components/application-details-modal";
 import ReferralSystem from "../components/referral-system";
 import ComingSoonBadge from "../components/coming-soon-badge";
 import DashboardFooter from "../components/dashboard-footer";
+import AutoAchievementSystem from "../components/auto-achievement-system";
+import { trackEvent } from "../lib/analytics";
 // import MentorAccountSetup from "../components/mentor-account-setup";
 // import DualPaymentSetup from "../components/dual-payment-setup";
 import {
@@ -497,6 +499,25 @@ export default function ComprehensiveReferrerDashboard() {
       />
       
       {/* Footer */}
+      {/* Auto Achievement System - Background component for automatic rewards */}
+      <AutoAchievementSystem
+        userStats={{
+          totalJobsPosted: stats.totalJobsPosted,
+          successfulPlacements: stats.successfulPlacements,
+          impactScore: stats.impactScore,
+          streakDays: stats.streakDays,
+          testimonialCount: stats.testimonialCount
+        }}
+        onAchievementUnlocked={(achievement) => {
+          toast({
+            title: "🏆 Achievement Unlocked!",
+            description: `${achievement.title}: ${achievement.description}`,
+            duration: 5000,
+          });
+          trackEvent('achievement_unlocked', 'gamification', achievement.id);
+        }}
+      />
+
       <DashboardFooter />
     </div>
   );
