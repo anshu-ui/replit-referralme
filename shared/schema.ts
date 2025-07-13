@@ -160,6 +160,57 @@ export const profileViews = pgTable("profile_views", {
   viewedAt: timestamp("viewed_at").defaultNow(),
 });
 
+// Gamification and Public Profile System
+export const referrerAchievements = pgTable("referrer_achievements", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  achievementType: varchar("achievement_type").notNull(), // 'first_referral', 'career_maker', 'top_performer', 'streak_master'
+  achievementTitle: varchar("achievement_title").notNull(),
+  achievementDescription: text("achievement_description"),
+  badgeIcon: varchar("badge_icon").notNull(),
+  badgeColor: varchar("badge_color").notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow(),
+  isVisible: boolean("is_visible").default(true),
+});
+
+export const referrerImpactStats = pgTable("referrer_impact_stats", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  totalJobsPosted: integer("total_jobs_posted").default(0),
+  totalApplications: integer("total_applications").default(0),
+  successfulPlacements: integer("successful_placements").default(0),
+  impactScore: integer("impact_score").default(0),
+  reputationLevel: varchar("reputation_level").default("newcomer"), // newcomer, helper, expert, legend
+  streakDays: integer("streak_days").default(0),
+  profileViews: integer("profile_views").default(0),
+  testimonialCount: integer("testimonial_count").default(0),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const successStories = pgTable("success_stories", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  seekerName: varchar("seeker_name").notNull(),
+  jobTitle: varchar("job_title").notNull(),
+  company: varchar("company").notNull(),
+  story: text("story").notNull(),
+  isPublic: boolean("is_public").default(true),
+  isVerified: boolean("is_verified").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const referrerTestimonials = pgTable("referrer_testimonials", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  referrerId: varchar("referrer_id").notNull().references(() => users.id),
+  seekerId: varchar("seeker_id").references(() => users.id),
+  seekerName: varchar("seeker_name").notNull(),
+  rating: integer("rating").notNull(), // 1-5 stars
+  testimonial: text("testimonial").notNull(),
+  jobTitle: varchar("job_title"),
+  isPublic: boolean("is_public").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   jobPostings: many(jobPostings),
