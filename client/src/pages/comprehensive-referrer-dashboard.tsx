@@ -1483,7 +1483,7 @@ function AchievementsSection({ stats }: { stats: any }) {
       </div>
 
               <RealTimeGamification 
-              userId={user?.uid || ""} 
+              userId={user?.uid || user?.id || ""} 
               onRewardEarned={(reward) => {
                 toast({
                   title: "🏆 Reward Earned!",
