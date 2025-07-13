@@ -50,6 +50,8 @@ export const users = pgTable("users", {
   isEmailVerified: boolean("is_email_verified").default(false),
   verificationBadges: jsonb("verification_badges"),
   companyInfo: jsonb("company_info"),
+  profileCompleted: boolean("profile_completed").default(false),
+  isVerified: boolean("is_verified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

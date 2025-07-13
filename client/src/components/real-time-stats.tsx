@@ -113,11 +113,11 @@ export default function RealTimeStats() {
       
       <div className="stat">
         <AnimatedNumber 
-          value={stats.successfulReferrals > 0 ? stats.successfulReferrals : stats.totalReferralRequests} 
-          suffix={stats.successfulReferrals > 0 || stats.totalReferralRequests > 0 ? "+" : ""} 
+          value={stats.totalReferralRequests} 
+          suffix={stats.totalReferralRequests > 0 ? "+" : ""} 
         />
         <span className="stat-label">
-          {stats.successfulReferrals > 0 ? "Successful Referrals" : "Active Connections"}
+          {stats.totalReferralRequests === 1 ? "Total Referral" : "Total Referrals"}
         </span>
       </div>
     </div>

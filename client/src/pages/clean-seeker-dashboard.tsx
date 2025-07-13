@@ -195,7 +195,10 @@ export default function CleanSeekerDashboard() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <img src={"/logo.png"} alt="ReferralMe" className="h-8 w-8 mr-3" />
-              <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
+              <div className="flex flex-col">
+                <h1 className="text-xl font-bold text-gray-900">ReferralMe</h1>
+                <span className="text-xs text-blue-600 font-medium -mt-1">Seeker Dashboard</span>
+              </div>
             </div>
             
             <div className="flex items-center space-x-2 md:space-x-4">

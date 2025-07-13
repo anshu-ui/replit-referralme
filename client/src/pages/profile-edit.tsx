@@ -13,6 +13,7 @@ import { updateUserProfile, getUserProfile, isProfileComplete, type FirestoreUse
 import { useToast } from "../hooks/use-toast";
 import FirebaseFileUpload from "../components/firebase-file-upload";
 import { trackProfileCompletion } from "../lib/analytics";
+import { isUserVerified } from "../lib/firestore";
 
 export default function ProfileEdit() {
   const [, setLocation] = useLocation();
@@ -173,6 +174,11 @@ export default function ProfileEdit() {
         if (wasProfileIncomplete) {
           trackProfileCompletion(currentProfile?.role || 'unknown');
         }
+      }
+
+      // Check if user qualifies for verification badge
+      if (isUserVerified(tempUser)) {
+        updateData.isVerified = true;
       }
 
       await updateUserProfile(user.uid, updateData);

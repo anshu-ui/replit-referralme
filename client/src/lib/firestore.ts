@@ -38,6 +38,7 @@ export interface FirestoreUser {
   profileImageUrl?: string;
   // Profile completion tracking
   profileCompleted?: boolean;
+  isVerified?: boolean;
   // Mentorship profile fields
   isMentorshipEnabled?: boolean;
   mentorshipServices?: MentorshipService[];
@@ -893,4 +894,15 @@ export const isProfileComplete = (user: FirestoreUser): boolean => {
   }
   
   return false;
+};
+
+// Check if user qualifies for verification badge
+export const isUserVerified = (user: FirestoreUser): boolean => {
+  if (!user) return false;
+  
+  // Complete profile + company details for verification
+  const hasCompleteProfile = isProfileComplete(user);
+  const hasCompanyInfo = !!(user.company?.trim() && user.designation?.trim());
+  
+  return hasCompleteProfile && hasCompanyInfo;
 };

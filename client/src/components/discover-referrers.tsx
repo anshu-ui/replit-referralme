@@ -9,6 +9,7 @@ import { Search, Filter, TrendingUp, Award, Users, Star, UserCheck } from "lucid
 import { trackEvent } from "../lib/analytics";
 import { collection, query, where, orderBy, limit, onSnapshot } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import VerificationBadge from "./verification-badge";
 
 interface DiscoverReferrersProps {
   onReferrerSelect: (referrerId: string) => void;
@@ -37,7 +38,7 @@ export default function DiscoverReferrers({ onReferrerSelect }: DiscoverReferrer
           name: data.displayName || data.email?.split('@')[0] || "Anonymous",
           email: data.email,
           photoURL: data.photoURL,
-          jobTitle: data.jobTitle || "Professional",
+          jobTitle: data.jobTitle || data.designation || "Professional",
           company: data.company || "Company",
           bio: data.bio || "Professional helping others find great opportunities",
           reputationLevel: "rising" as const, // Default level for real users
@@ -48,6 +49,7 @@ export default function DiscoverReferrers({ onReferrerSelect }: DiscoverReferrer
           averageRating: 4.5,
           profileViews: Math.floor(Math.random() * 100) + 10,
           achievements: ["New Member"], // Will be calculated from real achievements
+          isVerified: data.isVerified || false, // Add verification status
           createdAt: data.createdAt,
         };
       });
@@ -228,7 +230,10 @@ export default function DiscoverReferrers({ onReferrerSelect }: DiscoverReferrer
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <CardTitle className="text-lg">{referrer.name}</CardTitle>
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="text-lg">{referrer.name}</CardTitle>
+                        <VerificationBadge isVerified={referrer.isVerified} size="sm" />
+                      </div>
                       <p className="text-sm text-gray-600">{referrer.jobTitle} at {referrer.company}</p>
                     </div>
                     <Badge variant="outline" className="text-xs">
